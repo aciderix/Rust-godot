@@ -1,0 +1,23 @@
+{
+  "unit": "core/error/error_list",
+  "case": "error_string_out_of_range",
+  "engine": "4.8-rc (custom_build)",
+  "precision": "single",
+  "value": {
+    "t": "Array",
+    "v": [
+      {
+        "t": "String",
+        "v": "(invalid error code)"
+      },
+      {
+        "t": "String",
+        "v": "(invalid error code)"
+      },
+      {
+        "t": "String",
+        "v": "(invalid error code)"
+      }
+    ]
+  }
+}

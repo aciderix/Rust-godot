@@ -792,14 +792,19 @@ def cpp_test_cases_for(unit: str, tests_index) -> list[str]:
 
 
 def evidence_hash(unit: str, rs) -> str:
+    """Hash of everything a verification depends on: the unit's Rust sources and
+    tests, the symbol checklist *content* (ids only, not its timestamp) and the goldens."""
     s = slug(unit)
     paths = [ROOT / f for f in rs["files"] | rs["test_files"]]
-    paths.append(UNITS_DIR / s / "symbols.json")
     gold = PORT / "golden" / s
     if gold.exists():
         paths += sorted(gold.rglob("*"))
     paths = [p for p in paths if p.is_file()]
-    return sha256_files(paths)
+    h = hashlib.sha256(sha256_files(paths).encode())
+    syms = load_json(UNITS_DIR / s / "symbols.json")
+    if syms:
+        h.update("\n".join(sorted(x["id"] for x in syms["symbols"])).encode())
+    return h.hexdigest()
 
 
 def derive(units, tests_index=None):
@@ -989,15 +994,26 @@ def cmd_symbols(args):
     cur_file = [None]
 
     def loc_file(node):
-        for key in ("loc", "range"):
-            loc = node.get(key, {})
-            if key == "range":
-                loc = loc.get("begin", {})
-            if "file" in loc:
-                cur_file[0] = loc["file"]
-            if "spellingLoc" in loc and "file" in loc["spellingLoc"]:
-                cur_file[0] = loc["spellingLoc"]["file"]
-        f = cur_file[0]
+        """File of a node. Clang's JSON elides "file" when unchanged since the
+        previously *printed* location (in output order: loc, then range.begin,
+        range.end; each possibly split into spellingLoc/expansionLoc), so every
+        printed location must be replayed. A declaration written through a macro
+        (`_FORCE_INLINE_ ...`) belongs to the file of its expansion."""
+
+        def visit_loc(l):
+            if not l:
+                return None
+            if "spellingLoc" in l or "expansionLoc" in l:
+                visit_loc(l.get("spellingLoc"))
+                return visit_loc(l.get("expansionLoc"))
+            if "file" in l:
+                cur_file[0] = l["file"]
+            return cur_file[0] if ("line" in l or "offset" in l or "file" in l) else None
+
+        f = visit_loc(node.get("loc"))
+        rng = node.get("range", {})
+        visit_loc(rng.get("begin"))
+        visit_loc(rng.get("end"))
         if f is None:
             return None
         return str((Path(entry["directory"]) / f).resolve())

@@ -7,21 +7,21 @@
 - Inventory: **2658 units**, **1,467,179 LOC** (non-blank, excl. thirdparty), 173 components, 1385 C++ TEST_CASEs, 703 GDScript script tests, 1112 documented classes (25,277 API items)
 - Thirdparty: 69 libraries, 2,799,690 LOC (see `port/THIRDPARTY.md`)
 
-## Overall: 0.00% verified (by LOC)
+## Overall: 0.01% verified (by LOC)
 
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2656 | 1,461,323 |
 | claimed | 0 | 0 |
-| in_progress | 2 | 5,856 |
+| in_progress | 1 | 5,677 |
 | ported | 0 | 0 |
-| verified | 0 | 0 |
+| verified | 1 | 179 |
 
 ## By layer
 
 | layer | units | LOC | verified LOC | progress |
 |---|---:|---:|---:|---|
-| core | 270 | 151,143 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
+| core | 270 | 151,143 | 179 | `░░░░░░░░░░░░░░░░░░░░` 0.1% |
 | servers | 361 | 175,855 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | scene | 370 | 277,741 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | modules | 580 | 256,192 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
@@ -34,14 +34,13 @@
 
 | unit | status | by | missing symbols | missing C++ tests |
 |---|---|---|---:|---:|
-| `core/error/error_list` | in_progress |  | - | - |
 | `core/string/ustring` | in_progress |  | - | - |
 
-## Verified units (0)
+## Verified units (1)
 
-_None yet._
+`core/error/error_list`
 
-## Ready to start now (472 units; first 25 by wave)
+## Ready to start now (474 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -62,14 +61,14 @@ _None yet._
 | 1 | `core/variant/variant_caster` | 179 | 0 |
 | 1 | `core/object/method_bind_common` | 463 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
+| 1 | `core/typedefs` | 315 | 0 |
+| 1 | `core/crypto/crypto_core` | 384 | 0 |
 | 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
 | 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
 | 0 | `servers/audio/audio_server_types` | 38 | 0 |
 | 0 | `servers/audio/audio_server_constants` | 40 | 0 |
 | 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
 | 0 | `servers/rendering/rendering_shader_library` | 48 | 0 |
-| 0 | `servers/audio/audio_server_enums` | 50 | 0 |
-| 0 | `servers/rendering/renderer_rd/storage_rd/forward_id_storage` | 55 | 0 |
 
 ## Progress by layer and wave
 
@@ -79,7 +78,7 @@ Wave = topological level in the porting graph (0 = no dependency). Work goes lay
 | layer | wave | units | LOC | verified |
 |---|---:|---:|---:|---:|
 | core | 0 | 36 | 7,629 | 0.0% |
-| core | 1 | 163 | 100,179 | 0.0% |
+| core | 1 | 163 | 100,179 | 0.2% |
 | core | 2 | 49 | 29,058 | 0.0% |
 | core | 3 | 12 | 10,834 | 0.0% |
 | core | 4 | 6 | 2,001 | 0.0% |

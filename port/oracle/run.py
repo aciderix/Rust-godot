@@ -39,7 +39,12 @@ def run_unit(slug: str) -> int:
         return 1
     out = GOLDEN / slug
     cmd = [oracle_bin(), "--headless", "--path", str(PROJECT), "--script", f"res://units/{slug}.gd", "--", f"--out={out}"]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired as e:
+        sys.stderr.write((e.stderr or b"")[-4000:].decode(errors="replace") if isinstance(e.stderr, bytes) else str(e.stderr)[-4000:])
+        print(f"oracle TIMEOUT for {slug} (a script error usually leaves the engine running: check the log above)")
+        return 1
     sys.stdout.write(res.stdout[-2000:])
     if res.returncode != 0 or "SCRIPT ERROR" in res.stderr or "ERROR:" in res.stderr:
         sys.stderr.write(res.stderr[-4000:])

@@ -6,6 +6,7 @@ extends RefCounted
 static var _out_dir := ""
 static var _unit := ""
 static var _count := 0
+static var _failed := false
 
 
 static func begin(unit: String) -> void:
@@ -16,7 +17,8 @@ static func begin(unit: String) -> void:
 			_out_dir = a.substr(6)
 	if _out_dir.is_empty():
 		push_error("golden: missing --out=<dir>")
-		OS.exit_code = 2
+		_failed = true
+		return
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 
 
@@ -96,4 +98,4 @@ static func write(case_name: String, value: Variant) -> void:
 
 static func done(tree: SceneTree) -> void:
 	print("golden: %s -> %d case(s) in %s" % [_unit, _count, _out_dir])
-	tree.quit(OS.exit_code)
+	tree.quit(1 if _failed else 0)

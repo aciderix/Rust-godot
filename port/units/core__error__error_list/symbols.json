@@ -1,0 +1,217 @@
+{
+ "generated": "2026-12-08T09:32:13+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Error",
+   "kind": "enum"
+  },
+  {
+   "id": "Error::ERR_ALREADY_EXISTS",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_ALREADY_IN_USE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_BUG",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_BUSY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CANT_ACQUIRE_RESOURCE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CANT_CONNECT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CANT_CREATE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CANT_FORK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CANT_OPEN",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CANT_RESOLVE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_COMPILATION_FAILED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CONNECTION_ERROR",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_CYCLIC_LINK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_DATABASE_CANT_READ",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_DATABASE_CANT_WRITE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_DOES_NOT_EXIST",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_DUPLICATE_SYMBOL",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_ALREADY_IN_USE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_BAD_DRIVE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_BAD_PATH",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_CANT_OPEN",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_CANT_READ",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_CANT_WRITE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_CORRUPT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_EOF",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_MISSING_DEPENDENCIES",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_NOT_FOUND",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_NO_PERMISSION",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_FILE_UNRECOGNIZED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_HELP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_INVALID_DATA",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_INVALID_DECLARATION",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_INVALID_PARAMETER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_LINK_FAILED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_LOCKED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_MAX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_METHOD_NOT_FOUND",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_OUT_OF_MEMORY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_PARAMETER_RANGE_ERROR",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_PARSE_ERROR",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_PRINTER_ON_FIRE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_QUERY_FAILED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_SCRIPT_FAILED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_SKIP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_TIMEOUT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_UNAUTHORIZED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_UNAVAILABLE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::ERR_UNCONFIGURED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::FAILED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Error::OK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "error_names",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "core/error/error_list.cpp",
+ "unit": "core/error/error_list"
+}
