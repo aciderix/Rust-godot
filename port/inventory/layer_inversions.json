@@ -1,0 +1,1367 @@
+[
+ {
+  "from": "core/config/engine",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "servers/rendering/rendering_device",
+  "to_layer": "servers"
+ },
+ {
+  "from": "core/debugger/remote_debugger",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "servers/display/display_server",
+  "to_layer": "servers"
+ },
+ {
+  "from": "core/extension/godot_instance",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "core/extension/godot_instance",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "servers/display/display_server",
+  "to_layer": "servers"
+ },
+ {
+  "from": "core/io/resource",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "scene/main/node",
+  "to_layer": "scene"
+ },
+ {
+  "from": "core/io/resource_format_binary",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "scene/property_utils",
+  "to_layer": "scene"
+ },
+ {
+  "from": "core/io/resource_format_binary",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "scene/resources/packed_scene",
+  "to_layer": "scene"
+ },
+ {
+  "from": "core/io/resource_loader",
+  "from_layer": "core",
+  "kind": "impl",
+  "to": "servers/rendering/rendering_server",
+  "to_layer": "servers"
+ },
+ {
+  "from": "core/profiling/profiling",
+  "from_layer": "core",
+  "kind": "iface",
+  "to": "main/performance",
+  "to_layer": "main"
+ },
+ {
+  "from": "drivers/accesskit/accessibility_server_accesskit",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "platform/android/thread_jandroid",
+  "to_layer": "platform"
+ },
+ {
+  "from": "drivers/apple_embedded/godot_app_delegate_service_apple_embedded",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "drivers/apple_embedded/godot_renderer",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "drivers/apple_embedded/godot_view_renderer",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "drivers/apple_embedded/os_apple_embedded",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "drivers/metal/rendering_context_driver_metal",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "platform/visionos/render_mode_visionos",
+  "to_layer": "platform"
+ },
+ {
+  "from": "drivers/vulkan/rendering_device_driver_vulkan",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "platform/android/java_godot_wrapper",
+  "to_layer": "platform"
+ },
+ {
+  "from": "drivers/vulkan/rendering_device_driver_vulkan",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "platform/android/os_android",
+  "to_layer": "platform"
+ },
+ {
+  "from": "drivers/vulkan/rendering_device_driver_vulkan",
+  "from_layer": "drivers",
+  "kind": "impl",
+  "to": "platform/android/thread_jandroid",
+  "to_layer": "platform"
+ },
+ {
+  "from": "editor/debugger/editor_performance_profiler",
+  "from_layer": "editor",
+  "kind": "iface",
+  "to": "main/performance",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/debugger/editor_performance_profiler",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/performance",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/debugger/script_editor_debugger",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/performance",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/editor_interface",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/editor_node",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/export/editor_export_platform_apple_embedded",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/file_system/editor_paths",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/gui/progress_dialog",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/project_manager/project_manager",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/run/editor_run",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "editor/settings/editor_settings",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "modules/gltf/editor/editor_scene_importer_blend",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "modules/mono/editor/bindings_generator",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "modules/mono/editor/editor_internal_calls",
+  "from_layer": "editor",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "modules/camera/camera_android",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "platform/android/display_server_android",
+  "to_layer": "platform"
+ },
+ {
+  "from": "modules/camera/camera_android",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "platform/android/java_godot_io_wrapper",
+  "to_layer": "platform"
+ },
+ {
+  "from": "modules/camera/camera_android",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "platform/android/os_android",
+  "to_layer": "platform"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_protocol",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/doc/doc_tools",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_protocol",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/doc/editor_help",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_protocol",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/editor_log",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_protocol",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_protocol",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_server",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/editor_log",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_server",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_server",
+  "from_layer": "modules",
+  "kind": "iface",
+  "to": "editor/plugins/editor_plugin",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_language_server",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_text_document",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/script/script_editor_plugin",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_text_document",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_workspace",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/doc/doc_tools",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_workspace",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/doc/editor_help",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_workspace",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_workspace",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/file_system/editor_file_system",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_workspace",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/gdscript_workspace",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "modules/gdscript/editor/gdscript_editor_language",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/gdscript/language_server/scene_cache",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/file_system/editor_file_system",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/lightmapper_rd/lightmapper_rd",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/lightmapper_rd/lightmapper_rd",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "modules/openxr/extensions/openxr_composition_layer_extension",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "platform/android/api/java_class_wrapper",
+  "to_layer": "platform"
+ },
+ {
+  "from": "modules/openxr/scene/openxr_composition_layer",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "platform/android/api/java_class_wrapper",
+  "to_layer": "platform"
+ },
+ {
+  "from": "modules/visionos_xr/visionos_xr_interface",
+  "from_layer": "modules",
+  "kind": "impl",
+  "to": "platform/visionos/godot_app_delegate_service_visionos",
+  "to_layer": "platform"
+ },
+ {
+  "from": "platform/android/export/android_editor_gradle_runner",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_interface",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/android_editor_gradle_runner",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/android_sdk_manager",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_log",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_string_names",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/android_sdk_manager",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export_plugin",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/export_template_manager",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/import/resource_importer_texture_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/themes/editor_scale",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/gradle_export_util",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/gradle_export_util",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/gradle_export_util",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export_plugin",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/export/gradle_export_util",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/export_template_manager",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/android/java_godot_lib_jni",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/android/os_android",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/ios/display_layer_ios",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/ios/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/ios/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/ios/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/ios/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform_apple_embedded",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/ios/main_ios",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/linuxbsd/crash_handler_linuxbsd",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/linuxbsd/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_string_names",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform_pc",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/themes/editor_scale",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/linuxbsd/godot_linuxbsd",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/linuxbsd/libgodot_linuxbsd",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/linuxbsd/os_linuxbsd",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/linuxbsd/x11/display_server_x11",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/macos/crash_handler_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/macos/display_server_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/macos/editor/embedded_game_view_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_game_view_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/gui/window_wrapper",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_game_view_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/run/game_view_plugin",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_process_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/debugger/script_editor_debugger",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_process_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_main_screen",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_process_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_process_macos",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/run/embedded_process",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_process_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/run/game_view_plugin",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/editor/embedded_process_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_string_names",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/codesign",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/lipo",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/macho",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/import/resource_importer_texture_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/themes/editor_scale",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/macos/godot_application_delegate",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/macos/godot_content_view",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/macos/godot_main_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/macos/libgodot_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/macos/os_macos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/visionos/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/visionos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/visionos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform_apple_embedded",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/visionos/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export_platform_apple_embedded",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/visionos/main_visionos",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/web/editor/editor_debugger_server_messageport",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/debugger/editor_debugger_server",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/editor/editor_debugger_server_messageport",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_log",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/editor/editor_debugger_server_messageport",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/editor_http_server",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/editor_string_names",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_string_names",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/import/resource_importer_texture_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/themes/editor_scale",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/web/os_web",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/web/web_main",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/windows/display_server_windows",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/windows/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_node",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/editor_string_names",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "iface",
+  "to": "editor/export/editor_export_platform_pc",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/file_system/editor_paths",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/settings/editor_settings",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/export_plugin",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/themes/editor_scale",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/export/template_modifier",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "editor/export/editor_export_preset",
+  "to_layer": "editor"
+ },
+ {
+  "from": "platform/windows/godot_windows",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/windows/libgodot_windows",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "platform/windows/os_windows",
+  "from_layer": "platform",
+  "kind": "impl",
+  "to": "main/main",
+  "to_layer": "main"
+ },
+ {
+  "from": "scene/resources/dpi_texture",
+  "from_layer": "scene",
+  "kind": "impl",
+  "to": "modules/svg/image_loader_svg",
+  "to_layer": "modules"
+ },
+ {
+  "from": "scene/resources/streamed_texture",
+  "from_layer": "scene",
+  "kind": "impl",
+  "to": "modules/texture_streaming/texture_streaming",
+  "to_layer": "modules"
+ },
+ {
+  "from": "servers/audio/audio_bus_layout",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/scene_string_names",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/audio/audio_driver",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/audio/audio_stream",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/audio/audio_server",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/audio/audio_stream",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/audio/audio_server",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/scene_string_names",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/audio/effects/audio_effect_record",
+  "from_layer": "servers",
+  "kind": "iface",
+  "to": "scene/resources/audio/audio_stream_wav",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/display/display_server",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "drivers/d3d12/rendering_context_driver_d3d12",
+  "to_layer": "drivers"
+ },
+ {
+  "from": "servers/display/display_server",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "drivers/metal/rendering_context_driver_metal",
+  "to_layer": "drivers"
+ },
+ {
+  "from": "servers/display/display_server",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "drivers/vulkan/rendering_context_driver_vulkan",
+  "to_layer": "drivers"
+ },
+ {
+  "from": "servers/display/display_server",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/texture",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/display/native_menu",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/texture",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/movie_writer/movie_writer",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/main/window",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/navigation_2d/navigation_server_2d",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/main/node",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/navigation_2d/navigation_server_2d",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/2d/navigation_mesh_source_geometry_data_2d",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/navigation_2d/navigation_server_2d",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/2d/navigation_polygon",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/navigation_3d/navigation_server_3d",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/main/node",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/navigation_3d/navigation_server_3d",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/3d/navigation_mesh_source_geometry_data_3d",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/navigation_3d/navigation_server_3d",
+  "from_layer": "servers",
+  "kind": "iface",
+  "to": "scene/resources/material",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/navigation_3d/navigation_server_3d",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/navigation_mesh",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/rendering/renderer_rd/effects/metal_fx",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "drivers/metal/pixel_formats",
+  "to_layer": "drivers"
+ },
+ {
+  "from": "servers/rendering/renderer_rd/effects/metal_fx",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "drivers/metal/rendering_device_driver_metal3",
+  "to_layer": "drivers"
+ },
+ {
+  "from": "servers/rendering/renderer_rd/forward_clustered/render_forward_clustered",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "modules/texture_streaming/texture_streaming",
+  "to_layer": "modules"
+ },
+ {
+  "from": "servers/rendering/renderer_rd/forward_mobile/render_forward_mobile",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "modules/texture_streaming/texture_streaming",
+  "to_layer": "modules"
+ },
+ {
+  "from": "servers/rendering/renderer_rd/storage_rd/material_storage",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "modules/texture_streaming/texture_streaming",
+  "to_layer": "modules"
+ },
+ {
+  "from": "servers/rendering/rendering_device",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "modules/glslang/shader_compile",
+  "to_layer": "modules"
+ },
+ {
+  "from": "servers/rendering/rendering_device_binds",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "modules/glslang/shader_compile",
+  "to_layer": "modules"
+ },
+ {
+  "from": "servers/rendering/shader_preprocessor",
+  "from_layer": "servers",
+  "kind": "iface",
+  "to": "scene/resources/shader_include",
+  "to_layer": "scene"
+ },
+ {
+  "from": "servers/rendering/shader_types",
+  "from_layer": "servers",
+  "kind": "impl",
+  "to": "scene/resources/shader",
+  "to_layer": "scene"
+ }
+]

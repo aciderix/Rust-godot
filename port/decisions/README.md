@@ -1,0 +1,22 @@
+# Décisions d'architecture (ADR)
+
+Toute décision transverse (qui engage plus d'une unité) est écrite ici **avant** d'être
+appliquée. Format : `ADR-NNNN-titre.md`, statut `Proposé` → `Accepté` (→ `Remplacé par …`).
+Une ADR acceptée ne se modifie plus : on en écrit une nouvelle qui la remplace.
+Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équivalent.
+
+| ADR | titre | statut |
+|---|---|---|
+| 0001 | Stratégie : réécriture complète, C++ figé comme oracle | Accepté |
+| 0002 | Pipeline : unités, statuts dérivés, preuves invalidables | Accepté |
+| 0003 | Vérification de parité V1–V4, oracle et goldens | Accepté |
+| 0004 | Crates par couche, inversions de couche par points d'extension | Accepté |
+| 0005 | Nommage mécanique C++ → Rust | Accepté |
+| 0006 | Flottants, `real_t`, déterminisme | Accepté |
+| 0007 | Bibliothèques tierces, shaders, glue plateforme | Accepté |
+| 0008 | Modèle objet (Object, RefCounted, ObjectDB, Variant) | Proposé — pilote requis avant core étape 14 |
+| 0009 | Écrire et exporter des jeux en Rust | Proposé |
+| 0010 | Compatibilité GDExtension (ABI C) et C# | Accepté |
+| 0011 | Build : Cargo remplace SCons | Accepté |
+| 0012 | Macros d'erreur (`ERR_FAIL_*`, `WARN_*`) | Accepté |
+| 0013 | Symboles C++ sans équivalent Rust (`@godot-na`) — catégories admises | Accepté |

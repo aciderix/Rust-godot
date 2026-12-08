@@ -1,0 +1,7 @@
+; Minimal project used to run the C++ reference engine as an oracle.
+; Scripts in units/ are executed with:  godot --headless --path port/oracle/project --script res://units/<slug>.gd -- --out=<dir>
+config_version=5
+
+[application]
+
+config/name="godot-rust-port-oracle"

@@ -1,0 +1,3458 @@
+[
+ {
+  "file": "modules/csg/tests/test_csg.h",
+  "loc": 92,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][CSG] CSGPolygon3D"
+  ],
+  "units": [
+   "modules/csg/csg"
+  ]
+ },
+ {
+  "file": "modules/dds/tests/test_dds.h",
+  "loc": 148,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap",
+   "[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC compression",
+   "[SceneTree][DDSSaver] Save DDS - Save valid uncompressed image"
+  ],
+  "units": []
+ },
+ {
+  "file": "modules/enet/tests/test_enet_multiplayer_peer.h",
+  "loc": 53,
+  "subcases": 2,
+  "test_cases": [
+   "[ENetMultiplayerPeer] create_server sets the host channel limit"
+  ],
+  "units": [
+   "modules/enet/enet_multiplayer_peer"
+  ]
+ },
+ {
+  "file": "modules/gdscript/tests/gdscript_test_runner.cpp",
+  "loc": 602,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "modules/gdscript/tests/gdscript_test_runner.h",
+  "loc": 110,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "modules/gdscript/tests/gdscript_test_runner_suite.h",
+  "loc": 152,
+  "subcases": 2,
+  "test_cases": [
+   "Script compilation and runtime",
+   "[Modules][GDScript] Load source code dynamically and run it",
+   "[Modules][GDScript] Loading keeps ResourceCache and GDScriptCache in sync",
+   "[Modules][GDScript] Validate built-in API",
+   "[Modules][GDScript] Validate multi-line string error positions"
+  ],
+  "units": []
+ },
+ {
+  "file": "modules/gdscript/tests/test_completion.h",
+  "loc": 234,
+  "subcases": 0,
+  "test_cases": [
+   "[Editor] Check suggestion list"
+  ],
+  "units": []
+ },
+ {
+  "file": "modules/gdscript/tests/test_gdscript.cpp",
+  "loc": 327,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "modules/gdscript/gdscript"
+  ]
+ },
+ {
+  "file": "modules/gdscript/tests/test_gdscript.h",
+  "loc": 41,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "modules/gdscript/gdscript"
+  ]
+ },
+ {
+  "file": "modules/gdscript/tests/test_lsp.h",
+  "loc": 492,
+  "subcases": 15,
+  "test_cases": [
+   "[workspace][resolve_symbol]",
+   "[workspace][document_symbol]",
+   "BBCode to markdown conversion",
+   "get_symbol_name_under_position"
+  ],
+  "units": []
+ },
+ {
+  "file": "modules/gltf/tests/test_gltf.h",
+  "loc": 142,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "modules/gltf/tests/test_gltf_emissive.h",
+  "loc": 54,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][Node] GLTF emissiveTexture without emissiveFactor uses white emission"
+  ],
+  "units": []
+ },
+ {
+  "file": "modules/gltf/tests/test_gltf_extras.h",
+  "loc": 143,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][Node] GLTF test mesh and material meta export and import",
+   "[SceneTree][Node] GLTF test skeleton and bone export and import"
+  ],
+  "units": []
+ },
+ {
+  "file": "modules/gltf/tests/test_gltf_images.h",
+  "loc": 142,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][Node] Export GLTF with external texture and import",
+   "[SceneTree][Node][Editor] Import GLTF from .godot/imported folder with external texture",
+   "[SceneTree][Node][Editor] Import GLTF with texture outside of res:// directory",
+   "[SceneTree][Node][Editor] Import GLTF with embedded texture, check how it got extracted"
+  ],
+  "units": []
+ },
+ {
+  "file": "modules/gridmap/tests/test_grid_map.h",
+  "loc": 94,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][GridMap][MeshLibrary] Octant querying"
+  ],
+  "units": [
+   "modules/gridmap/grid_map"
+  ]
+ },
+ {
+  "file": "modules/jsonrpc/tests/test_jsonrpc.cpp",
+  "loc": 75,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "modules/jsonrpc/jsonrpc"
+  ]
+ },
+ {
+  "file": "modules/jsonrpc/tests/test_jsonrpc.h",
+  "loc": 186,
+  "subcases": 0,
+  "test_cases": [
+   "[JSONRPC] process_action invalid",
+   "[JSONRPC] process_string invalid",
+   "[JSONRPC] process_action Dictionary",
+   "[JSONRPC] process_action Array",
+   "[JSONRPC] process_string Dictionary",
+   "[JSONRPC] process_action bad method",
+   "[JSONRPC] process_action notification",
+   "[JSONRPC] process_action notification bad method",
+   "[JSONRPC] process_action notification batch",
+   "[JSONRPC] mixed batch",
+   "[JSONRPC] process response"
+  ],
+  "units": [
+   "modules/jsonrpc/jsonrpc"
+  ]
+ },
+ {
+  "file": "modules/mbedtls/tests/test_crypto_mbedtls.cpp",
+  "loc": 190,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "modules/mbedtls/crypto_mbedtls"
+  ]
+ },
+ {
+  "file": "modules/mbedtls/tests/test_crypto_mbedtls.h",
+  "loc": 211,
+  "subcases": 0,
+  "test_cases": [
+   "[CryptoMbedTLS] HMAC digest",
+   "[HMACContext] HMAC digest",
+   "[Crypto] CryptoKey is_public_only",
+   "[Crypto] CryptoKey save RSA",
+   "[Crypto] CryptoKey save EC",
+   "[Crypto] CryptoKey save public_only RSA",
+   "[Crypto] CryptoKey save public_only EC",
+   "[Crypto] CryptoKey RSA generate/save/load",
+   "[Crypto] RSA generate/sign/verify",
+   "[Crypto] RSA load/sign/verify",
+   "[Crypto] EC load/sign/verify",
+   "[Crypto] RSA verify well-known signatures",
+   "[Crypto] EC verify well-known signatures",
+   "[Crypto] Crypto encrypt/decrypt",
+   "[Crypto] Crypto decrypt well-known",
+   "[Crypto] ResourceFormatLoaderCrypto"
+  ],
+  "units": [
+   "modules/mbedtls/crypto_mbedtls"
+  ]
+ },
+ {
+  "file": "modules/multiplayer/tests/test_multiplayer_spawner.h",
+  "loc": 348,
+  "subcases": 21,
+  "test_cases": [
+   "[Multiplayer][MultiplayerSpawner] Defaults",
+   "[Multiplayer][MultiplayerSpawner][SceneTree] Spawn Path warning",
+   "[Multiplayer][MultiplayerSpawner][SceneTree] Spawn node",
+   "[Multiplayer][MultiplayerSpawner][SceneTree] Spawnable scene",
+   "[Multiplayer][MultiplayerSpawner][SceneTree] Instantiate custom",
+   "[Multiplayer][MultiplayerSpawner][SceneTree] Spawn"
+  ],
+  "units": [
+   "modules/multiplayer/multiplayer_spawner"
+  ]
+ },
+ {
+  "file": "modules/multiplayer/tests/test_scene_multiplayer.h",
+  "loc": 221,
+  "subcases": 17,
+  "test_cases": [
+   "[Multiplayer][SceneMultiplayer] Defaults",
+   "[Multiplayer][SceneMultiplayer][SceneTree] SceneTree has a OfflineMultiplayerPeer by default",
+   "[Multiplayer][SceneMultiplayer][SceneTree] Object configuration add/remove",
+   "[Multiplayer][SceneMultiplayer] Root Path",
+   "[Multiplayer][SceneMultiplayer][SceneTree] Send Authentication",
+   "[Multiplayer][SceneMultiplayer][SceneTree] Complete Authentication"
+  ],
+  "units": [
+   "modules/multiplayer/scene_multiplayer"
+  ]
+ },
+ {
+  "file": "modules/noise/tests/test_fastnoise_lite.h",
+  "loc": 532,
+  "subcases": 24,
+  "test_cases": [
+   "[FastNoiseLite] Getter and setter",
+   "[FastNoiseLite] Basic noise generation",
+   "[FastNoiseLite] Fractal noise",
+   "[FastNoiseLite] Cellular noise",
+   "[FastNoiseLite] Domain warp",
+   "[FastNoiseLite] Generating seamless 2D images (11x11px) and compare to reference images"
+  ],
+  "units": [
+   "modules/noise/fastnoise_lite"
+  ]
+ },
+ {
+  "file": "modules/noise/tests/test_noise_texture_2d.h",
+  "loc": 215,
+  "subcases": 2,
+  "test_cases": [
+   "[NoiseTexture][SceneTree] Getter and setter",
+   "[NoiseTexture2D][SceneTree] Generating a basic noise texture with mipmaps and color ramp modulation",
+   "[NoiseTexture2D][SceneTree] Generating a normal map without mipmaps",
+   "[NoiseTexture2D][SceneTree] Generating a seamless noise texture"
+  ],
+  "units": [
+   "modules/noise/noise_texture_2d"
+  ]
+ },
+ {
+  "file": "modules/noise/tests/test_noise_texture_3d.h",
+  "loc": 188,
+  "subcases": 2,
+  "test_cases": [
+   "[NoiseTexture][SceneTree] Getter and setter",
+   "[NoiseTexture3D][SceneTree] Generating a basic noise texture with mipmaps and color ramp modulation",
+   "[NoiseTexture3D][SceneTree] Generating a seamless noise texture"
+  ],
+  "units": [
+   "modules/noise/noise_texture_3d"
+  ]
+ },
+ {
+  "file": "modules/visual_shader/tests/test_visual_shader.h",
+  "loc": 120,
+  "subcases": 4,
+  "test_cases": [
+   "[SceneTree][VisualShader] Object creation and parameter",
+   "[SceneTree][VisualShader] Testing VisualShaderNodes",
+   "[SceneTree][VisualShader] Testing Varyings"
+  ],
+  "units": [
+   "modules/visual_shader/visual_shader"
+  ]
+ },
+ {
+  "file": "modules/zip/tests/test_zip.cpp",
+  "loc": 37,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "modules/zip/tests/test_zip.h",
+  "loc": 93,
+  "subcases": 0,
+  "test_cases": [
+   "[ZIPPacker] default compression",
+   "[ZIPPacker] no compression",
+   "[ZIPReader] read files"
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/compatibility_test/src/compat_checker.c",
+  "loc": 196,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/compatibility_test/src/compat_checker.h",
+  "loc": 37,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/core/config/test_project_settings.cpp",
+  "loc": 179,
+  "subcases": 0,
+  "test_cases": [
+   "[ProjectSettings] Get existing setting",
+   "[ProjectSettings] Default value is ignored if setting exists",
+   "[ProjectSettings] Non existing setting is null",
+   "[ProjectSettings] Non existing setting should return default value",
+   "[ProjectSettings] Set value should be returned when retrieved",
+   "[ProjectSettings] localize_path",
+   "[SceneTree][ProjectSettings] settings_changed signal",
+   "[ProjectSettings] get_changed_settings basic functionality",
+   "[ProjectSettings] get_changed_settings multiple settings",
+   "[ProjectSettings] check_changed_settings_in_group",
+   "[SceneTree][ProjectSettings] Changes cleared after settings_changed signal",
+   "[ProjectSettings] No tracking when setting same value"
+  ],
+  "units": [
+   "core/config/project_settings"
+  ]
+ },
+ {
+  "file": "tests/core/crypto/test_aes_context.cpp",
+  "loc": 297,
+  "subcases": 0,
+  "test_cases": [
+   "[AESContext] ECB start",
+   "[AESContext] ECB update",
+   "[AESContext] ECB encrypt/decrypt",
+   "[AESContext] CBC start",
+   "[AESContext] CBC encrypt/decrypt"
+  ],
+  "units": [
+   "core/crypto/aes_context"
+  ]
+ },
+ {
+  "file": "tests/core/crypto/test_crypto.cpp",
+  "loc": 63,
+  "subcases": 0,
+  "test_cases": [
+   "[Crypto] PackedByteArray constant time compare"
+  ],
+  "units": [
+   "core/crypto/crypto"
+  ]
+ },
+ {
+  "file": "tests/core/crypto/test_hashing_context.cpp",
+  "loc": 136,
+  "subcases": 0,
+  "test_cases": [
+   "[HashingContext] Default - MD5/SHA1/SHA256",
+   "[HashingContext] Multiple updates - MD5/SHA1/SHA256",
+   "[HashingContext] Invalid use of start",
+   "[HashingContext] Invalid use of update",
+   "[HashingContext] Invalid use of finish"
+  ],
+  "units": [
+   "core/crypto/hashing_context"
+  ]
+ },
+ {
+  "file": "tests/core/input/test_input_event.cpp",
+  "loc": 86,
+  "subcases": 0,
+  "test_cases": [
+   "[InputEvent] Signal is emitted when device is changed",
+   "[InputEvent] Test accumulate",
+   "[InputEvent][SceneTree] Test methods that interact with the InputMap",
+   "[InputEvent] Test xformed_by"
+  ],
+  "units": [
+   "core/input/input_event"
+  ]
+ },
+ {
+  "file": "tests/core/input/test_input_event_key.cpp",
+  "loc": 286,
+  "subcases": 0,
+  "test_cases": [
+   "[InputEventKey] Key correctly registers being pressed",
+   "[InputEventKey] Key correctly stores and retrieves keycode",
+   "[InputEventKey] Key correctly stores and retrieves keycode with modifiers",
+   "[InputEventKey] Key correctly stores and retrieves unicode",
+   "[InputEventKey] Key correctly stores and retrieves location",
+   "[InputEventKey] Key correctly stores and checks echo",
+   "[InputEventKey] Key correctly converts itself to text",
+   "[InputEventKey] Key correctly converts its state to a string representation",
+   "[InputEventKey] Key is correctly converted to reference",
+   "[InputEventKey] Keys are correctly matched based on action",
+   "[IsMatch] Keys are correctly matched"
+  ],
+  "units": [
+   "core/input/input_event"
+  ]
+ },
+ {
+  "file": "tests/core/input/test_input_event_mouse.cpp",
+  "loc": 63,
+  "subcases": 0,
+  "test_cases": [
+   "[InputEventMouse] Mouse button mask is set correctly",
+   "[InputEventMouse] Setting the mouse position works correctly",
+   "[InputEventMouse] Setting the global mouse position works correctly"
+  ],
+  "units": [
+   "core/input/input_event"
+  ]
+ },
+ {
+  "file": "tests/core/input/test_shortcut.cpp",
+  "loc": 165,
+  "subcases": 0,
+  "test_cases": [
+   "[Shortcut] Empty shortcut should have no valid events and text equal to None",
+   "[Shortcut] Setting and getting an event should result in the same event as the input",
+   "[Shortcut] 'set_events_list' should result in the same events as the input",
+   "[Shortcut] 'matches_event' should correctly match the same event",
+   "[Shortcut] 'get_as_text' text representation should be correct",
+   "[Shortcut] Event validity should be correctly checked.",
+   "[Shortcut] Equal arrays should be recognized as such."
+  ],
+  "units": [
+   "core/input/shortcut"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_config_file.cpp",
+  "loc": 168,
+  "subcases": 0,
+  "test_cases": [
+   "[ConfigFile] Parsing well-formatted files",
+   "[ConfigFile] Parsing malformatted file",
+   "[ConfigFile] Saving file",
+   "[ConfigFile] Saving pretty printed Objects"
+  ],
+  "units": [
+   "core/io/config_file"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_file_access.cpp",
+  "loc": 247,
+  "subcases": 16,
+  "test_cases": [
+   "[FileAccess] CSV read",
+   "[FileAccess] Get as UTF-8 String",
+   "[FileAccess] Get/Store floating point values",
+   "[FileAccess] Get/Store floating point half precision values",
+   "[FileAccess] Cursor positioning"
+  ],
+  "units": [
+   "core/io/file_access"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_http_client.cpp",
+  "loc": 87,
+  "subcases": 0,
+  "test_cases": [
+   "[HTTPClient] Instantiation",
+   "[HTTPClient] query_string_from_dict",
+   "[HTTPClient] verify_headers",
+   "[HTTPClient] connect_to_host"
+  ],
+  "units": [
+   "core/io/http_client"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_image.cpp",
+  "loc": 479,
+  "subcases": 0,
+  "test_cases": [
+   "[Image] Instantiation",
+   "[Image] Saving and loading",
+   "[Image] Basic getters",
+   "[Image] Resizing",
+   "[Image] Modifying pixels of an image",
+   "[Image] Color rounding",
+   "[Image] Custom mipmaps",
+   "[Image] Linear and sRGB conversion of half-float formats",
+   "[Image] Convert image"
+  ],
+  "units": [
+   "core/io/image"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_ip.cpp",
+  "loc": 42,
+  "subcases": 0,
+  "test_cases": [
+   "[IP] resolve_hostname"
+  ],
+  "units": [
+   "core/io/ip"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_ip_address.cpp",
+  "loc": 250,
+  "subcases": 0,
+  "test_cases": [
+   "[IPAddress] Wildcard and misc",
+   "[IPAddress] IPv4 is_valid",
+   "[IPAddress] IPv4 Parsing",
+   "[IPAddress] IPv6 is_valid",
+   "[IPAddress] IPv6 Parsing"
+  ],
+  "units": [
+   "core/io/ip_address"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_json.cpp",
+  "loc": 363,
+  "subcases": 6,
+  "test_cases": [
+   "[JSON] Stringify single data types",
+   "[JSON] Stringify arrays",
+   "[JSON] Stringify dictionaries",
+   "[JSON] Parsing single data types",
+   "[JSON] Parsing arrays",
+   "[JSON] Parsing objects (dictionaries)",
+   "[JSON] Parsing escape sequences",
+   "[JSON] Serialization"
+  ],
+  "units": [
+   "core/io/json"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_json_native.cpp",
+  "loc": 164,
+  "subcases": 0,
+  "test_cases": [
+   "[JSON][Native] Conversion between native and JSON formats"
+  ],
+  "units": [
+   "core/io/json"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_logger.cpp",
+  "loc": 141,
+  "subcases": 0,
+  "test_cases": [
+   "[Logger][RotatedFileLogger] Creates the first log file and logs on it",
+   "[Logger][RotatedFileLogger] Rotates logs files",
+   "[Logger][CompositeLogger] Logs the same into multiple loggers"
+  ],
+  "units": [
+   "core/io/logger"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_marshalls.cpp",
+  "loc": 431,
+  "subcases": 0,
+  "test_cases": [
+   "[Marshalls] Unsigned 16 bit integer encoding",
+   "[Marshalls] Unsigned 32 bit integer encoding",
+   "[Marshalls] Unsigned 64 bit integer encoding",
+   "[Marshalls] Unsigned 16 bit integer decoding",
+   "[Marshalls] Unsigned 32 bit integer decoding",
+   "[Marshalls] Unsigned 64 bit integer decoding",
+   "[Marshalls] Floating point half precision encoding",
+   "[Marshalls] Floating point single precision encoding",
+   "[Marshalls] Floating point double precision encoding",
+   "[Marshalls] Floating point half precision decoding",
+   "[Marshalls] Floating point single precision decoding",
+   "[Marshalls] Floating point double precision decoding",
+   "[Marshalls] C string encoding",
+   "[Marshalls] NIL Variant encoding",
+   "[Marshalls] INT 32 bit Variant encoding",
+   "[Marshalls] INT 64 bit Variant encoding",
+   "[Marshalls] FLOAT single precision Variant encoding",
+   "[Marshalls] FLOAT double precision Variant encoding",
+   "[Marshalls] Invalid data Variant decoding",
+   "[Marshalls] NIL Variant decoding",
+   "[Marshalls] INT 32 bit Variant decoding",
+   "[Marshalls] INT 64 bit Variant decoding",
+   "[Marshalls] FLOAT single precision Variant decoding",
+   "[Marshalls] FLOAT double precision Variant decoding",
+   "[Marshalls] Typed array encoding",
+   "[Marshalls] Typed array decoding",
+   "[Marshalls] Typed dicttionary encoding",
+   "[Marshalls] Typed dictionary decoding"
+  ],
+  "units": [
+   "core/io/marshalls"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_packet_peer.cpp",
+  "loc": 157,
+  "subcases": 4,
+  "test_cases": [
+   "[PacketPeer][PacketPeerStream] Encode buffer max size",
+   "[PacketPeer][PacketPeerStream] Read a variant from peer",
+   "[PacketPeer][PacketPeerStream] Read a variant from peer fails",
+   "[PacketPeer][PacketPeerStream] Put a variant to peer",
+   "[PacketPeer][PacketPeerStream] Put a variant to peer out of memory failure",
+   "[PacketPeer][PacketPeerStream] Get packet buffer",
+   "[PacketPeer][PacketPeerStream] Get packet buffer from an empty peer",
+   "[PacketPeer][PacketPeerStream] Put packet buffer",
+   "[PacketPeer][PacketPeerStream] Put packet buffer when is empty"
+  ],
+  "units": [
+   "core/io/packet_peer"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_pck_packer.cpp",
+  "loc": 109,
+  "subcases": 0,
+  "test_cases": [
+   "[PCKPacker] Pack an empty PCK file",
+   "[PCKPacker] Pack empty with zero alignment invalid",
+   "[PCKPacker] Pack empty with invalid key",
+   "[PCKPacker] Pack a PCK file with some files and directories"
+  ],
+  "units": [
+   "core/io/pck_packer"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_resource.cpp",
+  "loc": 570,
+  "subcases": 12,
+  "test_cases": [
+   "[Resource] Duplication",
+   "[Resource] Saving and loading",
+   "[Resource] Breaking circular references on save"
+  ],
+  "units": [
+   "core/io/resource"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_resource_uid.cpp",
+  "loc": 54,
+  "subcases": 0,
+  "test_cases": [
+   "[ResourceUID] Must encode/decode maximum/minimum UID correctly",
+   "[ResourceUID] Must encode and decode invalid UIDs correctly",
+   "[ResourceUID] Must encode and decode various UIDs correctly"
+  ],
+  "units": [
+   "core/io/resource_uid"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_stream_peer.cpp",
+  "loc": 227,
+  "subcases": 23,
+  "test_cases": [
+   "[StreamPeer] Initialization through StreamPeerBuffer",
+   "[StreamPeer] Get and sets through StreamPeerBuffer",
+   "[StreamPeer] Get and sets big endian through StreamPeerBuffer",
+   "[StreamPeer] Get string when there is no string",
+   "[StreamPeer] Get UTF8 string when there is no string"
+  ],
+  "units": [
+   "core/io/stream_peer"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_stream_peer_buffer.cpp",
+  "loc": 150,
+  "subcases": 0,
+  "test_cases": [
+   "[StreamPeerBuffer] Initialization",
+   "[StreamPeerBuffer] Seek",
+   "[StreamPeerBuffer] Resize",
+   "[StreamPeerBuffer] Get underlying data array",
+   "[StreamPeerBuffer] Set underlying data array",
+   "[StreamPeerBuffer] Duplicate",
+   "[StreamPeerBuffer] Put data with size equal to zero does nothing",
+   "[StreamPeerBuffer] Get data with invalid size returns an error"
+  ],
+  "units": [
+   "core/io/stream_peer"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_stream_peer_gzip.cpp",
+  "loc": 158,
+  "subcases": 4,
+  "test_cases": [
+   "[StreamPeerGZIP] Initialization",
+   "[StreamPeerGZIP] Compress/Decompress",
+   "[StreamPeerGZIP] Compress/Decompress big chunks of data",
+   "[StreamPeerGZIP] Can't start twice",
+   "[StreamPeerGZIP] Can't start with a buffer size equal or less than zero",
+   "[StreamPeerGZIP] Can't put/get data with a buffer size less than zero",
+   "[StreamPeerGZIP] Needs to be started before use",
+   "[StreamPeerGZIP] Can't be finished after clear or if it's decompressing",
+   "[StreamPeerGZIP] Fails to get if nothing was compress/decompress"
+  ],
+  "units": [
+   "core/io/stream_peer_gzip"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_stream_peer_tcp.cpp",
+  "loc": 255,
+  "subcases": 7,
+  "test_cases": [
+   "[StreamPeerTCP] Basics",
+   "[StreamPeerTCP] Poll",
+   "[StreamPeerTCP] Data"
+  ],
+  "units": [
+   "core/io/stream_peer_tcp"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_tcp_server.cpp",
+  "loc": 202,
+  "subcases": 0,
+  "test_cases": [
+   "[TCPServer] Instantiation",
+   "[TCPServer] Accept a connection and receive/send data",
+   "[TCPServer] Handle multiple clients at the same time",
+   "[TCPServer] When stopped shouldn't accept new connections",
+   "[TCPServer] Should disconnect client"
+  ],
+  "units": [
+   "core/io/tcp_server"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_udp_server.cpp",
+  "loc": 174,
+  "subcases": 0,
+  "test_cases": [
+   "[UDPServer] Instantiation",
+   "[UDPServer] Accept a connection and receive/send data",
+   "[UDPServer] Handle multiple clients at the same time",
+   "[UDPServer] Should not accept new connections after stop"
+  ],
+  "units": [
+   "core/io/udp_server"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_uds_server.cpp",
+  "loc": 238,
+  "subcases": 0,
+  "test_cases": [
+   "[UDSServer] Instantiation",
+   "[UDSServer] Accept a connection and receive/send data",
+   "[UDSServer] Handle multiple clients at the same time",
+   "[UDSServer] When stopped shouldn't accept new connections",
+   "[UDSServer] Should disconnect client",
+   "[UDSServer] Test with different socket paths"
+  ],
+  "units": [
+   "core/io/uds_server"
+  ]
+ },
+ {
+  "file": "tests/core/io/test_xml_parser.cpp",
+  "loc": 210,
+  "subcases": 16,
+  "test_cases": [
+   "[XMLParser] End-to-end",
+   "[XMLParser] Comments",
+   "[XMLParser] Premature endings",
+   "[XMLParser] CDATA"
+  ],
+  "units": [
+   "core/io/xml_parser"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_aabb.cpp",
+  "loc": 424,
+  "subcases": 0,
+  "test_cases": [
+   "[AABB] Constructor methods",
+   "[AABB] String conversion",
+   "[AABB] Basic getters",
+   "[AABB] Basic setters",
+   "[AABB] Volume getters",
+   "[AABB] Surface getters",
+   "[AABB] Intersection",
+   "[AABB] Merging",
+   "[AABB] Encloses",
+   "[AABB] Get endpoints",
+   "[AABB] Get longest/shortest axis",
+   "[AABB] Get support",
+   "[AABB] Grow",
+   "[AABB] Has point",
+   "[AABB] Expanding",
+   "[AABB] Finite number checks"
+  ],
+  "units": [
+   "core/math/aabb"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_astar.cpp",
+  "loc": 201,
+  "subcases": 0,
+  "test_cases": [
+   "[AStar3D] ABC path",
+   "[AStar3D] ABCX path",
+   "[AStar3D] Add/Remove",
+   "[AStar3D] Path from disabled point is empty"
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/core/math/test_basis.cpp",
+  "loc": 335,
+  "subcases": 0,
+  "test_cases": [
+   "[Basis] Euler conversions",
+   "[Basis] Set axis angle",
+   "[Basis] Finite number checks",
+   "[Basis] Is conformal checks",
+   "[Basis] Is orthogonal checks",
+   "[Basis] Is orthonormal checks",
+   "[Basis] Is rotation checks"
+  ],
+  "units": [
+   "core/math/basis"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_color.cpp",
+  "loc": 206,
+  "subcases": 0,
+  "test_cases": [
+   "[Color] Constructor methods",
+   "[Color] Operators",
+   "[Color] Hash",
+   "[Color] Reading methods",
+   "[Color] Conversion methods",
+   "[Color] Linear <-> sRGB conversion",
+   "[Color] Named colors",
+   "[Color] Validation methods",
+   "[Color] Manipulation methods"
+  ],
+  "units": [
+   "core/math/color"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_expression.cpp",
+  "loc": 421,
+  "subcases": 0,
+  "test_cases": [
+   "[Expression] Integer arithmetic",
+   "[Expression] Floating-point arithmetic",
+   "[Expression] Floating-point notation",
+   "[Expression] Scientific notation",
+   "[Expression] Underscored numeric literals",
+   "[Expression] Built-in functions",
+   "[Expression] Boolean expressions",
+   "[Expression] Expressions with variables",
+   "[Expression] Invalid expressions",
+   "[Expression] Unusual expressions"
+  ],
+  "units": [
+   "core/math/expression"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_geometry_2d.cpp",
+  "loc": 766,
+  "subcases": 47,
+  "test_cases": [
+   "[Geometry2D] Point in circle",
+   "[Geometry2D] Point in triangle",
+   "[Geometry2D] Point in polygon",
+   "[Geometry2D] Polygon clockwise",
+   "[Geometry2D] Line intersection",
+   "[Geometry2D] Segment intersection",
+   "[Geometry2D] Segment intersection with circle",
+   "[Geometry2D] Segment intersection with polygon",
+   "[Geometry2D] Closest point to segment",
+   "[Geometry2D] Closest point to uncapped segment",
+   "[Geometry2D] Closest points between segments",
+   "[Geometry2D] Make atlas",
+   "[Geometry2D] Polygon intersection",
+   "[Geometry2D] Merge polygons",
+   "[Geometry2D] Clip polygons",
+   "[Geometry2D] Exclude polygons",
+   "[Geometry2D] Intersect polyline with polygon",
+   "[Geometry2D] Clip polyline with polygon",
+   "[Geometry2D] Convex hull",
+   "[Geometry2D] Bresenham line"
+  ],
+  "units": [
+   "core/math/geometry_2d"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_geometry_3d.cpp",
+  "loc": 181,
+  "subcases": 0,
+  "test_cases": [
+   "[Geometry3D] Closest Points Between Segments",
+   "[Geometry3D] Closest Distance Between Segments",
+   "[Geometry3D] Build Box Planes",
+   "[Geometry3D] Build Capsule Planes",
+   "[Geometry3D] Build Cylinder Planes",
+   "[Geometry3D] Build Sphere Planes",
+   "[Geometry3D] Build Convex Mesh",
+   "[Geometry3D] Clip Polygon",
+   "[Geometry3D] Compute Convex Mesh Points",
+   "[Geometry3D] Get Closest Point To Segment",
+   "[Geometry3D] Plane and Box Overlap",
+   "[Geometry3D] Is Point in Projected Triangle",
+   "[Geometry3D] Does Ray Intersect Triangle",
+   "[Geometry3D] Does Segment Intersect Convex",
+   "[Geometry3D] Segment Intersects Cylinder",
+   "[Geometry3D] Segment Intersects Cylinder",
+   "[Geometry3D] Segment Intersects Triangle",
+   "[Geometry3D] Triangle and Box Overlap",
+   "[Geometry3D] Triangle and Sphere Intersect"
+  ],
+  "units": [
+   "core/math/geometry_3d"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_math_funcs.cpp",
+  "loc": 599,
+  "subcases": 0,
+  "test_cases": [
+   "[Math] C++ macros",
+   "[Math] Power of two functions",
+   "[Math] abs",
+   "[Math] round/floor/ceil",
+   "[Math] integer division round up unsigned",
+   "[Math] integer division round up signed",
+   "[Math] sin/cos/tan",
+   "[Math] sinh/cosh/tanh",
+   "[Math] asin/acos/atan",
+   "[Math] asinh/acosh/atanh",
+   "[Math] sinc/sincn/atan2",
+   "[Math] pow/log/log2/exp/sqrt",
+   "[Math] is_nan/is_inf/is_finite",
+   "[Math] linear_to_db",
+   "[Math] db_to_linear",
+   "[Math] step_decimals",
+   "[Math] range_step_decimals",
+   "[Math] is_equal_approx",
+   "[Math] is_zero_approx",
+   "[Math] lerp",
+   "[Math] inverse_lerp",
+   "[Math] remap",
+   "[Math] angle_difference",
+   "[Math] lerp_angle",
+   "[Math] move_toward",
+   "[Math] rotate_toward",
+   "[Math] smoothstep",
+   "[Math] ease",
+   "[Math] snapped",
+   "[Math] larger_prime",
+   "[Math] fmod",
+   "[Math] fposmod",
+   "[Math] fposmodp",
+   "[Math] posmod",
+   "[Math] wrapi",
+   "[Math] wrapf",
+   "[Math] fract",
+   "[Math] pingpong",
+   "[Math] deg_to_rad/rad_to_deg",
+   "[Math] cubic_interpolate",
+   "[Math] cubic_interpolate_angle",
+   "[Math] cubic_interpolate_in_time",
+   "[Math] cubic_interpolate_angle_in_time",
+   "[Math] bezier_interpolate",
+   "[Math] division_no_overflow/modulo_no_overflow"
+  ],
+  "units": [
+   "core/math/math_funcs"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_plane.cpp",
+  "loc": 154,
+  "subcases": 0,
+  "test_cases": [
+   "[Plane] Constructor methods",
+   "[Plane] Basic getters",
+   "[Plane] Basic setters",
+   "[Plane] Plane-point operations",
+   "[Plane] Has point",
+   "[Plane] Intersection",
+   "[Plane] Finite number checks"
+  ],
+  "units": [
+   "core/math/plane"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_projection.cpp",
+  "loc": 550,
+  "subcases": 3,
+  "test_cases": [
+   "[Projection] Construction",
+   "[Projection] set_zero()",
+   "[Projection] set_identity()",
+   "[Projection] determinant()",
+   "[Projection] Inverse and invert",
+   "[Projection] Matrix product",
+   "[Projection] Vector transformation",
+   "[Projection] Plane transformation",
+   "[Projection] Values access",
+   "[Projection] flip_y() and flipped_y()",
+   "[Projection] Jitter offset",
+   "[Projection] Adjust znear",
+   "[Projection] Set light bias",
+   "[Projection] Depth correction",
+   "[Projection] Light atlas rect",
+   "[Projection] Make scale",
+   "[Projection] Scale translate to fit aabb",
+   "[Projection] Perspective",
+   "[Projection] Frustum",
+   "[Projection] Ortho",
+   "[Projection] get_fovy()",
+   "[Projection] Perspective values extraction",
+   "[Projection] Frustum values extraction",
+   "[Projection] Orthographic values extraction",
+   "[Projection] Orthographic check",
+   "[Projection] Planes extraction",
+   "[Projection] Perspective Half extents",
+   "[Projection] Orthographic Half extents",
+   "[Projection] Endpoints",
+   "[Projection] LOD multiplier",
+   "[Projection] Pixels per meter"
+  ],
+  "units": [
+   "core/math/projection"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_quaternion.cpp",
+  "loc": 401,
+  "subcases": 0,
+  "test_cases": [
+   "[Quaternion] Default Construct",
+   "[Quaternion] Construct x,y,z,w",
+   "[Quaternion] Construct AxisAngle 1",
+   "[Quaternion] Construct AxisAngle 2",
+   "[Quaternion] Construct AxisAngle 3",
+   "[Quaternion] Construct AxisAngle 4",
+   "[Quaternion] Construct from Quaternion",
+   "[Quaternion] Construct Euler SingleAxis",
+   "[Quaternion] Construct Euler YXZ dynamic axes",
+   "[Quaternion] Construct Basis Euler",
+   "[Quaternion] Construct Basis Axes",
+   "[Quaternion] Construct Shortest Arc For 180 Degree Arc",
+   "[Quaternion] Get Euler Orders",
+   "[Quaternion] Product (book)",
+   "[Quaternion] Product",
+   "[Quaternion] xform unit vectors",
+   "[Quaternion] xform vector",
+   "[Quaternion] Finite number checks"
+  ],
+  "units": [
+   "core/math/quaternion"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_random_number_generator.cpp",
+  "loc": 233,
+  "subcases": 0,
+  "test_cases": [
+   "[RandomNumberGenerator] Float",
+   "[RandomNumberGenerator] Integer range via modulo",
+   "[RandomNumberGenerator] Float and integer range",
+   "[RandomNumberGenerator] Zero for first number immediately after seeding",
+   "[RandomNumberGenerator] Restore state",
+   "[RandomNumberGenerator] Restore from seed"
+  ],
+  "units": [
+   "core/math/random_number_generator"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_rect2.cpp",
+  "loc": 406,
+  "subcases": 23,
+  "test_cases": [
+   "[Rect2] Constructor methods",
+   "[Rect2] String conversion",
+   "[Rect2] Basic getters",
+   "[Rect2] Basic setters",
+   "[Rect2] Area getters",
+   "[Rect2] Absolute coordinates",
+   "[Rect2] Intersection",
+   "[Rect2] Intersection with the transformed rect",
+   "[Rect2] Enclosing",
+   "[Rect2] Expanding",
+   "[Rect2] Get support",
+   "[Rect2] Growing",
+   "[Rect2] Has point",
+   "[Rect2] Intersection",
+   "[Rect2] Merging",
+   "[Rect2] Finite number checks"
+  ],
+  "units": [
+   "core/math/rect2"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_rect2i.cpp",
+  "loc": 282,
+  "subcases": 0,
+  "test_cases": [
+   "[Rect2i] Constructor methods",
+   "[Rect2i] String conversion",
+   "[Rect2i] Basic getters",
+   "[Rect2i] Basic setters",
+   "[Rect2i] Area getters",
+   "[Rect2i] Absolute coordinates",
+   "[Rect2i] Intersection",
+   "[Rect2i] Enclosing",
+   "[Rect2i] Expanding",
+   "[Rect2i] Growing",
+   "[Rect2i] Has point",
+   "[Rect2i] Intersection",
+   "[Rect2i] Merging"
+  ],
+  "units": [
+   "core/math/rect2i"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_transform_2d.cpp",
+  "loc": 199,
+  "subcases": 0,
+  "test_cases": [
+   "[Transform2D] Default constructor",
+   "[Transform2D] Copy constructor",
+   "[Transform2D] Constructor from angle and position",
+   "[Transform2D] Constructor from angle, scale, skew and position",
+   "[Transform2D] Constructor from raw values",
+   "[Transform2D] xform",
+   "[Transform2D] Basis xform",
+   "[Transform2D] Affine inverse",
+   "[Transform2D] Orthonormalized",
+   "[Transform2D] translation",
+   "[Transform2D] scaling",
+   "[Transform2D] rotation",
+   "[Transform2D] Interpolation",
+   "[Transform2D] Finite number checks",
+   "[Transform2D] Is conformal checks"
+  ],
+  "units": [
+   "core/math/transform_2d"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_transform_3d.cpp",
+  "loc": 113,
+  "subcases": 0,
+  "test_cases": [
+   "[Transform3D] translation",
+   "[Transform3D] scaling",
+   "[Transform3D] rotation",
+   "[Transform3D] Finite number checks",
+   "[Transform3D] Rotate around global origin",
+   "[Transform3D] Rotate in-place (local rotation)"
+  ],
+  "units": [
+   "core/math/transform_3d"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_triangle_mesh.cpp",
+  "loc": 74,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][TriangleMesh] BVH creation and intersection"
+  ],
+  "units": [
+   "core/math/triangle_mesh"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_vector2.cpp",
+  "loc": 461,
+  "subcases": 0,
+  "test_cases": [
+   "[Vector2] Constructor methods",
+   "[Vector2] Angle methods",
+   "[Vector2] Axis methods",
+   "[Vector2] Interpolation methods",
+   "[Vector2] Length methods",
+   "[Vector2] Limiting methods",
+   "[Vector2] Normalization methods",
+   "[Vector2] Operators",
+   "[Vector2] Other methods",
+   "[Vector2] Plane methods",
+   "[Vector2] Rounding methods",
+   "[Vector2] Linear algebra methods",
+   "[Vector2] Finite number checks"
+  ],
+  "units": [
+   "core/math/vector2"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_vector2i.cpp",
+  "loc": 187,
+  "subcases": 0,
+  "test_cases": [
+   "[Vector2i] Constructor methods",
+   "[Vector2i] Axis methods",
+   "[Vector2i] Clamp method",
+   "[Vector2i] Length methods",
+   "[Vector2i] Operators",
+   "[Vector2i] Other methods",
+   "[Vector2i] Abs and sign methods",
+   "[Vector2i] Division and modulo by -1"
+  ],
+  "units": [
+   "core/math/vector2i"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_vector3.cpp",
+  "loc": 491,
+  "subcases": 0,
+  "test_cases": [
+   "[Vector3] Constructor methods",
+   "[Vector3] Angle methods",
+   "[Vector3] Axis methods",
+   "[Vector3] Interpolation methods",
+   "[Vector3] Length methods",
+   "[Vector3] Limiting methods",
+   "[Vector3] Normalization methods",
+   "[Vector3] Operators",
+   "[Vector3] Other methods",
+   "[Vector3] Plane methods",
+   "[Vector3] Rounding methods",
+   "[Vector3] Linear algebra methods",
+   "[Vector3] Finite number checks"
+  ],
+  "units": [
+   "core/math/vector3"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_vector3i.cpp",
+  "loc": 186,
+  "subcases": 0,
+  "test_cases": [
+   "[Vector3i] Constructor methods",
+   "[Vector3i] Axis methods",
+   "[Vector3i] Clamp method",
+   "[Vector3i] Length methods",
+   "[Vector3i] Operators",
+   "[Vector3i] Other methods",
+   "[Vector3i] Abs and sign methods",
+   "[Vector3i] Division and modulo by -1"
+  ],
+  "units": [
+   "core/math/vector3i"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_vector4.cpp",
+  "loc": 366,
+  "subcases": 0,
+  "test_cases": [
+   "[Vector4] Constructor methods",
+   "[Vector4] Axis methods",
+   "[Vector4] Interpolation methods",
+   "[Vector4] Length methods",
+   "[Vector4] Limiting methods",
+   "[Vector4] Normalization methods",
+   "[Vector4] Operators",
+   "[Vector4] Other methods",
+   "[Vector4] Rounding methods",
+   "[Vector4] Linear algebra methods",
+   "[Vector4] Finite number checks"
+  ],
+  "units": [
+   "core/math/vector4"
+  ]
+ },
+ {
+  "file": "tests/core/math/test_vector4i.cpp",
+  "loc": 189,
+  "subcases": 0,
+  "test_cases": [
+   "[Vector4i] Constructor methods",
+   "[Vector4i] Axis methods",
+   "[Vector4i] Clamp method",
+   "[Vector4i] Length methods",
+   "[Vector4i] Operators",
+   "[Vector3i] Other methods",
+   "[Vector4i] Abs and sign methods",
+   "[Vector4i] Division and modulo by -1"
+  ],
+  "units": [
+   "core/math/vector4i"
+  ]
+ },
+ {
+  "file": "tests/core/object/test_class_db.cpp",
+  "loc": 740,
+  "subcases": 1,
+  "test_cases": [
+   "[ClassDB] Add exposed classes, builtin types, and global enums"
+  ],
+  "units": [
+   "core/object/class_db"
+  ]
+ },
+ {
+  "file": "tests/core/object/test_method_bind.cpp",
+  "loc": 231,
+  "subcases": 0,
+  "test_cases": [
+   "[MethodBind] check all method binds",
+   "[MethodBind] check bound enums"
+  ],
+  "units": [
+   "core/object/method_bind"
+  ]
+ },
+ {
+  "file": "tests/core/object/test_object.cpp",
+  "loc": 572,
+  "subcases": 15,
+  "test_cases": [
+   "[Object] Core getters",
+   "[Object] Metadata",
+   "[Object] Construction",
+   "[Object] Script instance property setter",
+   "[Object] Script instance property getter",
+   "[Object] Built-in property setter",
+   "[Object] Built-in property getter",
+   "[Object] Script property setter",
+   "[Object] Script property getter",
+   "[Object] Absent name setter",
+   "[Object] Absent name getter",
+   "[Object] Signals",
+   "[Object] Notification order",
+   "[Object] Destruction at the end of the call chain is safe",
+   "[Object] RequiredParam Ref<T>",
+   "[Object] RequiredResult"
+  ],
+  "units": [
+   "core/object/object"
+  ]
+ },
+ {
+  "file": "tests/core/object/test_placeholder_script_instance.cpp",
+  "loc": 212,
+  "subcases": 3,
+  "test_cases": [
+   "Setting a property of a valid script must change its value.",
+   "Constants of a valid script must be retrievable.",
+   "Setting an absent property of a valid script must fail.",
+   "Setting a property of an invalid script must change its value.",
+   "Updating the scripts default values."
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/core/object/test_undo_redo.cpp",
+  "loc": 149,
+  "subcases": 0,
+  "test_cases": [
+   "[UndoRedo] Simple Property UndoRedo",
+   "[UndoRedo] Merge Property UndoRedo",
+   "[UndoRedo] Merge Method UndoRedo"
+  ],
+  "units": [
+   "core/object/undo_redo"
+  ]
+ },
+ {
+  "file": "tests/core/os/test_os.cpp",
+  "loc": 187,
+  "subcases": 0,
+  "test_cases": [
+   "[OS] Environment variables",
+   "[OS] UTF-8 environment variables",
+   "[OS] Non-UTF-8 environment variables",
+   "[OS] Command line arguments",
+   "[OS] Executable and data paths",
+   "[OS] Ticks",
+   "[OS] Feature tags",
+   "[OS] Process ID",
+   "[OS] Processor count and memory information",
+   "[OS] Execute"
+  ],
+  "units": [
+   "core/os/os"
+  ]
+ },
+ {
+  "file": "tests/core/string/test_fuzzy_search.cpp",
+  "loc": 83,
+  "subcases": 0,
+  "test_cases": [
+   "[FuzzySearch] Test fuzzy search results"
+  ],
+  "units": [
+   "core/string/fuzzy_search"
+  ]
+ },
+ {
+  "file": "tests/core/string/test_node_path.cpp",
+  "loc": 196,
+  "subcases": 0,
+  "test_cases": [
+   "[NodePath] Relative path",
+   "[NodePath] Absolute path",
+   "[NodePath] Empty path",
+   "[NodePath] Slice"
+  ],
+  "units": [
+   "core/string/node_path"
+  ]
+ },
+ {
+  "file": "tests/core/string/test_regex.cpp",
+  "loc": 341,
+  "subcases": 0,
+  "test_cases": [
+   "[RegEx] Initialization",
+   "[RegEx] Clearing",
+   "[RegEx] Searching",
+   "[RegEx] Substitution",
+   "[RegEx] Substitution with empty input and/or replacement",
+   "[RegEx] Uninitialized use",
+   "[RegEx] Empty pattern",
+   "[RegEx] Complex Grouping",
+   "[RegEx] Number Expression",
+   "[RegEx] Invalid end position",
+   "[RegEx] Get match string list",
+   "[RegEx] Match start and end positions",
+   "[RegEx] Asterisk search all",
+   "[RegEx] Simple lookahead",
+   "[RegEx] Lookahead groups empty matches",
+   "[RegEx] Simple lookbehind",
+   "[RegEx] Simple lookbehind search all",
+   "[RegEx] Lookbehind groups empty matches"
+  ],
+  "units": [
+   "core/string/regex"
+  ]
+ },
+ {
+  "file": "tests/core/string/test_string.cpp",
+  "loc": 1901,
+  "subcases": 0,
+  "test_cases": [
+   "[String] Assign Latin-1 char string",
+   "[String] Assign from Latin-1 char string (operator=)",
+   "[String] Assign from Latin-1 char string (copycon)",
+   "[String] Assign from wchar_t string (operator=)",
+   "[String] Assign from wchar_t string (copycon)",
+   "[String] Assign from char32_t string (operator=)",
+   "[String] Assign from char32_t string (copycon)",
+   "[String] UTF8",
+   "[String] UTF16",
+   "[String] UTF8 with BOM",
+   "[String] UTF16 with BOM",
+   "[String] Invalid UTF8 (non shortest form sequence)",
+   "[String] Invalid UTF8 (ill formed sequences for surrogates)",
+   "[String] Invalid UTF8 (other ill formed sequences)",
+   "[String] Invalid UTF8 (truncated sequences)",
+   "[String] Invalid UTF16 (non-standard)",
+   "[String] ASCII",
+   "[String] Comparisons (equal)",
+   "[String] Comparisons (not equal)",
+   "[String] Comparisons (operator <)",
+   "[String] Concatenation",
+   "[String] Testing size and length of string",
+   "[String] Testing for empty string",
+   "[String] Contains",
+   "[String] Contains case insensitive",
+   "[String] Test chr",
+   "[String] Operator []",
+   "[String] Case function test",
+   "[String] Case compare function test",
+   "[String] Natural compare function test",
+   "[String] File compare function test",
+   "[String] hex_encode_buffer",
+   "[String] Substr",
+   "[String] Find",
+   "[String] Find character",
+   "[String] Find case insensitive",
+   "[String] Find MK",
+   "[String] Find and replace",
+   "[String] replace_char",
+   "[String] replace_chars",
+   "[String] Insertion",
+   "[String] Erasing",
+   "[String] remove_char",
+   "[String] remove_chars",
+   "[String] Number to string",
+   "[String] String to integer",
+   "[String] Hex to integer",
+   "[String] Bin to integer",
+   "[String] String to float",
+   "[String] Slicing",
+   "[String] Begins with",
+   "[String] Ends with",
+   "[String] Splitting",
+   "[String] format",
+   "[String] sprintf",
+   "[String] is_numeric",
+   "[String] pad",
+   "[String] is_subsequence_of",
+   "[String] is_lowercase",
+   "[String] match",
+   "[String] IPVX address to string",
+   "[String] Capitalize against many strings",
+   "[String] Checking case conversion methods",
+   "[String] Checking string is empty when it should be",
+   "[String] lstrip and rstrip",
+   "[String] Ensuring empty string into extend_utf8 passes empty string",
+   "[String] Cyrillic to_lower()",
+   "[String] Count and countn functionality",
+   "[String] Bigrams",
+   "[String] c-escape/unescape",
+   "[String] indent",
+   "[String] dedent",
+   "[String] Path functions",
+   "[String] hash",
+   "[String] uri_encode/unescape",
+   "[String] xml_escape/unescape",
+   "[String] xml_unescape",
+   "[String] Strip escapes",
+   "[String] Similarity",
+   "[String] Strip edges",
+   "[String] Trim",
+   "[String] Right/Left",
+   "[String] Repeat",
+   "[String] Reverse",
+   "[String] SHA1/SHA256/MD5",
+   "[String] Join",
+   "[String] Is_*",
+   "[String] humanize_size",
+   "[String] validate_node_name",
+   "[String] validate_ascii_identifier",
+   "[String] validate_unicode_identifier",
+   "[String] Variant indexed get",
+   "[String] Variant validated indexed get",
+   "[String] Variant ptr indexed get",
+   "[String] Variant indexed set",
+   "[String] Variant validated indexed set",
+   "[String] Variant ptr indexed set",
+   "[String][URL] Parse URL"
+  ],
+  "units": [
+   "core/string/ustring"
+  ]
+ },
+ {
+  "file": "tests/core/string/test_translation.cpp",
+  "loc": 220,
+  "subcases": 0,
+  "test_cases": [
+   "[Translation] Messages",
+   "[Translation] Messages with context",
+   "[Translation] Plural messages",
+   "[Translation] Plural rules parsing",
+   "[OptimizedTranslation] Generate from Translation and read messages",
+   "[TranslationCSV] CSV import"
+  ],
+  "units": [
+   "core/string/translation"
+  ]
+ },
+ {
+  "file": "tests/core/string/test_translation_server.cpp",
+  "loc": 177,
+  "subcases": 0,
+  "test_cases": [
+   "[TranslationServer] Translation operations",
+   "[TranslationServer] Locale operations",
+   "[TranslationServer] Comparing locales"
+  ],
+  "units": [
+   "core/string/translation_server"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_a_hash_map.cpp",
+  "loc": 263,
+  "subcases": 0,
+  "test_cases": [
+   "[AHashMap] List initialization",
+   "[AHashMap] List initialization with existing elements",
+   "[AHashMap] Insert element",
+   "[AHashMap] Overwrite element",
+   "[AHashMap] Erase via element",
+   "[AHashMap] Erase via key",
+   "[AHashMap] Size",
+   "[AHashMap] Iteration",
+   "[AHashMap] Const iteration",
+   "[AHashMap] Replace key",
+   "[AHashMap] Clear",
+   "[AHashMap] Get",
+   "[AHashMap] Insert, iterate and remove many elements",
+   "[AHashMap] Insert, iterate and remove many strings",
+   "[AHashMap] Copy constructor",
+   "[AHashMap] Operator =",
+   "[AHashMap] Array methods"
+  ],
+  "units": [
+   "core/templates/a_hash_map"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_command_queue.cpp",
+  "loc": 441,
+  "subcases": 7,
+  "test_cases": [
+   "[CommandQueue] Test Queue Basics",
+   "[CommandQueue] Test Queue Basics with WorkerThreadPool sync.",
+   "[CommandQueue] Test Queue Wrapping to same spot.",
+   "[CommandQueue] Test Queue Lapping",
+   "[CommandQueue] Test Parameter Passing Semantics"
+  ],
+  "units": [
+   "core/templates/command_queue_mt"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_fixed_vector.cpp",
+  "loc": 117,
+  "subcases": 0,
+  "test_cases": [
+   "[FixedVector] Basic Checks",
+   "[FixedVector] Alignment Checks"
+  ],
+  "units": [
+   "core/templates/fixed_vector"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_hash_map.cpp",
+  "loc": 148,
+  "subcases": 0,
+  "test_cases": [
+   "[HashMap] List initialization",
+   "[HashMap] List initialization with existing elements",
+   "[HashMap] Insert element",
+   "[HashMap] Overwrite element",
+   "[HashMap] Erase via element",
+   "[HashMap] Erase via key",
+   "[HashMap] Size",
+   "[HashMap] Iteration",
+   "[HashMap] Const iteration",
+   "[HashMap] Sort"
+  ],
+  "units": [
+   "core/templates/hash_map"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_hash_set.cpp",
+  "loc": 212,
+  "subcases": 0,
+  "test_cases": [
+   "[HashSet] List initialization",
+   "[HashSet] List initialization with existing elements",
+   "[HashSet] Insert element",
+   "[HashSet] Insert existing element",
+   "[HashSet] Insert, iterate and remove many elements",
+   "[HashSet] Insert, iterate and remove many strings",
+   "[HashSet] Erase via element",
+   "[HashSet] Erase via key",
+   "[HashSet] Insert and erase half elements",
+   "[HashSet] Size",
+   "[HashSet] Iteration",
+   "[HashSet] Copy",
+   "[HashSet] Equality"
+  ],
+  "units": [
+   "core/templates/hash_set"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_list.cpp",
+  "loc": 431,
+  "subcases": 0,
+  "test_cases": [
+   "[List] List initialization",
+   "[List] Push/pop back",
+   "[List] Push/pop front",
+   "[List] Set and get",
+   "[List] Insert before",
+   "[List] Insert after",
+   "[List] Insert before null",
+   "[List] Insert after null",
+   "[List] Find",
+   "[List] Erase (by value)",
+   "[List] Erase (by element)",
+   "[List] Element erase",
+   "[List] Clear",
+   "[List] Invert",
+   "[List] Move to front",
+   "[List] Move to back",
+   "[List] Move before",
+   "[List] Sort",
+   "[List] Swap adjacent front and back",
+   "[List] Swap first adjacent pair",
+   "[List] Swap middle adjacent pair",
+   "[List] Swap last adjacent pair",
+   "[List] Swap first cross pair",
+   "[List] Swap last cross pair",
+   "[List] Swap edges",
+   "[List] Swap middle (values check)",
+   "[List] Swap front and back (values check)",
+   "[List] Swap adjacent back and front (reverse order of elements)"
+  ],
+  "units": [
+   "core/templates/list"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_local_vector.cpp",
+  "loc": 200,
+  "subcases": 0,
+  "test_cases": [
+   "[LocalVector] List Initialization.",
+   "[LocalVector] Push Back.",
+   "[LocalVector] Find, has.",
+   "[LocalVector] Remove.",
+   "[LocalVector] Remove Unordered.",
+   "[LocalVector] Erase Unordered.",
+   "[LocalVector] Erase.",
+   "[LocalVector] Size / Resize / Reserve."
+  ],
+  "units": [
+   "core/templates/local_vector"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_lru.cpp",
+  "loc": 78,
+  "subcases": 0,
+  "test_cases": [
+   "[LRU] Store and read",
+   "[LRU] Resize and clear"
+  ],
+  "units": [
+   "core/templates/lru"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_paged_array.cpp",
+  "loc": 165,
+  "subcases": 0,
+  "test_cases": [
+   "[PagedArray] Simple fill and refill",
+   "[PagedArray] Shared pool fill, including merging",
+   "[PagedArray] Extensive merge_unordered() test"
+  ],
+  "units": [
+   "core/templates/paged_array"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_rid.cpp",
+  "loc": 207,
+  "subcases": 4,
+  "test_cases": [
+   "[RID] Default Constructor",
+   "[RID] Factory method",
+   "[RID] Operators",
+   "[RID] 'is_valid' & 'is_null'",
+   "[RID] 'get_local_index'",
+   "[RID_Owner] Thread safety"
+  ],
+  "units": [
+   "core/templates/rid"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_self_list.cpp",
+  "loc": 63,
+  "subcases": 0,
+  "test_cases": [
+   "[SelfList] Sort"
+  ],
+  "units": [
+   "core/templates/self_list"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_sort_array.cpp",
+  "loc": 226,
+  "subcases": 0,
+  "test_cases": [
+   "[SortArray] Sort Sorted",
+   "[SortArray] Sort Reverse",
+   "[SortArray] Sort Pyramid",
+   "[SortArray] Sort Sawtooth",
+   "[SortArray] Sort Random",
+   "[SortArray] Nth Element Sorted",
+   "[SortArray] Nth Element Reverse",
+   "[SortArray] Nth Element Pyramid",
+   "[SortArray] Nth Element Sawtooth",
+   "[SortArray] Nth Element Random"
+  ],
+  "units": [
+   "core/templates/sort_array"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_span.cpp",
+  "loc": 71,
+  "subcases": 0,
+  "test_cases": [
+   "[Span] Constexpr Validators",
+   "[Span] Floating-point equality"
+  ],
+  "units": [
+   "core/templates/span"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_vector.cpp",
+  "loc": 588,
+  "subcases": 0,
+  "test_cases": [
+   "[Vector] List initialization",
+   "[Vector] Push back and append",
+   "[Vector] Append array",
+   "[Vector] Insert",
+   "[Vector] Ordered insert",
+   "[Vector] Insert + Ordered insert",
+   "[Vector] Fill large array and modify it",
+   "[Vector] Copy creation",
+   "[Vector] Duplicate",
+   "[Vector] Get, set",
+   "[Vector] To byte array (variant call)",
+   "[Vector] To byte array",
+   "[Vector] Slice",
+   "[Vector] Find, has",
+   "[Vector] Remove at",
+   "[Vector] Remove at and find",
+   "[Vector] Erase",
+   "[Vector] Size, resize, reserve",
+   "[Vector] Sort",
+   "[Vector] Sort custom",
+   "[Vector] Search",
+   "[Vector] Operators",
+   "[Vector] Cyclic Reference"
+  ],
+  "units": [
+   "core/templates/vector"
+  ]
+ },
+ {
+  "file": "tests/core/templates/test_vset.cpp",
+  "loc": 81,
+  "subcases": 0,
+  "test_cases": [
+   "[VSet] _find and _find_exact correctness."
+  ],
+  "units": [
+   "core/templates/vset"
+  ]
+ },
+ {
+  "file": "tests/core/test_time.cpp",
+  "loc": 124,
+  "subcases": 0,
+  "test_cases": [
+   "[Time] Unix time conversion to/from datetime string",
+   "[Time] Datetime dictionary conversion methods",
+   "[Time] System time methods"
+  ],
+  "units": [
+   "core/os/time"
+  ]
+ },
+ {
+  "file": "tests/core/test_validate_testing.cpp",
+  "loc": 163,
+  "subcases": 0,
+  "test_cases": [
+   "Always pass",
+   "Muting Godot error messages",
+   "Stringify Variant types",
+   "Detect error messages"
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/core/threads/test_worker_thread_pool.cpp",
+  "loc": 151,
+  "subcases": 0,
+  "test_cases": [
+   "[WorkerThreadPool] Process threads using individual tasks",
+   "[WorkerThreadPool] Process elements using group tasks",
+   "[WorkerThreadPool] Run a yielding daemon as the only hope for other tasks to run"
+  ],
+  "units": [
+   "core/object/worker_thread_pool"
+  ]
+ },
+ {
+  "file": "tests/core/variant/test_array.cpp",
+  "loc": 650,
+  "subcases": 0,
+  "test_cases": [
+   "[Array] initializer list",
+   "[Array] size(), clear(), and is_empty()",
+   "[Array] fill()",
+   "[Array] reverse()",
+   "[Array] Assignment and comparison operators",
+   "[Array] append()",
+   "[Array] append_array()",
+   "[Array] resize(), insert(), and erase()",
+   "[Array] front() and back()",
+   "[Array] has() and count()",
+   "[Array] remove_at()",
+   "[Array] get() and set()",
+   "[Array] sort() and bsearch()",
+   "[Array] sort_custom() and bsearch_custom()",
+   "[Array] filter(), any(), all()",
+   "[Array] map() and reduce()",
+   "[Array] push_front(), pop_front(), pop_back()",
+   "[Array] pop_at()",
+   "[Array] max() and min()",
+   "[Array] slice()",
+   "[Array] Duplicate array",
+   "[Array] Duplicate recursive array",
+   "[Array] Hash array",
+   "[Array] Hash recursive array",
+   "[Array] Empty comparison",
+   "[Array] Flat comparison",
+   "[Array] Nested array comparison",
+   "[Array] Nested dictionary comparison",
+   "[Array] Recursive comparison",
+   "[Array] Recursive self comparison",
+   "[Array] Iteration",
+   "[Array] Iteration and modification",
+   "[Array] Typed copying",
+   "[Array] find() and rfind()",
+   "[Array] Test find_custom",
+   "[Array] Test rfind_custom",
+   "[Array] Test typed arrays"
+  ],
+  "units": [
+   "core/variant/array"
+  ]
+ },
+ {
+  "file": "tests/core/variant/test_callable.cpp",
+  "loc": 161,
+  "subcases": 0,
+  "test_cases": [
+   "[Callable] Argument count",
+   "[Callable] Bound and unbound argument count"
+  ],
+  "units": [
+   "core/variant/callable"
+  ]
+ },
+ {
+  "file": "tests/core/variant/test_dictionary.cpp",
+  "loc": 630,
+  "subcases": 0,
+  "test_cases": [
+   "[Dictionary] Assignment using bracket notation ([])",
+   "[Dictionary] List init",
+   "[Dictionary] get_key_list()",
+   "[Dictionary] get_key_at_index()",
+   "[Dictionary] getptr()",
+   "[Dictionary] get_valid()",
+   "[Dictionary] set(), get(), and get_or_add()",
+   "[Dictionary] make_read_only() and is_read_only()",
+   "[Dictionary] size(), is_empty() and clear()",
+   "[Dictionary] has() and has_all()",
+   "[Dictionary] keys() and values()",
+   "[Dictionary] merge() and merged()",
+   "[Dictionary] Duplicate dictionary",
+   "[Dictionary] Duplicate recursive dictionary",
+   "[Dictionary] Duplicate recursive dictionary on keys",
+   "[Dictionary] Hash dictionary",
+   "[Dictionary] Hash recursive dictionary",
+   "[Dictionary] Hash recursive dictionary on keys",
+   "[Dictionary] Empty comparison",
+   "[Dictionary] Flat comparison",
+   "[Dictionary] Nested dictionary comparison",
+   "[Dictionary] Nested array comparison",
+   "[Dictionary] Recursive comparison",
+   "[Dictionary] Recursive comparison on keys",
+   "[Dictionary] Recursive self comparison",
+   "[Dictionary] Order and find",
+   "[Dictionary] sort()",
+   "[Dictionary] assign()",
+   "[Dictionary] Typed copying",
+   "[Dictionary] Type checks/comparisons",
+   "[Dictionary] Iteration",
+   "[Dictionary] Object value init",
+   "[Dictionary] RefCounted value init"
+  ],
+  "units": [
+   "core/variant/dictionary"
+  ]
+ },
+ {
+  "file": "tests/core/variant/test_variant.cpp",
+  "loc": 2108,
+  "subcases": 1,
+  "test_cases": [
+   "[Variant] Writer and parser integer",
+   "[Variant] Writer and parser Variant::FLOAT",
+   "[Variant] Assignment To Bool from Int,Float,String,Vec2,Vec2i,Vec3,Vec3i,Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] Assignment To Int from Bool,Float,String,Vec2,Vec2i,Vec3,Vec3i Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] Assignment To Float from Bool,Int,String,Vec2,Vec2i,Vec3,Vec3i,Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] Assignment To String from Bool,Int,Float,Vec2,Vec2i,Vec3,Vec3i,Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] Assignment To Vec2 from Bool,Int,Float,String,Vec2i,Vec3,Vec3i,Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] Assignment To Vec2i from Bool,Int,Float,String,Vec2,Vec3,Vec3i,Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] Assignment To Vec3 from Bool,Int,Float,String,Vec2,Vec2i,Vec3i,Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] Assignment To Vec3i from Bool,Int,Float,String,Vec2,Vec2i,Vec3 and Color",
+   "[Variant] Assignment To Color from Bool,Int,Float,String,Vec2,Vec2i,Vec3,Vec3i,Vec4,Vec4i,Rect2,Rect2i,Trans2d,Trans3d,Color,Call,Plane,Basis,AABB,Quant,Proj,RID,and Object",
+   "[Variant] array initializer list",
+   "[Variant] Writer and parser Vector2",
+   "[Variant] Writer and parser array",
+   "[Variant] Writer recursive array",
+   "[Variant] Writer and parser dictionary",
+   "[Variant] Pretty print dictionaries and arrays",
+   "[Variant] Pretty print empty variants",
+   "[Variant] Pretty print single element variants",
+   "[Variant] Pretty print common variants",
+   "[Variant] Writer key sorting",
+   "[Variant] Writer recursive dictionary",
+   "[Variant] Writer recursive dictionary on keys",
+   "[Variant] Object non-pretty prints with correct newlines",
+   "[Variant] Object pretty prints with correct newlines",
+   "[Variant] Nested Objects non-pretty print without spacing",
+   "[Variant] Nested Objects pretty print with correct newlines",
+   "[Variant] Dictionary propagates pretty_print flag to nested Objects",
+   "[Variant] Basic comparison",
+   "[Variant] Identity comparison",
+   "[Variant] Nested array comparison",
+   "[Variant] Nested dictionary comparison",
+   "[Variant] Utility functions",
+   "[Variant] Operator NOT"
+  ],
+  "units": [
+   "core/variant/variant"
+  ]
+ },
+ {
+  "file": "tests/core/variant/test_variant_initialization.cpp",
+  "loc": 530,
+  "subcases": 37,
+  "test_cases": [
+   "[VariantInitialization] change_and_reset"
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/core/variant/test_variant_utility.cpp",
+  "loc": 107,
+  "subcases": 0,
+  "test_cases": [
+   "[VariantUtility] Type conversion"
+  ],
+  "units": [
+   "core/variant/variant_utility"
+  ]
+ },
+ {
+  "file": "tests/display_server_mock.cpp",
+  "loc": 88,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/display_server_mock.h",
+  "loc": 171,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/scene/mock_control.h",
+  "loc": 54,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "scene/gui/control"
+  ]
+ },
+ {
+  "file": "tests/scene/test_animation.cpp",
+  "loc": 247,
+  "subcases": 0,
+  "test_cases": [
+   "[Animation] Empty animation getters",
+   "[Animation] Create value track",
+   "[Animation] Create 3D position track",
+   "[Animation] Create 3D rotation track",
+   "[Animation] Create 3D scale track",
+   "[Animation] Create blend shape track",
+   "[Animation] Create Bezier track"
+  ],
+  "units": [
+   "scene/resources/animation"
+  ]
+ },
+ {
+  "file": "tests/scene/test_animation_blend_tree.cpp",
+  "loc": 69,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][AnimationBlendTree] Create AnimationBlendTree and add AnimationNode"
+  ],
+  "units": [
+   "scene/animation/animation_blend_tree"
+  ]
+ },
+ {
+  "file": "tests/scene/test_animation_player.cpp",
+  "loc": 55,
+  "subcases": 0,
+  "test_cases": [
+   "[AnimationPlayer] get & set default_blend_time",
+   "[AnimationPlayer] get & set blend_time"
+  ],
+  "units": [
+   "scene/animation/animation_player"
+  ]
+ },
+ {
+  "file": "tests/scene/test_arraymesh.cpp",
+  "loc": 387,
+  "subcases": 39,
+  "test_cases": [
+   "[SceneTree][ArrayMesh] Adding and modifying blendshapes.",
+   "[SceneTree][ArrayMesh] Surface metadata tests.",
+   "[SceneTree][ArrayMesh] Get/Set mesh metadata and actions"
+  ],
+  "units": [
+   "scene/resources/mesh"
+  ]
+ },
+ {
+  "file": "tests/scene/test_aspect_ratio_container.cpp",
+  "loc": 273,
+  "subcases": 5,
+  "test_cases": [
+   "[SceneTree][AspectRatioContainer] Default Properties",
+   "[SceneTree][AspectRatioContainer] Aspect Ratio",
+   "[SceneTree][AspectRatioContainer] Stretch Modes",
+   "[SceneTree][AspectRatioContainer] Alignment modes",
+   "[SceneTree][AspectRatioContainer] Container Sizing Flags"
+  ],
+  "units": [
+   "scene/gui/aspect_ratio_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_audio_stream_wav.cpp",
+  "loc": 187,
+  "subcases": 2,
+  "test_cases": [
+   "[Audio][AudioStreamWAV] Mono PCM8 format",
+   "[Audio][AudioStreamWAV] Mono PCM16 format",
+   "[Audio][AudioStreamWAV] Stereo PCM8 format",
+   "[Audio][AudioStreamWAV] Stereo PCM16 format",
+   "[Audio][AudioStreamWAV] Alternate mix rate",
+   "[Audio][AudioStreamWAV] save_to_wav() adds '.wav' file extension automatically",
+   "[Audio][AudioStreamWAV] Default values",
+   "[Audio][AudioStreamWAV] Save empty file",
+   "[Audio][AudioStreamWAV] Saving IMA ADPCM is not supported"
+  ],
+  "units": [
+   "scene/resources/audio/audio_stream_wav"
+  ]
+ },
+ {
+  "file": "tests/scene/test_bit_map.cpp",
+  "loc": 394,
+  "subcases": 0,
+  "test_cases": [
+   "[BitMap] Create bit map",
+   "[BitMap] Create bit map from image alpha",
+   "[BitMap] Set bit",
+   "[BitMap] Get bit",
+   "[BitMap] Set bit rect",
+   "[BitMap] Get true bit count",
+   "[BitMap] Get size",
+   "[BitMap] Resize",
+   "[BitMap] Grow and shrink mask",
+   "[BitMap] Blit",
+   "[BitMap] Convert to image",
+   "[BitMap] Clip to polygon"
+  ],
+  "units": [
+   "scene/resources/bit_map"
+  ]
+ },
+ {
+  "file": "tests/scene/test_box_container.cpp",
+  "loc": 672,
+  "subcases": 19,
+  "test_cases": [
+   "[SceneTree][BoxContainer] HBoxContainer",
+   "[SceneTree][BoxContainer] VBoxContainer"
+  ],
+  "units": [
+   "scene/gui/box_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_button.cpp",
+  "loc": 139,
+  "subcases": 5,
+  "test_cases": [
+   "[SceneTree][Button] Long press activates only once",
+   "[SceneTree][Button] is_hovered()"
+  ],
+  "units": [
+   "scene/gui/button"
+  ]
+ },
+ {
+  "file": "tests/scene/test_camera_2d.cpp",
+  "loc": 271,
+  "subcases": 17,
+  "test_cases": [
+   "[SceneTree][Camera2D] Getters and setters",
+   "[SceneTree][Camera2D] Camera positioning",
+   "[SceneTree][Camera2D] Transforms"
+  ],
+  "units": [
+   "scene/2d/camera_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_camera_3d.cpp",
+  "loc": 354,
+  "subcases": 29,
+  "test_cases": [
+   "[SceneTree][Camera3D] Getters and setters",
+   "[SceneTree][Camera3D] Position queries",
+   "[SceneTree][Camera3D] Project/Unproject position",
+   "[SceneTree][Camera3D] Project ray"
+  ],
+  "units": [
+   "scene/3d/camera_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_center_container.cpp",
+  "loc": 132,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][CenterContainer] Standard behavior",
+   "[SceneTree][CenterContainer] Multiple children"
+  ],
+  "units": [
+   "scene/gui/center_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_code_edit.cpp",
+  "loc": 4875,
+  "subcases": 88,
+  "test_cases": [
+   "[SceneTree][CodeEdit] line gutters",
+   "[SceneTree][CodeEdit] delimiters",
+   "[SceneTree][CodeEdit] indent",
+   "[SceneTree][CodeEdit] folding",
+   "[SceneTree][CodeEdit] region folding",
+   "[SceneTree][CodeEdit] completion",
+   "[SceneTree][CodeEdit] symbol lookup",
+   "[SceneTree][CodeEdit] line length guidelines",
+   "[SceneTree][CodeEdit] text manipulation"
+  ],
+  "units": [
+   "scene/gui/code_edit"
+  ]
+ },
+ {
+  "file": "tests/scene/test_color_picker.cpp",
+  "loc": 55,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][ColorPicker]"
+  ],
+  "units": [
+   "scene/gui/color_picker"
+  ]
+ },
+ {
+  "file": "tests/scene/test_control.cpp",
+  "loc": 1062,
+  "subcases": 149,
+  "test_cases": [
+   "[SceneTree][Control] Transforms",
+   "[SceneTree][Control] Focus",
+   "[SceneTree][Control] Find next/prev valid focus",
+   "[SceneTree][Control] Anchoring",
+   "[SceneTree][Control] Custom maximum size",
+   "[SceneTree][Control] Custom minimum size",
+   "[SceneTree][Control] Grow direction"
+  ],
+  "units": [
+   "scene/gui/control"
+  ]
+ },
+ {
+  "file": "tests/scene/test_convert_transform_modifier_3d.cpp",
+  "loc": 227,
+  "subcases": 12,
+  "test_cases": [
+   "[SceneTree][ConvertTransformModifier3D]"
+  ],
+  "units": [
+   "scene/3d/convert_transform_modifier_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_copy_transform_modifier_3d.cpp",
+  "loc": 473,
+  "subcases": 24,
+  "test_cases": [
+   "[SceneTree][CopyTransformModifier3D]"
+  ],
+  "units": [
+   "scene/3d/copy_transform_modifier_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_curve.cpp",
+  "loc": 388,
+  "subcases": 0,
+  "test_cases": [
+   "[Curve] Default curve",
+   "[Curve] Custom unit curve with free tangents",
+   "[Curve] Custom non-unit curve with free tangents",
+   "[Curve] Custom unit curve with linear tangents",
+   "[Curve] Custom non-unit curve with linear tangents",
+   "[Curve] Straight line offset test",
+   "[Curve2D] Linear sampling should return exact value",
+   "[Curve3D] Linear sampling should return exact value"
+  ],
+  "units": [
+   "scene/resources/curve"
+  ]
+ },
+ {
+  "file": "tests/scene/test_curve_2d.cpp",
+  "loc": 245,
+  "subcases": 19,
+  "test_cases": [
+   "[Curve2D] Default curve is empty",
+   "[Curve2D] Point management",
+   "[Curve2D] Baked",
+   "[Curve2D] Sampling",
+   "[Curve2D] Tessellation",
+   "[Curve2D] Even length tessellation"
+  ],
+  "units": [
+   "scene/resources/curve"
+  ]
+ },
+ {
+  "file": "tests/scene/test_curve_3d.cpp",
+  "loc": 242,
+  "subcases": 26,
+  "test_cases": [
+   "[Curve3D] Default curve is empty",
+   "[Curve3D] Point management",
+   "[Curve3D] Baked",
+   "[Curve3D] Sampling",
+   "[Curve3D] Tessellation",
+   "[Curve3D] Even length tessellation"
+  ],
+  "units": [
+   "scene/resources/curve"
+  ]
+ },
+ {
+  "file": "tests/scene/test_decal.cpp",
+  "loc": 116,
+  "subcases": 13,
+  "test_cases": [
+   "[SceneTree][Decal] Getters/Setters"
+  ],
+  "units": [
+   "scene/3d/decal"
+  ]
+ },
+ {
+  "file": "tests/scene/test_flow_container.cpp",
+  "loc": 513,
+  "subcases": 12,
+  "test_cases": [
+   "[SceneTree][FlowContainer] HFlowContainer",
+   "[SceneTree][FlowContainer] VFlowContainer"
+  ],
+  "units": [
+   "scene/gui/flow_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_foldable_container.cpp",
+  "loc": 206,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][FoldableContainer] Default properties",
+   "[SceneTree][FoldableContainer] Fold and expand behavior",
+   "[SceneTree][FoldableContainer] Title position and title bar controls",
+   "[SceneTree][FoldableContainer] FoldableGroup behavior"
+  ],
+  "units": [
+   "scene/gui/foldable_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_fontfile.cpp",
+  "loc": 111,
+  "subcases": 0,
+  "test_cases": [
+   "[FontFile] Load Dynamic Font - getters",
+   "[FontFile] Create font file and check data"
+  ],
+  "units": [
+   "scene/resources/font"
+  ]
+ },
+ {
+  "file": "tests/scene/test_generic_6dof_joint_3d.cpp",
+  "loc": 179,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][Generic6DOFJoint3D] Quaternion angular target is normalized and stored",
+   "[SceneTree][Generic6DOFJoint3D] Euler equilibrium setter clears stored quaternion target",
+   "[SceneTree][Generic6DOFJoint3D] clear_angular_target_rotation resets state",
+   "[SceneTree][Generic6DOFJoint3D] Getter returns identity before configuration when no explicit target is set",
+   "[SceneTree][Generic6DOFJoint3D] Explicit quaternion target shadows Euler equilibrium derivation",
+   "[SceneTree][Generic6DOFJoint3D] Drive force and torque limits params round-trip",
+   "[SceneTree][Generic6DOFJoint3D] Drive force and torque limits defaults are unlimited",
+   "[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Drive force and torque limits params round-trip per axis",
+   "[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] Drive force and torque limits defaults are unlimited",
+   "[SceneTree][Generic6DOFJoint3D] Legacy motor and DRIVE limits are stored independently",
+   "[SceneTree][PhysicsServer3D][Generic6DOFJoint3D] DRIVE FLT_MAX after legacy motor round-trips through storage",
+   "[SceneTree][Generic6DOFJoint3D] Default joint configuration does not emit MOTOR_FORCE_LIMIT deprecation warning"
+  ],
+  "units": [
+   "scene/3d/physics/joints/generic_6dof_joint_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_gltf_document.cpp",
+  "loc": 215,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][GLTFDocument] Load cube.gltf",
+   "[SceneTree][GLTFDocument] Load suzanne.glb"
+  ],
+  "units": [
+   "modules/gltf/gltf_document"
+  ]
+ },
+ {
+  "file": "tests/scene/test_gradient.cpp",
+  "loc": 125,
+  "subcases": 0,
+  "test_cases": [
+   "[Gradient] Default gradient",
+   "[Gradient] Custom gradient (points specified in order)",
+   "[Gradient] Custom gradient (points specified out-of-order)"
+  ],
+  "units": [
+   "scene/resources/gradient"
+  ]
+ },
+ {
+  "file": "tests/scene/test_gradient_texture.cpp",
+  "loc": 66,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][GradientTexture1D] Create GradientTexture1D",
+   "[SceneTree][GradientTexture2D] Create GradientTexture2D"
+  ],
+  "units": [
+   "scene/resources/gradient_texture"
+  ]
+ },
+ {
+  "file": "tests/scene/test_graph_node.cpp",
+  "loc": 51,
+  "subcases": 1,
+  "test_cases": [
+   "[GraphNode][SceneTree]"
+  ],
+  "units": [
+   "scene/gui/graph_node"
+  ]
+ },
+ {
+  "file": "tests/scene/test_grid_container.cpp",
+  "loc": 326,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][GridContainer] Default properties",
+   "[SceneTree][GridContainer] Columns and placement order",
+   "[SceneTree][GridContainer] Separation and minimum size",
+   "[SceneTree][GridContainer] Expanding rows and columns",
+   "[SceneTree][GridContainer] Desired size children",
+   "[SceneTree][GridContainer] RTL placement"
+  ],
+  "units": [
+   "scene/gui/grid_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_height_map_shape_3d.cpp",
+  "loc": 102,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][HeightMapShape3D] Constructor",
+   "[SceneTree][HeightMapShape3D] set_map_width and get_map_width",
+   "[SceneTree][HeightMapShape3D] set_map_depth and get_map_depth",
+   "[SceneTree][HeightMapShape3D] set_map_data and get_map_data",
+   "[SceneTree][HeightMapShape3D] get_min_height",
+   "[SceneTree][HeightMapShape3D] get_max_height",
+   "[SceneTree][HeightMapShape3D] update_map_data_from_image"
+  ],
+  "units": [
+   "scene/resources/3d/height_map_shape_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_image_texture.cpp",
+  "loc": 96,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][ImageTexture] constructor",
+   "[SceneTree][ImageTexture] create_from_image",
+   "[SceneTree][ImageTexture] set_image",
+   "[SceneTree][ImageTexture] set_size_override",
+   "[SceneTree][ImageTexture] is_pixel_opaque",
+   "[SceneTree][ImageTexture] set_path"
+  ],
+  "units": [
+   "scene/resources/image_texture"
+  ]
+ },
+ {
+  "file": "tests/scene/test_image_texture_3d.cpp",
+  "loc": 85,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][ImageTexture3D] Constructor",
+   "[SceneTree][ImageTexture3D] get_format",
+   "[SceneTree][ImageTexture3D] get_width",
+   "[SceneTree][ImageTexture3D] get_height",
+   "[SceneTree][ImageTexture3D] get_depth",
+   "[SceneTree][ImageTexture3D] has_mipmaps",
+   "[SceneTree][ImageTexture3D] create",
+   "[SceneTree][ImageTexture3D] set_path"
+  ],
+  "units": [
+   "core/io/image"
+  ]
+ },
+ {
+  "file": "tests/scene/test_instance_placeholder.cpp",
+  "loc": 453,
+  "subcases": 6,
+  "test_cases": [
+   "[SceneTree][InstancePlaceholder] Instantiate from placeholder with no overrides",
+   "[SceneTree][InstancePlaceholder] Instantiate from placeholder with overrides",
+   "[SceneTree][InstancePlaceholder] Instance a PackedScene containing an InstancePlaceholder with no overrides",
+   "[SceneTree][InstancePlaceholder] Instance a PackedScene containing an InstancePlaceholder with overrides"
+  ],
+  "units": [
+   "scene/main/instance_placeholder"
+  ]
+ },
+ {
+  "file": "tests/scene/test_item_list.cpp",
+  "loc": 88,
+  "subcases": 4,
+  "test_cases": [
+   "[SceneTree][ItemList] Arrow keys after incremental search"
+  ],
+  "units": [
+   "scene/gui/item_list"
+  ]
+ },
+ {
+  "file": "tests/scene/test_label.cpp",
+  "loc": 236,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][Label] Custom minimum size",
+   "[SceneTree][Label] Sizing"
+  ],
+  "units": [
+   "scene/gui/label"
+  ]
+ },
+ {
+  "file": "tests/scene/test_margin_container.cpp",
+  "loc": 117,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][MarginContainer] Default margins and layout",
+   "[SceneTree][MarginContainer] Custom margins affect layout and minimum size",
+   "[SceneTree][MarginContainer] Multiple children use maximum minimum size"
+  ],
+  "units": [
+   "scene/gui/margin_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_navigation_agent_2d.cpp",
+  "loc": 62,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][NavigationAgent2D] New agent should have valid RID",
+   "[SceneTree][NavigationAgent2D] New agent should attach to default map"
+  ],
+  "units": [
+   "scene/2d/navigation/navigation_agent_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_navigation_agent_3d.cpp",
+  "loc": 61,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][NavigationAgent3D] New agent should have valid RID",
+   "[SceneTree][NavigationAgent3D] New agent should attach to default map"
+  ],
+  "units": [
+   "scene/3d/navigation/navigation_agent_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_navigation_obstacle_2d.cpp",
+  "loc": 61,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][NavigationObstacle2D] New obstacle should have valid RID",
+   "[SceneTree][NavigationObstacle2D] New obstacle should attach to default map"
+  ],
+  "units": [
+   "scene/2d/navigation/navigation_obstacle_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_navigation_obstacle_3d.cpp",
+  "loc": 60,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][NavigationObstacle3D] New obstacle should have valid RID",
+   "[SceneTree][NavigationObstacle3D] New obstacle should attach to default map"
+  ],
+  "units": [
+   "scene/3d/navigation/navigation_obstacle_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_navigation_region_2d.cpp",
+  "loc": 44,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][NavigationRegion2D] New region should have valid RID"
+  ],
+  "units": [
+   "scene/2d/navigation/navigation_region_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_navigation_region_3d.cpp",
+  "loc": 75,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][NavigationRegion3D] New region should have valid RID",
+   "[SceneTree][NavigationRegion3D] Region should bake successfully from valid geometry"
+  ],
+  "units": [
+   "scene/3d/navigation/navigation_region_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_nine_patch_rect.cpp",
+  "loc": 194,
+  "subcases": 11,
+  "test_cases": [
+   "[SceneTree][NinePatchRect] Default properties",
+   "[SceneTree][NinePatchRect] Set/get texture",
+   "[SceneTree][NinePatchRect] texture_changed signal",
+   "[SceneTree][NinePatchRect] Patch margins",
+   "[SceneTree][NinePatchRect] Patch margins drive minimum size",
+   "[SceneTree][NinePatchRect] Patch margin out-of-range index is guarded",
+   "[SceneTree][NinePatchRect] Region rect and draw center",
+   "[SceneTree][NinePatchRect] Axis stretch modes"
+  ],
+  "units": [
+   "scene/gui/nine_patch_rect"
+  ]
+ },
+ {
+  "file": "tests/scene/test_node.cpp",
+  "loc": 699,
+  "subcases": 44,
+  "test_cases": [
+   "[SceneTree][Node] Testing node operations with a very simple scene tree",
+   "[SceneTree][Node] Testing node operations with a more complex simple scene tree",
+   "[SceneTree][Node] Duplicating node with internal children",
+   "[SceneTree][Node]Exported node checks",
+   "[Node] Processing checks",
+   "[SceneTree][Node] Test the processing",
+   "[SceneTree][Node] Test the process priority"
+  ],
+  "units": [
+   "scene/main/node"
+  ]
+ },
+ {
+  "file": "tests/scene/test_node_2d.cpp",
+  "loc": 171,
+  "subcases": 7,
+  "test_cases": [
+   "[SceneTree][Node2D]",
+   "[SceneTree][Node2D] Utility methods"
+  ],
+  "units": [
+   "scene/2d/node_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_option_button.cpp",
+  "loc": 124,
+  "subcases": 5,
+  "test_cases": [
+   "[SceneTree][OptionButton] Initialization",
+   "[SceneTree][OptionButton] Single item",
+   "[SceneTree][OptionButton] Many items"
+  ],
+  "units": [
+   "scene/gui/option_button"
+  ]
+ },
+ {
+  "file": "tests/scene/test_packed_scene.cpp",
+  "loc": 228,
+  "subcases": 2,
+  "test_cases": [
+   "[PackedScene] Pack Scene and Retrieve State",
+   "[PackedScene] Signals Preserved when Packing Scene",
+   "[PackedScene] Clear Packed Scene",
+   "[PackedScene] Can Instantiate Packed Scene",
+   "[PackedScene] Instantiate Packed Scene",
+   "[PackedScene] Instantiate Packed Scene With Children",
+   "[PackedScene] Set Path",
+   "[PackedScene] Replace State",
+   "[PackedScene] Recreate State"
+  ],
+  "units": [
+   "scene/resources/packed_scene"
+  ]
+ },
+ {
+  "file": "tests/scene/test_panel_container.cpp",
+  "loc": 93,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][PanelContainer] Default properties",
+   "[SceneTree][PanelContainer] StyleBox affects layout and minimum size",
+   "[SceneTree][PanelContainer] Multiple children use maximum minimum size"
+  ],
+  "units": [
+   "scene/gui/panel_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_parallax_2d.cpp",
+  "loc": 113,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][Parallax2D] Scroll Scale",
+   "[SceneTree][Parallax2D] Repeat Size",
+   "[SceneTree][Parallax2D] Repeat Times",
+   "[SceneTree][Parallax2D] Autoscroll",
+   "[SceneTree][Parallax2D] Scroll Offset",
+   "[SceneTree][Parallax2D] Screen Offset",
+   "[SceneTree][Parallax2D] Limit Begin",
+   "[SceneTree][Parallax2D] Limit End",
+   "[SceneTree][Parallax2D] Follow Viewport",
+   "[SceneTree][Parallax2D] Ignore Camera Scroll"
+  ],
+  "units": [
+   "scene/2d/parallax_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_path_2d.cpp",
+  "loc": 90,
+  "subcases": 6,
+  "test_cases": [
+   "[SceneTree][Path2D] Initialization",
+   "[SceneTree][Path2D] Curve setter and getter"
+  ],
+  "units": [
+   "scene/2d/path_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_path_3d.cpp",
+  "loc": 73,
+  "subcases": 4,
+  "test_cases": [
+   "[Path3D] Initialization",
+   "[Path3D] Curve setter and getter"
+  ],
+  "units": [
+   "scene/3d/path_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_path_follow_2d.cpp",
+  "loc": 203,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][PathFollow2D] Sampling with progress ratio",
+   "[SceneTree][PathFollow2D] Sampling with progress",
+   "[SceneTree][PathFollow2D] Removal of a point in curve",
+   "[SceneTree][PathFollow2D] Setting h_offset and v_offset",
+   "[SceneTree][PathFollow2D] Progress ratio out of range",
+   "[SceneTree][PathFollow2D] Progress out of range"
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/scene/test_path_follow_3d.cpp",
+  "loc": 268,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][PathFollow3D] Sampling with progress ratio",
+   "[SceneTree][PathFollow3D] Sampling with progress",
+   "[SceneTree][PathFollow3D] Removal of a point in curve",
+   "[SceneTree][PathFollow3D] Progress ratio out of range",
+   "[SceneTree][PathFollow3D] Progress out of range",
+   "[SceneTree][PathFollow3D] Calculate forward vector",
+   "[SceneTree][PathFollow3D] Calculate forward vector with degenerate curves"
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/scene/test_physics_material.cpp",
+  "loc": 86,
+  "subcases": 0,
+  "test_cases": [
+   "[Physics_material] Defaults",
+   "[Physics_material] Friction",
+   "[Physics_material] Rough",
+   "[Physics_material] Bounce",
+   "[Physics_material] Absorbent"
+  ],
+  "units": [
+   "scene/resources/physics_material"
+  ]
+ },
+ {
+  "file": "tests/scene/test_primitives.cpp",
+  "loc": 743,
+  "subcases": 53,
+  "test_cases": [
+   "[SceneTree][Primitive][Capsule] Capsule Primitive",
+   "[SceneTree][Primitive][Box] Box Primitive",
+   "[SceneTree][Primitive][Cylinder] Cylinder Primitive",
+   "[SceneTree][Primitive][Plane] Plane Primitive",
+   "[SceneTree][Primitive][Quad] QuadMesh Primitive",
+   "[SceneTree][Primitive][Prism] Prism Primitive",
+   "[SceneTree][Primitive][Sphere] Sphere Primitive",
+   "[SceneTree][Primitive][Torus] Torus Primitive",
+   "[SceneTree][Primitive][TubeTrail] TubeTrail Primitive",
+   "[SceneTree][Primitive][RibbonTrail] RibbonTrail Primitive",
+   "[SceneTree][Primitive][Text] Text Primitive"
+  ],
+  "units": []
+ },
+ {
+  "file": "tests/scene/test_reference_rect.cpp",
+  "loc": 98,
+  "subcases": 6,
+  "test_cases": [
+   "[SceneTree][ReferenceRect] Default properties",
+   "[SceneTree][ReferenceRect] Border color",
+   "[SceneTree][ReferenceRect] Border width",
+   "[SceneTree][ReferenceRect] Editor only flag",
+   "[SceneTree][ReferenceRect] Minimum size on tree"
+  ],
+  "units": [
+   "scene/gui/reference_rect"
+  ]
+ },
+ {
+  "file": "tests/scene/test_rich_text_label.cpp",
+  "loc": 128,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][RichTextLabel] Custom minimum size with fit content",
+   "[SceneTree][RichTextLabel] Sizing with fit content",
+   "[SceneTree][RichTextLabel] Font size wrapping paragraph does not add empty first line"
+  ],
+  "units": [
+   "scene/gui/rich_text_label"
+  ]
+ },
+ {
+  "file": "tests/scene/test_scroll_container.cpp",
+  "loc": 400,
+  "subcases": 4,
+  "test_cases": [
+   "[SceneTree][ScrollContainer] Default behavior",
+   "[SceneTree][ScrollContainer] Scroll modes",
+   "[SceneTree][ScrollContainer] Scroll values and property setters",
+   "[SceneTree][ScrollContainer] ensure_control_visible and follow_focus",
+   "[SceneTree][ScrollContainer] Configuration warnings"
+  ],
+  "units": [
+   "scene/gui/scroll_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_skeleton_3d.cpp",
+  "loc": 67,
+  "subcases": 0,
+  "test_cases": [
+   "[Skeleton3D] Test per-bone meta"
+  ],
+  "units": [
+   "scene/3d/skeleton_3d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_sky.cpp",
+  "loc": 182,
+  "subcases": 7,
+  "test_cases": [
+   "[SceneTree][Sky] Constructor",
+   "[SceneTree][Sky] Radiance size setter and getter",
+   "[SceneTree][Sky] Process mode setter and getter",
+   "[SceneTree][Sky] Material setter and getter",
+   "[SceneTree][Sky] Invalid radiance size handling",
+   "[SceneTree][Sky] Process mode variations",
+   "[SceneTree][Sky] Radiance size variations",
+   "[SceneTree][Sky] Null material handling",
+   "[SceneTree][Sky] RID generation"
+  ],
+  "units": [
+   "scene/resources/sky"
+  ]
+ },
+ {
+  "file": "tests/scene/test_spin_box.cpp",
+  "loc": 138,
+  "subcases": 0,
+  "test_cases": [
+   "[SceneTree][SpinBox] Line edit and range defaults",
+   "[SceneTree][SpinBox] Range clamping and allow flags",
+   "[SceneTree][SpinBox] Prefix and suffix in line edit text",
+   "[SceneTree][SpinBox] Delegation to inner line edit",
+   "[SceneTree][SpinBox] update_on_text_changed toggle",
+   "[SceneTree][SpinBox] apply parses expression",
+   "[SceneTree][SpinBox] Custom arrow step and round getters",
+   "[SceneTree][SpinBox] Combined minimum size in tree"
+  ],
+  "units": [
+   "scene/gui/spin_box"
+  ]
+ },
+ {
+  "file": "tests/scene/test_split_container.cpp",
+  "loc": 1991,
+  "subcases": 68,
+  "test_cases": [
+   "[SceneTree][SplitContainer] Add and remove children",
+   "[SceneTree][SplitContainer] Dragger visibility",
+   "[SceneTree][SplitContainer] Collapsed",
+   "[SceneTree][SplitContainer] Cursor shape",
+   "[SceneTree][SplitContainer] Two children",
+   "[SceneTree][SplitContainer] More children"
+  ],
+  "units": [
+   "scene/gui/split_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_sprite_2d.cpp",
+  "loc": 204,
+  "subcases": 10,
+  "test_cases": [
+   "[SceneTree][Sprite2D] Constructor",
+   "[SceneTree][Sprite2D] Frames",
+   "[SceneTree][Sprite2D] Flipping",
+   "[SceneTree][Sprite2D] Offset"
+  ],
+  "units": [
+   "scene/2d/sprite_2d"
+  ]
+ },
+ {
+  "file": "tests/scene/test_sprite_frames.cpp",
+  "loc": 195,
+  "subcases": 0,
+  "test_cases": [
+   "[SpriteFrames] Constructor methods",
+   "[SpriteFrames] Animation addition, list getter, renaming, removal, and retrieval",
+   "[SpriteFrames] Animation Speed getter and setter",
+   "[SpriteFrames] Animation Loop Mode getter and setter",
+   "[SpriteFrames] Frame addition, removal, and retrieval"
+  ],
+  "units": [
+   "scene/resources/sprite_frames"
+  ]
+ },
+ {
+  "file": "tests/scene/test_style_box_empty.cpp",
+  "loc": 82,
+  "subcases": 5,
+  "test_cases": [
+   "[StyleBoxEmpty] Constructor",
+   "[StyleBoxEmpty] set_content_margin, set_content_margin_all, set_content_margin_individual, get_content_margin, get_margin"
+  ],
+  "units": [
+   "scene/resources/style_box"
+  ]
+ },
+ {
+  "file": "tests/scene/test_style_box_line.cpp",
+  "loc": 75,
+  "subcases": 2,
+  "test_cases": [
+   "[StyleBoxLine] Constructor",
+   "[StyleBoxLine] set_color, get_color",
+   "[StyleBoxLine] set_thickness, get_thickness",
+   "[StyleBoxLine] set_vertical, is_vertical",
+   "[StyleBoxLine] set_vertical, is_vertical",
+   "[StyleBoxLine] set_grow_begin, get_grow_begin, set_grow_end, get_grow_end"
+  ],
+  "units": [
+   "scene/resources/style_box_line"
+  ]
+ },
+ {
+  "file": "tests/scene/test_style_box_texture.cpp",
+  "loc": 150,
+  "subcases": 8,
+  "test_cases": [
+   "[StyleBoxTexture] Constructor",
+   "[StyleBoxTexture] set_texture, get_texture",
+   "[StyleBoxTexture] set_texture_margin, set_texture_margin_all, set_texture_margin_individual, get_texture_margin",
+   "[StyleBoxTexture] set_expand_margin, set_expand_margin_all, set_expand_margin_individual",
+   "[StyleBoxTexture] set_region_rect, get_region_rect",
+   "[StyleBoxTexture] set_draw_center, get_draw_center",
+   "[StyleBoxTexture] set_h_axis_stretch_mode, set_v_axis_stretch_mode, get_h_axis_stretch_mode, get_v_axis_stretch_mode",
+   "[StyleBoxTexture] set_modulate, get_modulate",
+   "[StyleBoxTexture] get_draw_rect"
+  ],
+  "units": [
+   "scene/resources/style_box_texture"
+  ]
+ },
+ {
+  "file": "tests/scene/test_tab_bar.cpp",
+  "loc": 1232,
+  "subcases": 31,
+  "test_cases": [
+   "[SceneTree][TabBar] tab operations",
+   "[SceneTree][TabBar] initialization",
+   "[SceneTree][TabBar] layout and offset",
+   "[SceneTree][TabBar] Sizing",
+   "[SceneTree][TabBar] Mouse interaction"
+  ],
+  "units": [
+   "scene/gui/tab_bar"
+  ]
+ },
+ {
+  "file": "tests/scene/test_tab_container.cpp",
+  "loc": 833,
+  "subcases": 16,
+  "test_cases": [
+   "[SceneTree][TabContainer] tab operations",
+   "[SceneTree][TabContainer] initialization",
+   "[SceneTree][TabContainer] layout and offset",
+   "[SceneTree][TabContainer] Mouse interaction"
+  ],
+  "units": [
+   "scene/gui/tab_container"
+  ]
+ },
+ {
+  "file": "tests/scene/test_text_edit.cpp",
+  "loc": 7550,
+  "subcases": 85,
+  "test_cases": [
+   "[SceneTree][TextEdit] text entry",
+   "[SceneTree][TextEdit] context menu",
+   "[SceneTree][TextEdit] versioning",
+   "[SceneTree][TextEdit] search",
+   "[SceneTree][TextEdit] mouse",
+   "[SceneTree][TextEdit] caret",
+   "[SceneTree][TextEdit] multicaret",
+   "[SceneTree][TextEdit] line wrapping",
+   "[SceneTree][TextEdit] viewport",
+   "[SceneTree][TextEdit] small height value",
+   "[SceneTree][TextEdit] fit content scrollbar behavior",
+   "[SceneTree][TextEdit] setter getters",
+   "[SceneTree][TextEdit] gutters"
+  ],
+  "units": [
+   "scene/gui/text_edit"
+  ]
+ },
+ {
+  "file": "tests/scene/test_texture_button.cpp",
+  "loc": 274,
+  "subcases": 13,
+  "test_cases": [
+   "[SceneTree][TextureButton] Default properties",
+   "[SceneTree][TextureButton] Texture setters and getters",
+   "[SceneTree][TextureButton] Click mask set and get",
+   "[SceneTree][TextureButton] Combined minimum size priority",
+   "[SceneTree][TextureButton] ignore_texture_size",
+   "[SceneTree][TextureButton] Stretch mode",
+   "[SceneTree][TextureButton] Flip flags",
+   "[SceneTree][TextureButton] has_point without click mask",
+   "[SceneTree][TextureButton] has_point with click mask (keep stretch)",
+   "[SceneTree][TextureButton] has_point with click mask and stretch scale",
+   "[SceneTree][TextureButton] has_point with click mask and stretch tile",
+   "[SceneTree][TextureButton] has_point with click mask and stretch keep aspect covered"
+  ],
+  "units": [
+   "scene/gui/texture_button"
+  ]
+ },
+ {
+  "file": "tests/scene/test_texture_progress_bar.cpp",
+  "loc": 71,
+  "subcases": 2,
+  "test_cases": [
+   "[SceneTree][TextureProgressBar]"
+  ],
+  "units": [
+   "scene/gui/texture_progress_bar"
+  ]
+ },
+ {
+  "file": "tests/scene/test_texture_rect.cpp",
+  "loc": 164,
+  "subcases": 9,
+  "test_cases": [
+   "[SceneTree][TextureRect] Default properties",
+   "[SceneTree][TextureRect] Set/get texture",
+   "[SceneTree][TextureRect] Expand mode",
+   "[SceneTree][TextureRect] Stretch mode",
+   "[SceneTree][TextureRect] Flip flags",
+   "[SceneTree][TextureRect] Minimum size",
+   "[SceneTree][TextureRect] Configuration warnings"
+  ],
+  "units": [
+   "scene/gui/texture_rect"
+  ]
+ },
+ {
+  "file": "tests/scene/test_theme.cpp",
+  "loc": 230,
+  "subcases": 12,
+  "test_cases": [],
+  "units": [
+   "scene/resources/theme"
+  ]
+ },
+ {
+  "file": "tests/scene/test_timer.cpp",
+  "loc": 152,
+  "subcases": 11,
+  "test_cases": [
+   "[SceneTree][Timer] Check Timer Setters and Getters",
+   "[SceneTree][Timer] Check Timer Start and Stop",
+   "[SceneTree][Timer] Check Timer process callback",
+   "[SceneTree][Timer] Check Timer timeout signal"
+  ],
+  "units": [
+   "scene/main/timer"
+  ]
+ },
+ {
+  "file": "tests/scene/test_tree.cpp",
+  "loc": 267,
+  "subcases": 9,
+  "test_cases": [
+   "[SceneTree][Tree]"
+  ],
+  "units": [
+   "scene/gui/tree"
+  ]
+ },
+ {
+  "file": "tests/scene/test_viewport.cpp",
+  "loc": 1680,
+  "subcases": 71,
+  "test_cases": [
+   "[SceneTree][Viewport] Controls and InputEvent handling",
+   "[SceneTree][Viewport] Control mouse cursor shape",
+   "[SceneTree][Viewport] Physics Picking 2D",
+   "[SceneTree][Viewport] Embedded Windows"
+  ],
+  "units": [
+   "scene/main/viewport"
+  ]
+ },
+ {
+  "file": "tests/scene/test_window.cpp",
+  "loc": 82,
+  "subcases": 1,
+  "test_cases": [
+   "[SceneTree][Window]"
+  ],
+  "units": [
+   "scene/main/window"
+  ]
+ },
+ {
+  "file": "tests/servers/rendering/test_shader_preprocessor.cpp",
+  "loc": 339,
+  "subcases": 0,
+  "test_cases": [
+   "[ShaderPreprocessor] Simple defines",
+   "[ShaderPreprocessor] Avoid merging adjacent tokens",
+   "[ShaderPreprocessor] Complex defines",
+   "[ShaderPreprocessor] Concatenation",
+   "[ShaderPreprocessor] Nested concatenation",
+   "[ShaderPreprocessor] Concatenation sorting network",
+   "[ShaderPreprocessor] Line continuations",
+   "[ShaderPreprocessor] Undefined behavior",
+   "[ShaderPreprocessor] Invalid concatenations"
+  ],
+  "units": [
+   "servers/rendering/shader_preprocessor"
+  ]
+ },
+ {
+  "file": "tests/servers/test_nav_heap.cpp",
+  "loc": 156,
+  "subcases": 3,
+  "test_cases": [
+   "[Heap] size",
+   "[Heap] is_empty",
+   "[Heap] push/pop",
+   "[Heap] shift",
+   "[Heap] clear"
+  ],
+  "units": [
+   "servers/nav_heap"
+  ]
+ },
+ {
+  "file": "tests/servers/test_navigation_server_2d.cpp",
+  "loc": 651,
+  "subcases": 29,
+  "test_cases": [
+   "[NavigationServer2D] Server should be empty when initialized",
+   "[NavigationServer2D] Server should manage agent properly",
+   "[NavigationServer2D] Server should manage map properly",
+   "[NavigationServer2D] Server should manage link properly",
+   "[NavigationServer2D] Server should manage obstacles properly",
+   "[NavigationServer2D] Server should manage regions properly",
+   "[NavigationServer2D] Server should move agent properly",
+   "[NavigationServer2D] Server should make agents avoid each other when avoidance enabled",
+   "[NavigationServer2D] Server should make agents avoid dynamic obstacles when avoidance enabled",
+   "[NavigationServer2D] Server should make agents avoid static obstacles when avoidance enabled",
+   "[NavigationServer2D][SceneTree] Server should be able to parse geometry",
+   "[NavigationServer2D][SceneTree] Server should be able to bake map correctly",
+   "[NavigationServer2D] Server should respond to queries against valid map properly",
+   "[NavigationServer2D] Server should simplify path properly"
+  ],
+  "units": [
+   "servers/navigation_2d/navigation_server_2d"
+  ]
+ },
+ {
+  "file": "tests/servers/test_navigation_server_3d.cpp",
+  "loc": 735,
+  "subcases": 35,
+  "test_cases": [
+   "[NavigationServer3D] Server should be empty when initialized",
+   "[NavigationServer3D] Server should manage agent properly",
+   "[NavigationServer3D] Server should manage map properly",
+   "[NavigationServer3D] Server should manage link properly",
+   "[NavigationServer3D] Server should manage obstacles properly",
+   "[NavigationServer3D] Server should manage regions properly",
+   "[NavigationServer3D] Server should move agent properly",
+   "[NavigationServer3D] Server should make agents avoid each other when avoidance enabled",
+   "[NavigationServer3D] Server should make agents avoid dynamic obstacles when avoidance enabled",
+   "[NavigationServer3D] Server should make agents avoid static obstacles when avoidance enabled",
+   "[NavigationServer3D][SceneTree][DEPRECATED] Server should be able to bake map correctly",
+   "[NavigationServer3D][SceneTree] Server should be able to parse geometry",
+   "[NavigationServer3D][SceneTree] Server should be able to bake map correctly",
+   "[NavigationServer3D] Server should respond to queries against valid map properly",
+   "[NavigationServer3D] Server should be able to bake asynchronously",
+   "[NavigationServer3D] Server should simplify path properly"
+  ],
+  "units": [
+   "servers/navigation_3d/navigation_server_3d"
+  ]
+ },
+ {
+  "file": "tests/servers/test_text_server.cpp",
+  "loc": 891,
+  "subcases": 11,
+  "test_cases": [
+   "[TextServer] Init, font loading and shaping"
+  ],
+  "units": [
+   "servers/text/text_server"
+  ]
+ },
+ {
+  "file": "tests/servers/test_triangle2.cpp",
+  "loc": 61,
+  "subcases": 0,
+  "test_cases": [
+   "[Triangle2] Test get_area",
+   "[Triangle2] Test get_closest_point_to"
+  ],
+  "units": [
+   "modules/navigation_2d/triangle2"
+  ]
+ },
+ {
+  "file": "tests/signal_watcher.cpp",
+  "loc": 149,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/signal_watcher.h",
+  "loc": 71,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/test_macros.cpp",
+  "loc": 40,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "modules/mono/utils/macros"
+  ]
+ },
+ {
+  "file": "tests/test_macros.h",
+  "loc": 191,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "modules/mono/utils/macros"
+  ]
+ },
+ {
+  "file": "tests/test_main.cpp",
+  "loc": 322,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "main/main"
+  ]
+ },
+ {
+  "file": "tests/test_main.h",
+  "loc": 31,
+  "subcases": 0,
+  "test_cases": [],
+  "units": [
+   "main/main"
+  ]
+ },
+ {
+  "file": "tests/test_tools.h",
+  "loc": 50,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/test_utils.cpp",
+  "loc": 48,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ },
+ {
+  "file": "tests/test_utils.h",
+  "loc": 43,
+  "subcases": 0,
+  "test_cases": [],
+  "units": []
+ }
+]

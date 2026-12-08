@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Run the C++ reference engine (oracle) to (re)generate goldens.
+
+  python3 port/oracle/run.py <unit>        # e.g. core/error/error_list
+  python3 port/oracle/run.py --all
+  python3 port/oracle/run.py --cpp-tests "[Vector2]*"   # run the original doctest cases
+
+Goldens land in port/golden/<slug>/ and are committed. They are NEVER edited by hand.
+The oracle binary is the C++ engine built from the pinned reference commit
+(see port/oracle/README.md); override with GODOT_ORACLE=/path/to/godot.
+"""
+import argparse
+import glob
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECT = ROOT / "port/oracle/project"
+GOLDEN = ROOT / "port/golden"
+
+
+def oracle_bin() -> str:
+    env = os.environ.get("GODOT_ORACLE")
+    if env:
+        return env
+    cands = sorted(glob.glob(str(ROOT / "bin/godot.linuxbsd.editor*.x86_64")))
+    cands = [c for c in cands if not c.endswith((".llvm", ".san"))]
+    if not cands:
+        sys.exit("oracle binary not found: build it (port/oracle/README.md) or set GODOT_ORACLE")
+    return cands[0]
+
+
+def run_unit(slug: str) -> int:
+    script = PROJECT / "units" / f"{slug}.gd"
+    if not script.exists():
+        print(f"no oracle script {script.relative_to(ROOT)}")
+        return 1
+    out = GOLDEN / slug
+    cmd = [oracle_bin(), "--headless", "--path", str(PROJECT), "--script", f"res://units/{slug}.gd", "--", f"--out={out}"]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    sys.stdout.write(res.stdout[-2000:])
+    if res.returncode != 0 or "SCRIPT ERROR" in res.stderr or "ERROR:" in res.stderr:
+        sys.stderr.write(res.stderr[-4000:])
+        print(f"oracle FAILED for {slug} (rc={res.returncode})")
+        return 1
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("unit", nargs="?")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--cpp-tests", metavar="FILTER")
+    a = ap.parse_args()
+    if a.cpp_tests:
+        sys.exit(subprocess.call([oracle_bin(), "--headless", "--test", f"--test-case={a.cpp_tests}"]))
+    if a.all:
+        rc = 0
+        for s in sorted((PROJECT / "units").glob("*.gd")):
+            rc |= run_unit(s.stem)
+        sys.exit(rc)
+    if not a.unit:
+        ap.error("unit or --all")
+    sys.exit(run_unit(a.unit.replace("/", "__")))
+
+
+if __name__ == "__main__":
+    main()

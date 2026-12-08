@@ -1,0 +1,2655 @@
+{
+ "crate_groups": [
+  {
+   "components": [
+    "core/_root",
+    "core/config",
+    "core/crypto",
+    "core/debugger",
+    "core/error",
+    "core/extension",
+    "core/input",
+    "core/io",
+    "core/math",
+    "core/object",
+    "core/os",
+    "core/profiling",
+    "core/string",
+    "core/templates",
+    "core/variant"
+   ],
+   "layer": "core",
+   "loc": 151143
+  },
+  {
+   "components": [
+    "servers/_root",
+    "servers/camera",
+    "servers/debugger",
+    "servers/display",
+    "servers/movie_writer",
+    "servers/physics_2d",
+    "servers/physics_3d",
+    "servers/rendering",
+    "servers/text",
+    "servers/xr"
+   ],
+   "layer": "servers",
+   "loc": 163344
+  },
+  {
+   "components": [
+    "servers/audio"
+   ],
+   "layer": "servers",
+   "loc": 8492
+  },
+  {
+   "components": [
+    "servers/navigation_3d"
+   ],
+   "layer": "servers",
+   "loc": 2261
+  },
+  {
+   "components": [
+    "servers/navigation_2d"
+   ],
+   "layer": "servers",
+   "loc": 1758
+  },
+  {
+   "components": [
+    "scene/2d",
+    "scene/3d",
+    "scene/_root",
+    "scene/animation",
+    "scene/audio",
+    "scene/debugger",
+    "scene/gui",
+    "scene/main",
+    "scene/resources",
+    "scene/theme"
+   ],
+   "layer": "scene",
+   "loc": 277741
+  },
+  {
+   "components": [
+    "modules/gdscript"
+   ],
+   "layer": "modules",
+   "loc": 41674
+  },
+  {
+   "components": [
+    "drivers/gles3"
+   ],
+   "layer": "drivers",
+   "loc": 33159
+  },
+  {
+   "components": [
+    "modules/openxr"
+   ],
+   "layer": "modules",
+   "loc": 29486
+  },
+  {
+   "components": [
+    "drivers/alsa"
+   ],
+   "layer": "drivers",
+   "loc": 19468
+  },
+  {
+   "components": [
+    "modules/visual_shader"
+   ],
+   "layer": "modules",
+   "loc": 19270
+  },
+  {
+   "components": [
+    "modules/godot_physics_3d"
+   ],
+   "layer": "modules",
+   "loc": 16770
+  },
+  {
+   "components": [
+    "modules/gltf"
+   ],
+   "layer": "modules",
+   "loc": 16089
+  },
+  {
+   "components": [
+    "modules/jolt_physics"
+   ],
+   "layer": "modules",
+   "loc": 14688
+  },
+  {
+   "components": [
+    "drivers/metal",
+    "modules/visionos_xr"
+   ],
+   "layer": "modules",
+   "loc": 14511
+  },
+  {
+   "components": [
+    "modules/tilemap"
+   ],
+   "layer": "modules",
+   "loc": 12504
+  },
+  {
+   "components": [
+    "modules/text_server_adv"
+   ],
+   "layer": "modules",
+   "loc": 9739
+  },
+  {
+   "components": [
+    "modules/godot_physics_2d"
+   ],
+   "layer": "modules",
+   "loc": 9106
+  },
+  {
+   "components": [
+    "drivers/vulkan"
+   ],
+   "layer": "drivers",
+   "loc": 8713
+  },
+  {
+   "components": [
+    "drivers/d3d12"
+   ],
+   "layer": "drivers",
+   "loc": 8658
+  },
+  {
+   "components": [
+    "modules/mono"
+   ],
+   "layer": "modules",
+   "loc": 8394
+  },
+  {
+   "components": [
+    "modules/navigation_3d"
+   ],
+   "layer": "modules",
+   "loc": 7149
+  },
+  {
+   "components": [
+    "modules/navigation_2d"
+   ],
+   "layer": "modules",
+   "loc": 6596
+  },
+  {
+   "components": [
+    "drivers/pulseaudio"
+   ],
+   "layer": "drivers",
+   "loc": 6130
+  },
+  {
+   "components": [
+    "modules/text_server_fb"
+   ],
+   "layer": "modules",
+   "loc": 5865
+  },
+  {
+   "components": [
+    "drivers/apple_embedded"
+   ],
+   "layer": "drivers",
+   "loc": 4922
+  },
+  {
+   "components": [
+    "modules/multiplayer"
+   ],
+   "layer": "modules",
+   "loc": 4416
+  },
+  {
+   "components": [
+    "modules/lightmapper_rd"
+   ],
+   "layer": "modules",
+   "loc": 4348
+  },
+  {
+   "components": [
+    "drivers/unix"
+   ],
+   "layer": "drivers",
+   "loc": 4002
+  },
+  {
+   "components": [
+    "modules/webxr"
+   ],
+   "layer": "modules",
+   "loc": 3274
+  },
+  {
+   "components": [
+    "modules/csg"
+   ],
+   "layer": "modules",
+   "loc": 3132
+  },
+  {
+   "components": [
+    "modules/betsy"
+   ],
+   "layer": "modules",
+   "loc": 2787
+  },
+  {
+   "components": [
+    "modules/websocket"
+   ],
+   "layer": "modules",
+   "loc": 2673
+  },
+  {
+   "components": [
+    "modules/camera"
+   ],
+   "layer": "modules",
+   "loc": 2562
+  },
+  {
+   "components": [
+    "modules/fbx"
+   ],
+   "layer": "modules",
+   "loc": 2536
+  },
+  {
+   "components": [
+    "drivers/windows"
+   ],
+   "layer": "drivers",
+   "loc": 2274
+  },
+  {
+   "components": [
+    "modules/gridmap"
+   ],
+   "layer": "modules",
+   "loc": 2240
+  },
+  {
+   "components": [
+    "modules/mbedtls"
+   ],
+   "layer": "modules",
+   "loc": 2087
+  },
+  {
+   "components": [
+    "modules/webrtc"
+   ],
+   "layer": "modules",
+   "loc": 2063
+  },
+  {
+   "components": [
+    "modules/interactive_music"
+   ],
+   "layer": "modules",
+   "loc": 2003
+  },
+  {
+   "components": [
+    "modules/noise"
+   ],
+   "layer": "modules",
+   "loc": 1954
+  },
+  {
+   "components": [
+    "drivers/accesskit"
+   ],
+   "layer": "drivers",
+   "loc": 1783
+  },
+  {
+   "components": [
+    "modules/enet"
+   ],
+   "layer": "modules",
+   "loc": 1611
+  },
+  {
+   "components": [
+    "modules/dds"
+   ],
+   "layer": "modules",
+   "loc": 1511
+  },
+  {
+   "components": [
+    "modules/raycast"
+   ],
+   "layer": "modules",
+   "loc": 1453
+  },
+  {
+   "components": [
+    "modules/texture_streaming"
+   ],
+   "layer": "modules",
+   "loc": 1377
+  },
+  {
+   "components": [
+    "modules/theora"
+   ],
+   "layer": "modules",
+   "loc": 1095
+  },
+  {
+   "components": [
+    "modules/vorbis"
+   ],
+   "layer": "modules",
+   "loc": 1082
+  },
+  {
+   "components": [
+    "modules/upnp"
+   ],
+   "layer": "modules",
+   "loc": 986
+  },
+  {
+   "components": [
+    "drivers/wasapi"
+   ],
+   "layer": "drivers",
+   "loc": 974
+  },
+  {
+   "components": [
+    "modules/mobile_vr"
+   ],
+   "layer": "modules",
+   "loc": 792
+  },
+  {
+   "components": [
+    "modules/ktx"
+   ],
+   "layer": "modules",
+   "loc": 781
+  },
+  {
+   "components": [
+    "drivers/coreaudio"
+   ],
+   "layer": "drivers",
+   "loc": 752
+  },
+  {
+   "components": [
+    "drivers/sdl"
+   ],
+   "layer": "drivers",
+   "loc": 746
+  },
+  {
+   "components": [
+    "modules/tinyexr"
+   ],
+   "layer": "modules",
+   "loc": 733
+  },
+  {
+   "components": [
+    "modules/jpg"
+   ],
+   "layer": "modules",
+   "loc": 699
+  },
+  {
+   "components": [
+    "modules/mp3"
+   ],
+   "layer": "modules",
+   "loc": 676
+  },
+  {
+   "components": [
+    "modules/etcpak"
+   ],
+   "layer": "modules",
+   "loc": 659
+  },
+  {
+   "components": [
+    "modules/webp"
+   ],
+   "layer": "modules",
+   "loc": 640
+  },
+  {
+   "components": [
+    "modules/zip"
+   ],
+   "layer": "modules",
+   "loc": 600
+  },
+  {
+   "components": [
+    "modules/basis_universal"
+   ],
+   "layer": "modules",
+   "loc": 569
+  },
+  {
+   "components": [
+    "drivers/apple"
+   ],
+   "layer": "drivers",
+   "loc": 553
+  },
+  {
+   "components": [
+    "drivers/egl"
+   ],
+   "layer": "drivers",
+   "loc": 545
+  },
+  {
+   "components": [
+    "drivers/png"
+   ],
+   "layer": "drivers",
+   "loc": 523
+  },
+  {
+   "components": [
+    "modules/cvtt"
+   ],
+   "layer": "modules",
+   "loc": 484
+  },
+  {
+   "components": [
+    "modules/tga"
+   ],
+   "layer": "modules",
+   "loc": 483
+  },
+  {
+   "components": [
+    "modules/bmp"
+   ],
+   "layer": "modules",
+   "loc": 464
+  },
+  {
+   "components": [
+    "modules/astcenc"
+   ],
+   "layer": "modules",
+   "loc": 424
+  },
+  {
+   "components": [
+    "modules/ogg"
+   ],
+   "layer": "modules",
+   "loc": 415
+  },
+  {
+   "components": [
+    "modules/jsonrpc"
+   ],
+   "layer": "modules",
+   "loc": 390
+  },
+  {
+   "components": [
+    "modules/svg"
+   ],
+   "layer": "modules",
+   "loc": 387
+  },
+  {
+   "components": [
+    "modules/bcdec"
+   ],
+   "layer": "modules",
+   "loc": 384
+  },
+  {
+   "components": [
+    "modules/objectdb_profiler"
+   ],
+   "layer": "modules",
+   "loc": 300
+  },
+  {
+   "components": [
+    "modules/glslang"
+   ],
+   "layer": "modules",
+   "loc": 274
+  },
+  {
+   "components": [
+    "modules/hdr"
+   ],
+   "layer": "modules",
+   "loc": 261
+  },
+  {
+   "components": [
+    "modules/xatlas_unwrap"
+   ],
+   "layer": "modules",
+   "loc": 252
+  },
+  {
+   "components": [
+    "drivers/xaudio2"
+   ],
+   "layer": "drivers",
+   "loc": 246
+  },
+  {
+   "components": [
+    "drivers/alsamidi"
+   ],
+   "layer": "drivers",
+   "loc": 191
+  },
+  {
+   "components": [
+    "drivers/coremidi"
+   ],
+   "layer": "drivers",
+   "loc": 172
+  },
+  {
+   "components": [
+    "modules/vhacd"
+   ],
+   "layer": "modules",
+   "loc": 158
+  },
+  {
+   "components": [
+    "drivers/_root"
+   ],
+   "layer": "drivers",
+   "loc": 153
+  },
+  {
+   "components": [
+    "modules/freetype"
+   ],
+   "layer": "modules",
+   "loc": 141
+  },
+  {
+   "components": [
+    "modules/meshoptimizer"
+   ],
+   "layer": "modules",
+   "loc": 140
+  },
+  {
+   "components": [
+    "drivers/winmidi"
+   ],
+   "layer": "drivers",
+   "loc": 135
+  },
+  {
+   "components": [
+    "modules/_root"
+   ],
+   "layer": "modules",
+   "loc": 131
+  },
+  {
+   "components": [
+    "modules/msdfgen"
+   ],
+   "layer": "modules",
+   "loc": 97
+  },
+  {
+   "components": [
+    "drivers/backtrace"
+   ],
+   "layer": "drivers",
+   "loc": 33
+  },
+  {
+   "components": [
+    "drivers/gl_context"
+   ],
+   "layer": "drivers",
+   "loc": 21
+  },
+  {
+   "components": [
+    "platform/android"
+   ],
+   "layer": "platform",
+   "loc": 66351
+  },
+  {
+   "components": [
+    "platform/linuxbsd"
+   ],
+   "layer": "platform",
+   "loc": 50723
+  },
+  {
+   "components": [
+    "platform/windows"
+   ],
+   "layer": "platform",
+   "loc": 21293
+  },
+  {
+   "components": [
+    "platform/macos"
+   ],
+   "layer": "platform",
+   "loc": 18411
+  },
+  {
+   "components": [
+    "platform/web"
+   ],
+   "layer": "platform",
+   "loc": 12864
+  },
+  {
+   "components": [
+    "platform/visionos"
+   ],
+   "layer": "platform",
+   "loc": 2380
+  },
+  {
+   "components": [
+    "platform/ios"
+   ],
+   "layer": "platform",
+   "loc": 1950
+  },
+  {
+   "components": [
+    "platform/_root"
+   ],
+   "layer": "platform",
+   "loc": 86
+  },
+  {
+   "components": [
+    "editor/_root",
+    "editor/animation",
+    "editor/asset_library",
+    "editor/audio",
+    "editor/debugger",
+    "editor/doc",
+    "editor/docks",
+    "editor/export",
+    "editor/file_system",
+    "editor/gui",
+    "editor/import",
+    "editor/inspector",
+    "editor/plugins",
+    "editor/project_manager",
+    "editor/project_upgrade",
+    "editor/run",
+    "editor/scene",
+    "editor/script",
+    "editor/settings",
+    "editor/shader",
+    "editor/themes",
+    "editor/translations",
+    "editor/version_control",
+    "modules/gdscript:editor"
+   ],
+   "layer": "editor",
+   "loc": 273456
+  },
+  {
+   "components": [
+    "modules/tilemap:editor"
+   ],
+   "layer": "editor",
+   "loc": 14684
+  },
+  {
+   "components": [
+    "modules/visual_shader:editor"
+   ],
+   "layer": "editor",
+   "loc": 9016
+  },
+  {
+   "components": [
+    "modules/mono:editor"
+   ],
+   "layer": "editor",
+   "loc": 6197
+  },
+  {
+   "components": [
+    "modules/objectdb_profiler:editor"
+   ],
+   "layer": "editor",
+   "loc": 3017
+  },
+  {
+   "components": [
+    "modules/openxr:editor"
+   ],
+   "layer": "editor",
+   "loc": 2982
+  },
+  {
+   "components": [
+    "modules/gridmap:editor"
+   ],
+   "layer": "editor",
+   "loc": 2276
+  },
+  {
+   "components": [
+    "modules/navigation_3d:editor"
+   ],
+   "layer": "editor",
+   "loc": 1809
+  },
+  {
+   "components": [
+    "modules/gltf:editor"
+   ],
+   "layer": "editor",
+   "loc": 1714
+  },
+  {
+   "components": [
+    "modules/multiplayer:editor"
+   ],
+   "layer": "editor",
+   "loc": 1348
+  },
+  {
+   "components": [
+    "modules/navigation_2d:editor"
+   ],
+   "layer": "editor",
+   "loc": 636
+  },
+  {
+   "components": [
+    "modules/theora:editor"
+   ],
+   "layer": "editor",
+   "loc": 551
+  },
+  {
+   "components": [
+    "modules/csg:editor"
+   ],
+   "layer": "editor",
+   "loc": 501
+  },
+  {
+   "components": [
+    "modules/interactive_music:editor"
+   ],
+   "layer": "editor",
+   "loc": 462
+  },
+  {
+   "components": [
+    "modules/fbx:editor"
+   ],
+   "layer": "editor",
+   "loc": 328
+  },
+  {
+   "components": [
+    "modules/websocket:editor"
+   ],
+   "layer": "editor",
+   "loc": 171
+  },
+  {
+   "components": [
+    "modules/noise:editor"
+   ],
+   "layer": "editor",
+   "loc": 165
+  },
+  {
+   "components": [
+    "modules/mp3:editor"
+   ],
+   "layer": "editor",
+   "loc": 70
+  },
+  {
+   "components": [
+    "modules/vorbis:editor"
+   ],
+   "layer": "editor",
+   "loc": 70
+  },
+  {
+   "components": [
+    "editor/icons"
+   ],
+   "layer": "editor",
+   "loc": 53
+  },
+  {
+   "components": [
+    "main"
+   ],
+   "layer": "main",
+   "loc": 6358
+  }
+ ],
+ "iface_cycles": [
+  [
+   "core/object/class_db",
+   "core/object/method_bind",
+   "core/object/method_bind_common",
+   "core/object/object",
+   "core/variant/binder_common",
+   "core/variant/method_ptrcall",
+   "core/variant/type_info",
+   "core/variant/variant_caster",
+   "core/variant/variant_internal"
+  ]
+ ],
+ "impl_cycles": [
+  {
+   "components": {
+    "editor/_root": 6,
+    "editor/animation": 10,
+    "editor/asset_library": 2,
+    "editor/audio": 2,
+    "editor/debugger": 12,
+    "editor/doc": 3,
+    "editor/docks": 11,
+    "editor/export": 10,
+    "editor/file_system": 3,
+    "editor/gui": 19,
+    "editor/import": 14,
+    "editor/inspector": 12,
+    "editor/plugins": 4,
+    "editor/project_manager": 5,
+    "editor/project_upgrade": 1,
+    "editor/run": 5,
+    "editor/scene": 54,
+    "editor/script": 8,
+    "editor/settings": 10,
+    "editor/shader": 10,
+    "editor/themes": 4,
+    "editor/translations": 4,
+    "editor/version_control": 2,
+    "modules/gdscript:editor": 1
+   },
+   "id": 549,
+   "loc": 216298,
+   "size": 212,
+   "units": [
+    "editor/asset_library/editor_asset_installer",
+    "editor/debugger/editor_debugger_plugin",
+    "editor/debugger/editor_debugger_server",
+    "editor/debugger/editor_debugger_tree",
+    "editor/debugger/editor_expression_evaluator",
+    "editor/debugger/editor_performance_profiler",
+    "editor/debugger/editor_profiler",
+    "editor/debugger/editor_visual_profiler",
+    "editor/doc/doc_tools",
+    "editor/docks/editor_dock",
+    "editor/docks/groups_editor",
+    "editor/editor_data",
+    "editor/editor_interface",
+    "editor/editor_undo_redo_manager",
+    "editor/export/android_sdk_manager",
+    "editor/export/editor_export_preset",
+    "editor/export/export_template_manager",
+    "editor/file_system/dependency_editor",
+    "editor/file_system/editor_file_system",
+    "editor/file_system/editor_paths",
+    "editor/gui/code_editor",
+    "editor/gui/create_dialog",
+    "editor/gui/credits_roll",
+    "editor/gui/directory_create_dialog",
+    "editor/gui/editor_about",
+    "editor/gui/editor_dir_dialog",
+    "editor/gui/editor_file_dialog",
+    "editor/gui/editor_icon_manager",
+    "editor/gui/editor_object_selector",
+    "editor/gui/editor_quick_open_dialog",
+    "editor/gui/editor_spin_slider",
+    "editor/gui/editor_toaster",
+    "editor/gui/editor_toolbar_group",
+    "editor/gui/editor_version_button",
+    "editor/gui/editor_zoom_widget",
+    "editor/gui/progress_dialog",
+    "editor/gui/touch_actions_panel",
+    "editor/gui/window_wrapper",
+    "editor/import/3d/resource_importer_scene",
+    "editor/import/dynamic_font_import_settings",
+    "editor/import/editor_import_plugin",
+    "editor/import/import_defaults_editor",
+    "editor/import/resource_importer_dynamic_font",
+    "editor/import/resource_importer_layered_texture",
+    "editor/import/resource_importer_shader_file",
+    "editor/import/resource_importer_streamed_texture",
+    "editor/import/resource_importer_texture",
+    "editor/inspector/editor_property_name_processor",
+    "editor/inspector/editor_resource_picker",
+    "editor/inspector/editor_resource_preview",
+    "editor/inspector/editor_resource_tooltip_plugins",
+    "editor/inspector/editor_sectioned_inspector",
+    "editor/inspector/multi_node_edit",
+    "editor/inspector/property_selector",
+    "editor/plugins/editor_plugin",
+    "editor/plugins/plugin_config_dialog",
+    "editor/project_manager/engine_update_label",
+    "editor/project_manager/project_dialog",
+    "editor/project_manager/project_list",
+    "editor/project_manager/project_manager",
+    "editor/project_manager/quick_settings_dialog",
+    "editor/project_upgrade/project_upgrade_tool",
+    "editor/run/editor_run",
+    "editor/run/editor_run_native",
+    "editor/run/run_instances_dialog",
+    "editor/scene/3d/gizmos/gizmo_3d_helper",
+    "editor/scene/3d/material_3d_conversion_plugins",
+    "editor/scene/3d/node_3d_editor_gizmos",
+    "editor/scene/connections_dialog",
+    "editor/scene/editor_scene_tabs",
+    "editor/scene/group_settings_editor",
+    "editor/scene/reparent_dialog",
+    "editor/scene/scene_create_dialog",
+    "editor/scene/scene_tree_editor",
+    "editor/script/editor_script",
+    "editor/script/script_create_dialog",
+    "editor/script/syntax_highlighters",
+    "editor/settings/action_map_editor",
+    "editor/settings/editor_autoload_settings",
+    "editor/settings/editor_command_palette",
+    "editor/settings/editor_folding",
+    "editor/settings/editor_layouts_dialog",
+    "editor/settings/editor_settings",
+    "editor/shader/editor_native_shader_source_visualizer",
+    "editor/shader/shader_create_dialog",
+    "editor/shader/text_shader_language_plugin",
+    "editor/themes/editor_fonts",
+    "editor/themes/editor_theme_manager",
+    "editor/translations/editor_locale_dialog",
+    "editor/translations/editor_translation_preview_button",
+    "editor/translations/editor_translation_preview_menu",
+    "editor/version_control/editor_vcs_interface",
+    "editor/animation/animation_library_editor",
+    "editor/animation/animation_tree_editor_plugin",
+    "editor/asset_library/asset_library_editor_plugin",
+    "editor/audio/editor_audio_buses",
+    "editor/debugger/debugger_editor_plugin",
+    "editor/debugger/editor_debugger_node",
+    "editor/debugger/editor_file_server",
+    "editor/doc/editor_help",
+    "editor/doc/editor_help_search",
+    "editor/docks/dock_tab_container",
+    "editor/docks/editor_dock_manager",
+    "editor/docks/groups_dock",
+    "editor/docks/history_dock",
+    "editor/docks/scene_tree_dock",
+    "editor/docks/signals_dock",
+    "editor/editor_log",
+    "editor/editor_node",
+    "editor/export/editor_export_platform",
+    "editor/export/project_export",
+    "editor/import/3d/editor_import_collada",
+    "editor/import/3d/resource_importer_obj",
+    "editor/import/3d/scene_import_settings",
+    "editor/import/audio_stream_import_settings",
+    "editor/import/fbx_importer_manager",
+    "editor/inspector/editor_inspector",
+    "editor/inspector/editor_preview_plugins",
+    "editor/plugins/editor_plugin_list",
+    "editor/plugins/editor_plugin_settings",
+    "editor/run/editor_run_bar",
+    "editor/scene/2d/scene_paint_2d_editor_plugin",
+    "editor/scene/3d/gizmos/audio_listener_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/audio_stream_player_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/camera_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/chain_ik_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/cpu_particles_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/decal_gizmo_plugin",
+    "editor/scene/3d/gizmos/fog_volume_gizmo_plugin",
+    "editor/scene/3d/gizmos/geometry_instance_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/gpu_particles_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/gpu_particles_collision_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/label_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/light_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/lightmap_gi_gizmo_plugin",
+    "editor/scene/3d/gizmos/lightmap_probe_gizmo_plugin",
+    "editor/scene/3d/gizmos/marker_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/mesh_instance_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/occluder_instance_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/particles_3d_emission_shape_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/collision_object_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/collision_polygon_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/collision_shape_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/joint_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/physics_bone_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/ray_cast_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/shape_cast_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/soft_body_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/spring_arm_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/physics/vehicle_body_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/reflection_probe_gizmo_plugin",
+    "editor/scene/3d/gizmos/spring_bone_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/sprite_base_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/two_bone_ik_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/visible_on_screen_notifier_3d_gizmo_plugin",
+    "editor/scene/3d/gizmos/voxel_gi_gizmo_plugin",
+    "editor/scene/3d/mesh_library_editor_plugin",
+    "editor/scene/3d/node_3d_editor_plugin",
+    "editor/scene/3d/node_3d_editor_viewport",
+    "editor/scene/canvas_item_editor_plugin",
+    "editor/scene/rename_dialog",
+    "editor/script/find_in_files",
+    "editor/script/script_editor_base",
+    "editor/shader/shader_file_editor_plugin",
+    "editor/shader/shader_globals_editor",
+    "editor/themes/theme_classic",
+    "editor/themes/theme_modern",
+    "editor/translations/localization_editor",
+    "editor/version_control/version_control_editor_plugin",
+    "modules/gdscript/editor/gdscript_highlighter",
+    "editor/animation/animation_blend_space_1d_editor",
+    "editor/animation/animation_blend_space_2d_editor",
+    "editor/animation/animation_blend_tree_editor_plugin",
+    "editor/animation/animation_state_machine_editor",
+    "editor/audio/audio_stream_editor_plugin",
+    "editor/debugger/editor_debugger_inspector",
+    "editor/docks/import_dock",
+    "editor/docks/inspector_dock",
+    "editor/editor_main_screen",
+    "editor/export/editor_export_plugin",
+    "editor/gui/editor_bottom_panel",
+    "editor/inspector/editor_properties",
+    "editor/inspector/editor_properties_array_dict",
+    "editor/scene/3d/root_motion_editor_plugin",
+    "editor/scene/gui/control_editor_plugin",
+    "editor/scene/material_editor_plugin",
+    "editor/script/script_editor_plugin",
+    "editor/script/text_editor",
+    "editor/settings/editor_build_profile",
+    "editor/settings/editor_feature_profile",
+    "editor/settings/editor_settings_dialog",
+    "editor/settings/project_settings_editor",
+    "editor/shader/shader_text_editor",
+    "editor/animation/animation_track_editor",
+    "editor/debugger/script_editor_debugger",
+    "editor/docks/filesystem_dock",
+    "editor/export/dedicated_server_export_plugin",
+    "editor/export/editor_export",
+    "editor/export/gdextension_export_plugin",
+    "editor/export/shader_baker/shader_baker_export_plugin",
+    "editor/inspector/editor_properties_vector",
+    "editor/run/game_view_plugin",
+    "editor/scene/3d/skeleton_3d_editor_plugin",
+    "editor/scene/particle_process_material_editor_plugin",
+    "editor/script/script_text_editor",
+    "editor/shader/shader_editor_plugin",
+    "editor/animation/animation_bezier_editor",
+    "editor/animation/animation_player_editor_plugin",
+    "editor/animation/animation_track_editor_plugins",
+    "editor/shader/shader_baker/shader_baker_export_plugin_platform_d3d12",
+    "editor/shader/shader_baker/shader_baker_export_plugin_platform_metal",
+    "editor/shader/shader_baker/shader_baker_export_plugin_platform_vulkan"
+   ],
+   "wave": 18
+  },
+  {
+   "components": {
+    "scene/2d": 10,
+    "scene/3d": 18,
+    "scene/_root": 1,
+    "scene/animation": 1,
+    "scene/audio": 2,
+    "scene/debugger": 6,
+    "scene/gui": 26,
+    "scene/main": 11,
+    "scene/resources": 31,
+    "scene/theme": 3
+   },
+   "id": 380,
+   "loc": 109609,
+   "size": 109,
+   "units": [
+    "scene/3d/physics/kinematic_collision_3d",
+    "scene/animation/tween",
+    "scene/audio/audio_stream_player_internal",
+    "scene/debugger/debugger_helpers",
+    "scene/debugger/scene_debugger",
+    "scene/debugger/scene_debugger_object",
+    "scene/debugger/view_3d_controller",
+    "scene/gui/graph_edit_arranger",
+    "scene/gui/view_panner",
+    "scene/main/node",
+    "scene/main/scene_tree_fti",
+    "scene/main/scene_tree_fti_tests",
+    "scene/resources/3d/shape_3d",
+    "scene/resources/environment",
+    "scene/resources/font",
+    "scene/resources/shader",
+    "scene/resources/style_box",
+    "scene/resources/world_2d",
+    "scene/3d/world_environment",
+    "scene/audio/audio_stream_player",
+    "scene/debugger/canvas_item_manipulator",
+    "scene/main/canvas_item",
+    "scene/main/canvas_layer",
+    "scene/main/instance_placeholder",
+    "scene/main/missing_node",
+    "scene/main/scene_tree",
+    "scene/main/timer",
+    "scene/main/viewport",
+    "scene/resources/3d/box_shape_3d",
+    "scene/resources/3d/capsule_shape_3d",
+    "scene/resources/3d/concave_polygon_shape_3d",
+    "scene/resources/3d/convex_polygon_shape_3d",
+    "scene/resources/3d/cylinder_shape_3d",
+    "scene/resources/3d/height_map_shape_3d",
+    "scene/resources/3d/sphere_shape_3d",
+    "scene/resources/3d/world_3d",
+    "scene/resources/3d/world_boundary_shape_3d",
+    "scene/resources/label_settings",
+    "scene/resources/material",
+    "scene/resources/packed_scene",
+    "scene/resources/style_box_flat",
+    "scene/resources/style_box_line",
+    "scene/resources/style_box_texture",
+    "scene/resources/text_line",
+    "scene/resources/text_paragraph",
+    "scene/resources/theme",
+    "scene/2d/node_2d",
+    "scene/3d/node_3d",
+    "scene/gui/control",
+    "scene/main/window",
+    "scene/property_utils",
+    "scene/resources/mesh",
+    "scene/resources/sky",
+    "scene/theme/default_theme",
+    "scene/theme/theme_db",
+    "scene/theme/theme_owner",
+    "scene/2d/audio_listener_2d",
+    "scene/2d/camera_2d",
+    "scene/2d/canvas_group",
+    "scene/2d/line_2d",
+    "scene/2d/physics/collision_object_2d",
+    "scene/2d/physics/collision_shape_2d",
+    "scene/2d/visible_on_screen_notifier_2d",
+    "scene/3d/audio_listener_3d",
+    "scene/3d/camera_3d",
+    "scene/3d/physics/collision_shape_3d",
+    "scene/3d/skeleton_3d",
+    "scene/3d/visual_instance_3d",
+    "scene/debugger/runtime_node_select",
+    "scene/gui/base_button",
+    "scene/gui/container",
+    "scene/gui/label",
+    "scene/gui/panel",
+    "scene/gui/popup",
+    "scene/gui/range",
+    "scene/gui/texture_rect",
+    "scene/resources/3d/navigation_mesh_source_geometry_data_3d",
+    "scene/resources/3d/primitive_meshes",
+    "scene/resources/multimesh",
+    "scene/resources/navigation_mesh",
+    "scene/resources/surface_tool",
+    "scene/2d/line_builder",
+    "scene/2d/physics/area_2d",
+    "scene/3d/mesh_instance_3d",
+    "scene/3d/physics/collision_object_3d",
+    "scene/3d/skeleton_modifier_3d",
+    "scene/gui/box_container",
+    "scene/gui/button",
+    "scene/gui/graph_element",
+    "scene/gui/margin_container",
+    "scene/gui/panel_container",
+    "scene/gui/scroll_bar",
+    "scene/gui/subviewport_container",
+    "scene/3d/physics/physical_bone_simulator_3d",
+    "scene/3d/physics/physics_body_3d",
+    "scene/gui/graph_frame",
+    "scene/gui/graph_node",
+    "scene/gui/scroll_container",
+    "scene/3d/physics/character_body_3d",
+    "scene/3d/physics/physical_bone_3d",
+    "scene/3d/physics/rigid_body_3d",
+    "scene/3d/physics/static_body_3d",
+    "scene/gui/graph_edit",
+    "scene/gui/popup_menu",
+    "scene/3d/physics/vehicle_body_3d",
+    "scene/gui/line_edit",
+    "scene/gui/menu_bar",
+    "scene/gui/dialogs",
+    "scene/gui/spin_box"
+   ],
+   "wave": 12
+  },
+  {
+   "components": {
+    "core/_root": 4,
+    "core/config": 2,
+    "core/crypto": 1,
+    "core/debugger": 7,
+    "core/error": 2,
+    "core/extension": 6,
+    "core/input": 5,
+    "core/io": 30,
+    "core/math": 27,
+    "core/object": 15,
+    "core/os": 15,
+    "core/profiling": 1,
+    "core/string": 12,
+    "core/templates": 20,
+    "core/variant": 16
+   },
+   "id": 10,
+   "loc": 100179,
+   "size": 163,
+   "units": [
+    "core/error/error_list",
+    "core/object/method_bind_common",
+    "core/os/keyboard",
+    "core/variant/variant_caster",
+    "core/crypto/crypto_core",
+    "core/typedefs",
+    "core/error/error_macros",
+    "core/math/math_defs",
+    "core/math/math_funcs_binary",
+    "core/os/mutex",
+    "core/os/rw_lock",
+    "core/string/char_utils",
+    "core/templates/bit_field",
+    "core/templates/pair",
+    "core/templates/sort_list",
+    "core/input/input_enums",
+    "core/math/math_funcs",
+    "core/os/memory",
+    "core/os/safe_binary_mutex",
+    "core/os/semaphore",
+    "core/os/thread_safe",
+    "core/templates/safe_refcount",
+    "core/templates/self_list",
+    "core/templates/sort_array",
+    "core/templates/span",
+    "core/io/delta_encoding",
+    "core/math/random_pcg",
+    "core/os/condition_variable",
+    "core/os/thread",
+    "core/string/print_string",
+    "core/templates/hashfuncs",
+    "core/templates/list",
+    "core/templates/rb_map",
+    "core/templates/rb_set",
+    "core/variant/array",
+    "core/variant/variant_pools",
+    "core/math/color",
+    "core/math/vector2",
+    "core/math/vector2i",
+    "core/math/vector3i",
+    "core/math/vector4",
+    "core/math/vector4i",
+    "core/object/object_id",
+    "core/os/spin_lock",
+    "core/templates/a_hash_map",
+    "core/templates/cowdata",
+    "core/templates/hash_map",
+    "core/templates/hash_set",
+    "core/templates/rid",
+    "core/math/rect2",
+    "core/math/rect2i",
+    "core/object/class_db",
+    "core/templates/lru",
+    "core/templates/vector",
+    "core/io/compression",
+    "core/math/delaunay_2d",
+    "core/math/transform_2d",
+    "core/math/triangulate",
+    "core/string/ustring",
+    "core/templates/local_vector",
+    "core/io/ip_address",
+    "core/io/remote_filesystem_client",
+    "core/math/vector3",
+    "core/os/shared_object",
+    "core/string/string_buffer",
+    "core/string/string_builder",
+    "core/string/string_name",
+    "core/templates/paged_allocator",
+    "core/variant/dictionary",
+    "core/config/engine",
+    "core/core_string_names",
+    "core/extension/gdextension_special_compat_hashes",
+    "core/math/geometry_2d",
+    "core/math/plane",
+    "core/math/projection",
+    "core/math/quaternion",
+    "core/profiling/profiling",
+    "core/string/node_path",
+    "core/variant/callable",
+    "core/math/aabb",
+    "core/math/basis",
+    "core/math/delaunay_3d",
+    "core/math/transform_3d",
+    "core/math/face3",
+    "core/math/geometry_3d",
+    "core/variant/variant",
+    "core/doc_data",
+    "core/object/message_queue",
+    "core/object/method_bind",
+    "core/object/property_info",
+    "core/object/script_instance",
+    "core/os/midi_driver",
+    "core/variant/binder_common",
+    "core/variant/callable_bind",
+    "core/variant/method_ptrcall",
+    "core/variant/type_info",
+    "core/variant/variant_callable",
+    "core/variant/variant_internal",
+    "core/io/ip",
+    "core/io/resource_loader_constants",
+    "core/object/method_info",
+    "core/variant/native_ptr",
+    "core/variant/typed_array",
+    "core/object/gdtype",
+    "core/object/object",
+    "core/config/project_settings",
+    "core/io/resource_uid",
+    "core/object/callable_mp",
+    "core/object/ref_counted",
+    "core/object/worker_thread_pool",
+    "core/os/main_loop",
+    "core/os/time",
+    "core/debugger/engine_debugger",
+    "core/debugger/engine_profiler",
+    "core/debugger/remote_debugger_peer",
+    "core/extension/gdextension_loader",
+    "core/io/dir_access",
+    "core/io/file_access",
+    "core/io/logger",
+    "core/io/marshalls",
+    "core/io/net_socket",
+    "core/io/resource",
+    "core/io/stream_peer",
+    "core/math/expression",
+    "core/object/script_backtrace",
+    "core/string/plural_rules",
+    "core/string/regex",
+    "core/string/translation_domain",
+    "core/debugger/local_debugger",
+    "core/extension/gdextension",
+    "core/extension/gdextension_function_loader",
+    "core/input/input_event",
+    "core/io/file_access_compressed",
+    "core/io/file_access_encrypted",
+    "core/io/file_access_memory",
+    "core/io/file_access_pack",
+    "core/io/image",
+    "core/io/json",
+    "core/io/resource_loader",
+    "core/io/resource_saver",
+    "core/io/stream_peer_socket",
+    "core/io/zip_io",
+    "core/object/script_language",
+    "core/os/os",
+    "core/string/translation",
+    "core/variant/variant_parser",
+    "core/core_bind",
+    "core/debugger/script_debugger",
+    "core/extension/gdextension_manager",
+    "core/input/input",
+    "core/input/input_map",
+    "core/input/shortcut",
+    "core/io/config_file",
+    "core/io/file_access_patched",
+    "core/io/image_loader",
+    "core/io/resource_importer",
+    "core/io/stream_peer_tcp",
+    "core/io/stream_peer_uds",
+    "core/string/translation_server",
+    "core/variant/container_type_validate",
+    "core/debugger/debugger_marshalls",
+    "core/extension/gdextension_library_loader",
+    "core/debugger/remote_debugger"
+   ],
+   "wave": 1
+  },
+  {
+   "components": {
+    "servers/rendering": 33
+   },
+   "id": 205,
+   "loc": 48542,
+   "size": 33,
+   "units": [
+    "servers/rendering/renderer_rd/effects/bokeh_dof",
+    "servers/rendering/renderer_rd/effects/copy_effects",
+    "servers/rendering/renderer_rd/effects/debug_effects",
+    "servers/rendering/renderer_rd/effects/fsr2",
+    "servers/rendering/renderer_rd/effects/metal_fx",
+    "servers/rendering/renderer_rd/effects/resolve",
+    "servers/rendering/renderer_rd/effects/ss_effects",
+    "servers/rendering/renderer_rd/effects/tone_mapper",
+    "servers/rendering/renderer_rd/effects/vrs",
+    "servers/rendering/renderer_rd/storage_rd/render_scene_data_rd",
+    "servers/rendering/renderer_rd/storage_rd/texture_storage",
+    "servers/rendering/renderer_rd/storage_rd/utilities",
+    "servers/rendering/renderer_rd/storage_rd/material_storage",
+    "servers/rendering/renderer_rd/cluster_builder_rd",
+    "servers/rendering/renderer_rd/environment/sky",
+    "servers/rendering/renderer_rd/forward_clustered/scene_shader_forward_clustered",
+    "servers/rendering/renderer_rd/forward_mobile/scene_shader_forward_mobile",
+    "servers/rendering/renderer_rd/renderer_canvas_render_rd",
+    "servers/rendering/renderer_rd/storage_rd/particles_storage",
+    "servers/rendering/renderer_rd/storage_rd/render_scene_buffers_rd",
+    "servers/rendering/renderer_rd/effects/fsr",
+    "servers/rendering/renderer_rd/effects/luminance",
+    "servers/rendering/renderer_rd/effects/motion_vectors_store",
+    "servers/rendering/renderer_rd/effects/smaa",
+    "servers/rendering/renderer_rd/effects/taa",
+    "servers/rendering/renderer_rd/environment/gi",
+    "servers/rendering/renderer_rd/storage_rd/light_storage",
+    "servers/rendering/renderer_rd/storage_rd/render_data_rd",
+    "servers/rendering/renderer_rd/environment/fog",
+    "servers/rendering/renderer_rd/renderer_scene_render_rd",
+    "servers/rendering/renderer_rd/forward_clustered/render_forward_clustered",
+    "servers/rendering/renderer_rd/forward_mobile/render_forward_mobile",
+    "servers/rendering/renderer_rd/renderer_compositor_rd"
+   ],
+   "wave": 14
+  },
+  {
+   "components": {
+    "drivers/gles3": 14
+   },
+   "id": 212,
+   "loc": 24927,
+   "size": 14,
+   "units": [
+    "drivers/gles3/effects/copy_effects",
+    "drivers/gles3/effects/cubemap_filter",
+    "drivers/gles3/effects/glow",
+    "drivers/gles3/storage/material_storage",
+    "drivers/gles3/storage/mesh_storage",
+    "drivers/gles3/storage/particles_storage",
+    "drivers/gles3/storage/texture_storage",
+    "drivers/gles3/storage/utilities",
+    "drivers/gles3/effects/post_effects",
+    "drivers/gles3/rasterizer_canvas_gles3",
+    "drivers/gles3/storage/light_storage",
+    "drivers/gles3/storage/render_scene_buffers_gles3",
+    "drivers/gles3/rasterizer_scene_gles3",
+    "drivers/gles3/rasterizer_gles3"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "modules/gdscript": 12
+   },
+   "id": 515,
+   "loc": 24210,
+   "size": 12,
+   "units": [
+    "modules/gdscript/gdscript_utility_functions",
+    "modules/gdscript/gdscript_function",
+    "modules/gdscript/gdscript_utility_callable",
+    "modules/gdscript/gdscript",
+    "modules/gdscript/gdscript_codegen",
+    "modules/gdscript/gdscript_helper",
+    "modules/gdscript/gdscript_byte_codegen",
+    "modules/gdscript/gdscript_cache",
+    "modules/gdscript/gdscript_parser",
+    "modules/gdscript/gdscript_analyzer",
+    "modules/gdscript/gdscript_compiler",
+    "modules/gdscript/gdscript_linter"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "servers/rendering": 7,
+    "servers/xr": 6
+   },
+   "id": 130,
+   "loc": 18833,
+   "size": 13,
+   "units": [
+    "servers/rendering/renderer_compositor",
+    "servers/rendering/rendering_server",
+    "servers/rendering/shader_language",
+    "servers/rendering/storage/render_scene_buffers",
+    "servers/xr/xr_interface",
+    "servers/xr/xr_pose",
+    "servers/xr/xr_server",
+    "servers/rendering/shader_types",
+    "servers/rendering/storage/light_storage",
+    "servers/xr/xr_tracker",
+    "servers/rendering/rendering_server_globals",
+    "servers/xr/xr_positional_tracker",
+    "servers/xr/xr_controller_tracker"
+   ],
+   "wave": 6
+  },
+  {
+   "components": {
+    "modules/visual_shader": 5
+   },
+   "id": 467,
+   "loc": 18604,
+   "size": 5,
+   "units": [
+    "modules/visual_shader/shader_graph",
+    "modules/visual_shader/visual_shader",
+    "modules/visual_shader/visual_shader_group",
+    "modules/visual_shader/vs_nodes/visual_shader_nodes",
+    "modules/visual_shader/vs_nodes/visual_shader_particle_nodes"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "modules/openxr": 25
+   },
+   "id": 1104,
+   "loc": 14713,
+   "size": 25,
+   "units": [
+    "modules/openxr/action_map/openxr_interaction_profile",
+    "modules/openxr/action_map/openxr_interaction_profile_metadata",
+    "modules/openxr/action_map/openxr_action_map",
+    "modules/openxr/extensions/openxr_extension_wrapper",
+    "modules/openxr/extensions/openxr_composition_layer_depth_extension",
+    "modules/openxr/extensions/openxr_debug_utils_extension",
+    "modules/openxr/extensions/openxr_extension_wrapper_extension",
+    "modules/openxr/extensions/openxr_eye_gaze_interaction",
+    "modules/openxr/extensions/openxr_fb_display_refresh_rate_extension",
+    "modules/openxr/extensions/openxr_hand_interaction_extension",
+    "modules/openxr/extensions/openxr_hand_tracking_extension",
+    "modules/openxr/extensions/openxr_user_presence_extension",
+    "modules/openxr/extensions/platform/openxr_metal_extension",
+    "modules/openxr/extensions/platform/openxr_opengl_extension",
+    "modules/openxr/extensions/platform/openxr_vulkan_extension",
+    "modules/openxr/extensions/spatial_container/openxr_spatial_container_extension",
+    "modules/openxr/openxr_api",
+    "modules/openxr/extensions/openxr_composition_layer_extension",
+    "modules/openxr/extensions/platform/openxr_d3d12_extension",
+    "modules/openxr/extensions/spatial_container/openxr_spatial_container_self_rendering_extension",
+    "modules/openxr/openxr_api_extension",
+    "modules/openxr/openxr_interface",
+    "modules/openxr/extensions/openxr_fb_update_swapchain_extension",
+    "modules/openxr/extensions/openxr_performance_settings_extension",
+    "modules/openxr/extensions/openxr_fb_foveation_extension"
+   ],
+   "wave": 19
+  },
+  {
+   "components": {
+    "servers/rendering": 5
+   },
+   "id": 120,
+   "loc": 14233,
+   "size": 5,
+   "units": [
+    "servers/rendering/rendering_device",
+    "servers/rendering/rendering_shader_container",
+    "servers/rendering/renderer_rd/shader_rd",
+    "servers/rendering/renderer_rd/uniform_set_cache_rd",
+    "servers/rendering/rendering_device_binds"
+   ],
+   "wave": 5
+  },
+  {
+   "components": {
+    "modules/godot_physics_3d": 20
+   },
+   "id": 925,
+   "loc": 14196,
+   "size": 20,
+   "units": [
+    "modules/godot_physics_3d/godot_body_direct_state_3d",
+    "modules/godot_physics_3d/godot_broad_phase_3d_bvh",
+    "modules/godot_physics_3d/godot_collision_object_3d",
+    "modules/godot_physics_3d/godot_collision_solver_3d",
+    "modules/godot_physics_3d/gjk_epa",
+    "modules/godot_physics_3d/godot_area_3d",
+    "modules/godot_physics_3d/godot_collision_solver_3d_sat",
+    "modules/godot_physics_3d/godot_body_3d",
+    "modules/godot_physics_3d/godot_soft_body_3d",
+    "modules/godot_physics_3d/godot_area_pair_3d",
+    "modules/godot_physics_3d/godot_body_pair_3d",
+    "modules/godot_physics_3d/godot_joint_3d",
+    "modules/godot_physics_3d/godot_space_3d",
+    "modules/godot_physics_3d/godot_step_3d",
+    "modules/godot_physics_3d/joints/godot_cone_twist_joint_3d",
+    "modules/godot_physics_3d/joints/godot_generic_6dof_joint_3d",
+    "modules/godot_physics_3d/joints/godot_hinge_joint_3d",
+    "modules/godot_physics_3d/joints/godot_pin_joint_3d",
+    "modules/godot_physics_3d/joints/godot_slider_joint_3d",
+    "modules/godot_physics_3d/godot_physics_server_3d"
+   ],
+   "wave": 7
+  },
+  {
+   "components": {
+    "modules/tilemap:editor": 6
+   },
+   "id": 1214,
+   "loc": 12898,
+   "size": 6,
+   "units": [
+    "modules/tilemap/editor/tile_data_editors",
+    "modules/tilemap/editor/tile_map_layer_editor",
+    "modules/tilemap/editor/tile_set_scenes_collection_source_editor",
+    "modules/tilemap/editor/tile_set_atlas_source_editor",
+    "modules/tilemap/editor/tile_set_editor",
+    "modules/tilemap/editor/tiles_editor_plugin"
+   ],
+   "wave": 20
+  },
+  {
+   "components": {
+    "platform/windows": 5
+   },
+   "id": 1725,
+   "loc": 12751,
+   "size": 5,
+   "units": [
+    "platform/windows/display_server_windows",
+    "platform/windows/native_menu_windows",
+    "platform/windows/os_windows",
+    "platform/windows/wgl_detect_version",
+    "platform/windows/drop_target_windows"
+   ],
+   "wave": 16
+  },
+  {
+   "components": {
+    "modules/jolt_physics": 31
+   },
+   "id": 959,
+   "loc": 12333,
+   "size": 31,
+   "units": [
+    "modules/jolt_physics/joints/jolt_joint_3d",
+    "modules/jolt_physics/jolt_physics_server_3d",
+    "modules/jolt_physics/objects/jolt_group_filter",
+    "modules/jolt_physics/objects/jolt_physics_direct_body_state_3d",
+    "modules/jolt_physics/shapes/jolt_shape_3d",
+    "modules/jolt_physics/shapes/jolt_shape_instance_3d",
+    "modules/jolt_physics/spaces/jolt_body_activation_listener_3d",
+    "modules/jolt_physics/spaces/jolt_contact_listener_3d",
+    "modules/jolt_physics/spaces/jolt_motion_filter_3d",
+    "modules/jolt_physics/spaces/jolt_physics_direct_space_state_3d",
+    "modules/jolt_physics/spaces/jolt_query_filter_3d",
+    "modules/jolt_physics/spaces/jolt_space_3d",
+    "modules/jolt_physics/joints/jolt_cone_twist_joint_3d",
+    "modules/jolt_physics/joints/jolt_generic_6dof_joint_3d",
+    "modules/jolt_physics/joints/jolt_hinge_joint_3d",
+    "modules/jolt_physics/joints/jolt_pin_joint_3d",
+    "modules/jolt_physics/joints/jolt_slider_joint_3d",
+    "modules/jolt_physics/objects/jolt_object_3d",
+    "modules/jolt_physics/shapes/jolt_box_shape_3d",
+    "modules/jolt_physics/shapes/jolt_capsule_shape_3d",
+    "modules/jolt_physics/shapes/jolt_concave_polygon_shape_3d",
+    "modules/jolt_physics/shapes/jolt_convex_polygon_shape_3d",
+    "modules/jolt_physics/shapes/jolt_cylinder_shape_3d",
+    "modules/jolt_physics/shapes/jolt_height_map_shape_3d",
+    "modules/jolt_physics/shapes/jolt_separation_ray_shape_3d",
+    "modules/jolt_physics/shapes/jolt_sphere_shape_3d",
+    "modules/jolt_physics/shapes/jolt_world_boundary_shape_3d",
+    "modules/jolt_physics/objects/jolt_shaped_object_3d",
+    "modules/jolt_physics/objects/jolt_soft_body_3d",
+    "modules/jolt_physics/objects/jolt_area_3d",
+    "modules/jolt_physics/objects/jolt_body_3d"
+   ],
+   "wave": 10
+  },
+  {
+   "components": {
+    "servers/rendering": 5
+   },
+   "id": 197,
+   "loc": 11832,
+   "size": 5,
+   "units": [
+    "servers/rendering/renderer_scene_cull",
+    "servers/rendering/renderer_viewport",
+    "servers/rendering/renderer_canvas_cull",
+    "servers/rendering/rendering_light_culler",
+    "servers/rendering/rendering_server_default"
+   ],
+   "wave": 12
+  },
+  {
+   "components": {
+    "drivers/metal": 5,
+    "modules/visionos_xr": 5
+   },
+   "id": 224,
+   "loc": 10348,
+   "size": 10,
+   "units": [
+    "drivers/metal/metal_objects_shared",
+    "drivers/metal/rendering_context_driver_metal",
+    "drivers/metal/rendering_device_driver_metal",
+    "drivers/metal/metal3_objects",
+    "modules/visionos_xr/visionos_definitions",
+    "drivers/metal/rendering_device_driver_metal3",
+    "modules/visionos_xr/visionos_controller_tracking",
+    "modules/visionos_xr/visionos_hand_tracking",
+    "modules/visionos_xr/visionos_spatial_events",
+    "modules/visionos_xr/visionos_xr_interface"
+   ],
+   "wave": 17
+  },
+  {
+   "components": {
+    "scene/gui": 1,
+    "scene/resources": 1
+   },
+   "id": 394,
+   "loc": 10331,
+   "size": 2,
+   "units": [
+    "scene/resources/syntax_highlighter",
+    "scene/gui/text_edit"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "platform/macos": 13
+   },
+   "id": 1618,
+   "loc": 10027,
+   "size": 13,
+   "units": [
+    "platform/macos/crash_handler_macos",
+    "platform/macos/display_server_macos_base",
+    "platform/macos/godot_application",
+    "platform/macos/godot_application_delegate",
+    "platform/macos/godot_content_view",
+    "platform/macos/godot_menu_delegate",
+    "platform/macos/godot_status_item",
+    "platform/macos/godot_window",
+    "platform/macos/godot_window_delegate",
+    "platform/macos/native_menu_macos",
+    "platform/macos/display_server_macos",
+    "platform/macos/godot_progress_view",
+    "platform/macos/os_macos"
+   ],
+   "wave": 18
+  },
+  {
+   "components": {
+    "drivers/vulkan": 2
+   },
+   "id": 157,
+   "loc": 8368,
+   "size": 2,
+   "units": [
+    "drivers/vulkan/rendering_context_driver_vulkan",
+    "drivers/vulkan/rendering_device_driver_vulkan"
+   ],
+   "wave": 7
+  },
+  {
+   "components": {
+    "drivers/d3d12": 2
+   },
+   "id": 243,
+   "loc": 6967,
+   "size": 2,
+   "units": [
+    "drivers/d3d12/rendering_device_driver_d3d12",
+    "drivers/d3d12/rendering_context_driver_d3d12"
+   ],
+   "wave": 7
+  },
+  {
+   "components": {
+    "modules/godot_physics_2d": 12
+   },
+   "id": 916,
+   "loc": 6490,
+   "size": 12,
+   "units": [
+    "modules/godot_physics_2d/godot_body_direct_state_2d",
+    "modules/godot_physics_2d/godot_broad_phase_2d_bvh",
+    "modules/godot_physics_2d/godot_collision_object_2d",
+    "modules/godot_physics_2d/godot_area_2d",
+    "modules/godot_physics_2d/godot_body_2d",
+    "modules/godot_physics_2d/godot_constraint_2d",
+    "modules/godot_physics_2d/godot_space_2d",
+    "modules/godot_physics_2d/godot_area_pair_2d",
+    "modules/godot_physics_2d/godot_body_pair_2d",
+    "modules/godot_physics_2d/godot_joints_2d",
+    "modules/godot_physics_2d/godot_step_2d",
+    "modules/godot_physics_2d/godot_physics_server_2d"
+   ],
+   "wave": 7
+  },
+  {
+   "components": {
+    "modules/mono": 8
+   },
+   "id": 523,
+   "loc": 6372,
+   "size": 8,
+   "units": [
+    "modules/mono/glue/runtime_interop",
+    "modules/mono/godotsharp_dirs",
+    "modules/mono/mono_gc_handle",
+    "modules/mono/mono_gd/gd_mono",
+    "modules/mono/csharp_script",
+    "modules/mono/managed_callable",
+    "modules/mono/signal_awaiter_utils",
+    "modules/mono/mono_gd/gd_mono_cache"
+   ],
+   "wave": 8
+  },
+  {
+   "components": {
+    "modules/tilemap": 2
+   },
+   "id": 497,
+   "loc": 5101,
+   "size": 2,
+   "units": [
+    "modules/tilemap/tile_map_layer",
+    "modules/tilemap/tile_map"
+   ],
+   "wave": 15
+  },
+  {
+   "components": {
+    "scene/gui": 3
+   },
+   "id": 424,
+   "loc": 4383,
+   "size": 3,
+   "units": [
+    "scene/gui/color_picker",
+    "scene/gui/color_mode",
+    "scene/gui/color_picker_shape"
+   ],
+   "wave": 15
+  },
+  {
+   "components": {
+    "modules/gltf": 7
+   },
+   "id": 861,
+   "loc": 4303,
+   "size": 7,
+   "units": [
+    "modules/gltf/extensions/gltf_light",
+    "modules/gltf/structures/gltf_buffer_view",
+    "modules/gltf/structures/gltf_camera",
+    "modules/gltf/structures/gltf_node",
+    "modules/gltf/structures/gltf_accessor",
+    "modules/gltf/structures/gltf_object_model_property",
+    "modules/gltf/gltf_state"
+   ],
+   "wave": 16
+  },
+  {
+   "components": {
+    "modules/navigation_3d": 8
+   },
+   "id": 1059,
+   "loc": 4176,
+   "size": 8,
+   "units": [
+    "modules/navigation_3d/3d/nav_map_builder_3d",
+    "modules/navigation_3d/3d/nav_mesh_queries_3d",
+    "modules/navigation_3d/nav_agent_3d",
+    "modules/navigation_3d/nav_link_3d",
+    "modules/navigation_3d/nav_obstacle_3d",
+    "modules/navigation_3d/nav_region_3d",
+    "modules/navigation_3d/3d/nav_map_iteration_3d",
+    "modules/navigation_3d/nav_map_3d"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "scene/animation": 2
+   },
+   "id": 484,
+   "loc": 4021,
+   "size": 2,
+   "units": [
+    "scene/animation/animation_mixer",
+    "scene/animation/animation_player"
+   ],
+   "wave": 15
+  },
+  {
+   "components": {
+    "modules/navigation_2d": 8
+   },
+   "id": 1044,
+   "loc": 3766,
+   "size": 8,
+   "units": [
+    "modules/navigation_2d/2d/nav_map_builder_2d",
+    "modules/navigation_2d/2d/nav_mesh_queries_2d",
+    "modules/navigation_2d/nav_agent_2d",
+    "modules/navigation_2d/nav_link_2d",
+    "modules/navigation_2d/nav_obstacle_2d",
+    "modules/navigation_2d/nav_region_2d",
+    "modules/navigation_2d/2d/nav_map_iteration_2d",
+    "modules/navigation_2d/nav_map_2d"
+   ],
+   "wave": 14
+  },
+  {
+   "components": {
+    "drivers/apple_embedded": 9
+   },
+   "id": 225,
+   "loc": 3641,
+   "size": 9,
+   "units": [
+    "drivers/apple_embedded/apple_embedded",
+    "drivers/apple_embedded/display_server_apple_embedded",
+    "drivers/apple_embedded/godot_app_delegate_service_apple_embedded",
+    "drivers/apple_embedded/godot_keyboard_input_view",
+    "drivers/apple_embedded/godot_renderer",
+    "drivers/apple_embedded/godot_view_apple_embedded",
+    "drivers/apple_embedded/godot_view_controller",
+    "drivers/apple_embedded/godot_view_renderer",
+    "drivers/apple_embedded/os_apple_embedded"
+   ],
+   "wave": 18
+  },
+  {
+   "components": {
+    "scene/animation": 2
+   },
+   "id": 485,
+   "loc": 3511,
+   "size": 2,
+   "units": [
+    "scene/animation/animation_tree",
+    "scene/animation/animation_blend_tree"
+   ],
+   "wave": 16
+  },
+  {
+   "components": {
+    "scene/3d": 2
+   },
+   "id": 432,
+   "loc": 2933,
+   "size": 2,
+   "units": [
+    "scene/3d/cpu_particles_3d",
+    "scene/3d/gpu_particles_3d"
+   ],
+   "wave": 14
+  },
+  {
+   "components": {
+    "modules/gdscript": 4
+   },
+   "id": 890,
+   "loc": 2912,
+   "size": 4,
+   "units": [
+    "modules/gdscript/language_server/gdscript_extend_parser",
+    "modules/gdscript/language_server/gdscript_text_document",
+    "modules/gdscript/language_server/gdscript_workspace",
+    "modules/gdscript/language_server/gdscript_language_protocol"
+   ],
+   "wave": 14
+  },
+  {
+   "components": {
+    "servers/display": 2,
+    "servers/rendering": 1
+   },
+   "id": 185,
+   "loc": 2899,
+   "size": 3,
+   "units": [
+    "servers/display/display_server",
+    "servers/rendering/dummy/rasterizer_dummy",
+    "servers/display/display_server_headless"
+   ],
+   "wave": 11
+  },
+  {
+   "components": {
+    "scene/2d": 2
+   },
+   "id": 469,
+   "loc": 2870,
+   "size": 2,
+   "units": [
+    "scene/2d/cpu_particles_2d",
+    "scene/2d/gpu_particles_2d"
+   ],
+   "wave": 14
+  },
+  {
+   "components": {
+    "servers/audio": 4
+   },
+   "id": 142,
+   "loc": 2701,
+   "size": 4,
+   "units": [
+    "servers/audio/audio_driver",
+    "servers/audio/audio_server",
+    "servers/audio/effects/audio_effect_compressor",
+    "servers/audio/audio_driver_dummy"
+   ],
+   "wave": 5
+  },
+  {
+   "components": {
+    "modules/multiplayer": 4
+   },
+   "id": 1033,
+   "loc": 2646,
+   "size": 4,
+   "units": [
+    "modules/multiplayer/scene_cache_interface",
+    "modules/multiplayer/scene_replication_interface",
+    "modules/multiplayer/scene_rpc_interface",
+    "modules/multiplayer/scene_multiplayer"
+   ],
+   "wave": 14
+  },
+  {
+   "components": {
+    "scene/3d": 2
+   },
+   "id": 457,
+   "loc": 2299,
+   "size": 2,
+   "units": [
+    "scene/3d/spring_bone_collision_3d",
+    "scene/3d/spring_bone_simulator_3d"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "platform/web": 2
+   },
+   "id": 1667,
+   "loc": 2134,
+   "size": 2,
+   "units": [
+    "platform/web/display_server_web",
+    "platform/web/os_web"
+   ],
+   "wave": 14
+  },
+  {
+   "components": {
+    "platform/android": 2
+   },
+   "id": 1128,
+   "loc": 2130,
+   "size": 2,
+   "units": [
+    "platform/android/display_server_android",
+    "platform/android/os_android"
+   ],
+   "wave": 15
+  },
+  {
+   "components": {
+    "modules/openxr": 2
+   },
+   "id": 1158,
+   "loc": 1891,
+   "size": 2,
+   "units": [
+    "modules/openxr/extensions/spatial_entities/openxr_spatial_entities",
+    "modules/openxr/extensions/spatial_entities/openxr_spatial_entity_extension"
+   ],
+   "wave": 21
+  },
+  {
+   "components": {
+    "editor/debugger": 2
+   },
+   "id": 556,
+   "loc": 1872,
+   "size": 2,
+   "units": [
+    "editor/debugger/debug_adapter/debug_adapter_parser",
+    "editor/debugger/debug_adapter/debug_adapter_protocol"
+   ],
+   "wave": 19
+  },
+  {
+   "components": {
+    "scene/2d": 1,
+    "scene/resources": 2
+   },
+   "id": 491,
+   "loc": 1429,
+   "size": 3,
+   "units": [
+    "scene/resources/2d/skeleton/skeleton_modification_stack_2d",
+    "scene/resources/2d/skeleton/skeleton_modification_2d",
+    "scene/2d/skeleton_2d"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "modules/godot_physics_2d": 2
+   },
+   "id": 914,
+   "loc": 1246,
+   "size": 2,
+   "units": [
+    "modules/godot_physics_2d/godot_collision_solver_2d",
+    "modules/godot_physics_2d/godot_collision_solver_2d_sat"
+   ],
+   "wave": 3
+  },
+  {
+   "components": {
+    "modules/openxr:editor": 3
+   },
+   "id": 1113,
+   "loc": 1242,
+   "size": 3,
+   "units": [
+    "modules/openxr/editor/openxr_binding_modifiers_dialog",
+    "modules/openxr/editor/openxr_interaction_profile_editor",
+    "modules/openxr/editor/openxr_action_map_editor"
+   ],
+   "wave": 21
+  },
+  {
+   "components": {
+    "platform/macos": 2
+   },
+   "id": 1622,
+   "loc": 1110,
+   "size": 2,
+   "units": [
+    "platform/macos/display_server_macos_embedded",
+    "platform/macos/embedded_debugger"
+   ],
+   "wave": 19
+  },
+  {
+   "components": {
+    "core/io": 2
+   },
+   "id": 38,
+   "loc": 666,
+   "size": 2,
+   "units": [
+    "core/io/packet_peer_udp",
+    "core/io/udp_server"
+   ],
+   "wave": 4
+  },
+  {
+   "components": {
+    "scene/resources": 2
+   },
+   "id": 283,
+   "loc": 640,
+   "size": 2,
+   "units": [
+    "scene/resources/texture",
+    "scene/resources/placeholder_textures"
+   ],
+   "wave": 7
+  },
+  {
+   "components": {
+    "servers/camera": 2
+   },
+   "id": 153,
+   "loc": 631,
+   "size": 2,
+   "units": [
+    "servers/camera/camera_server",
+    "servers/camera/camera_feed"
+   ],
+   "wave": 7
+  },
+  {
+   "components": {
+    "modules/openxr": 2
+   },
+   "id": 1137,
+   "loc": 536,
+   "size": 2,
+   "units": [
+    "modules/openxr/extensions/openxr_foveated_inset_extension",
+    "modules/openxr/scene/openxr_foveated_inset_viewport"
+   ],
+   "wave": 20
+  },
+  {
+   "components": {
+    "modules/upnp": 2
+   },
+   "id": 1225,
+   "loc": 528,
+   "size": 2,
+   "units": [
+    "modules/upnp/upnp_device_miniupnp",
+    "modules/upnp/upnp_miniupnp"
+   ],
+   "wave": 4
+  },
+  {
+   "components": {
+    "servers/display": 2
+   },
+   "id": 111,
+   "loc": 518,
+   "size": 2,
+   "units": [
+    "servers/display/accessibility_server",
+    "servers/display/accessibility_server_dummy"
+   ],
+   "wave": 2
+  },
+  {
+   "components": {
+    "modules/webrtc": 3
+   },
+   "id": 1257,
+   "loc": 473,
+   "size": 3,
+   "units": [
+    "modules/webrtc/webrtc_peer_connection",
+    "modules/webrtc/webrtc_peer_connection_extension",
+    "modules/webrtc/webrtc_peer_connection_js"
+   ],
+   "wave": 6
+  },
+  {
+   "components": {
+    "scene/2d": 2
+   },
+   "id": 598,
+   "loc": 414,
+   "size": 2,
+   "units": [
+    "scene/2d/parallax_background",
+    "scene/2d/parallax_layer"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "scene/2d": 2
+   },
+   "id": 690,
+   "loc": 364,
+   "size": 2,
+   "units": [
+    "scene/2d/physics/kinematic_collision_2d",
+    "scene/2d/physics/physics_body_2d"
+   ],
+   "wave": 13
+  },
+  {
+   "components": {
+    "modules/openxr": 2
+   },
+   "id": 1098,
+   "loc": 357,
+   "size": 2,
+   "units": [
+    "modules/openxr/action_map/openxr_action",
+    "modules/openxr/action_map/openxr_action_set"
+   ],
+   "wave": 2
+  },
+  {
+   "components": {
+    "modules/fbx:editor": 2
+   },
+   "id": 870,
+   "loc": 328,
+   "size": 2,
+   "units": [
+    "modules/fbx/editor/editor_scene_importer_fbx2gltf",
+    "modules/fbx/editor/editor_scene_importer_ufbx"
+   ],
+   "wave": 21
+  },
+  {
+   "components": {
+    "platform/visionos": 2
+   },
+   "id": 1638,
+   "loc": 257,
+   "size": 2,
+   "units": [
+    "platform/visionos/render_mode_visionos",
+    "platform/visionos/godot_app_delegate_service_visionos"
+   ],
+   "wave": 19
+  }
+ ],
+ "waves": {
+  "0": {
+   "layers": {
+    "core": 7629,
+    "drivers": 28090,
+    "editor": 2465,
+    "main": 63,
+    "modules": 9899,
+    "platform": 89673,
+    "scene": 261,
+    "servers": 13244
+   },
+   "loc": 151324,
+   "units": 780
+  },
+  "1": {
+   "layers": {
+    "core": 100179,
+    "drivers": 4206,
+    "editor": 51,
+    "modules": 1405,
+    "platform": 450,
+    "servers": 7178
+   },
+   "loc": 113469,
+   "units": 214
+  },
+  "2": {
+   "layers": {
+    "core": 29058,
+    "drivers": 8271,
+    "editor": 4920,
+    "main": 162,
+    "modules": 14782,
+    "platform": 10229,
+    "scene": 4002,
+    "servers": 13886
+   },
+   "loc": 85310,
+   "units": 245
+  },
+  "3": {
+   "layers": {
+    "core": 10834,
+    "drivers": 3211,
+    "editor": 4421,
+    "modules": 7600,
+    "platform": 8268,
+    "scene": 9017,
+    "servers": 10742
+   },
+   "loc": 54093,
+   "units": 106
+  },
+  "4": {
+   "layers": {
+    "core": 2001,
+    "editor": 641,
+    "modules": 2455,
+    "platform": 3692,
+    "scene": 633,
+    "servers": 5327
+   },
+   "loc": 14749,
+   "units": 37
+  },
+  "5": {
+   "layers": {
+    "core": 910,
+    "modules": 3793,
+    "platform": 624,
+    "scene": 571,
+    "servers": 17772
+   },
+   "loc": 23670,
+   "units": 30
+  },
+  "6": {
+   "layers": {
+    "core": 88,
+    "drivers": 5342,
+    "modules": 1829,
+    "platform": 381,
+    "scene": 475,
+    "servers": 24837
+   },
+   "loc": 32952,
+   "units": 52
+  },
+  "7": {
+   "layers": {
+    "core": 444,
+    "drivers": 15335,
+    "modules": 25037,
+    "platform": 588,
+    "scene": 4035,
+    "servers": 11350
+   },
+   "loc": 56789,
+   "units": 77
+  },
+  "8": {
+   "layers": {
+    "drivers": 1882,
+    "editor": 618,
+    "modules": 12766,
+    "platform": 1092,
+    "scene": 7573,
+    "servers": 3481
+   },
+   "loc": 27412,
+   "units": 66
+  },
+  "9": {
+   "layers": {
+    "drivers": 115,
+    "editor": 138,
+    "modules": 17871,
+    "platform": 6142,
+    "scene": 1067,
+    "servers": 278
+   },
+   "loc": 25611,
+   "units": 26
+  },
+  "10": {
+   "layers": {
+    "drivers": 91,
+    "modules": 13183,
+    "platform": 328,
+    "servers": 202
+   },
+   "loc": 13804,
+   "units": 45
+  },
+  "11": {
+   "layers": {
+    "modules": 233,
+    "servers": 2899
+   },
+   "loc": 3132,
+   "units": 5
+  },
+  "12": {
+   "layers": {
+    "drivers": 195,
+    "main": 562,
+    "modules": 2060,
+    "platform": 3182,
+    "scene": 109609,
+    "servers": 12421
+   },
+   "loc": 128029,
+   "units": 127
+  },
+  "13": {
+   "layers": {
+    "drivers": 24927,
+    "editor": 3540,
+    "main": 806,
+    "modules": 49728,
+    "platform": 150,
+    "scene": 78249,
+    "servers": 2756
+   },
+   "loc": 160156,
+   "units": 178
+  },
+  "14": {
+   "layers": {
+    "drivers": 540,
+    "editor": 2001,
+    "modules": 32437,
+    "platform": 2505,
+    "scene": 40889,
+    "servers": 48542
+   },
+   "loc": 126914,
+   "units": 119
+  },
+  "15": {
+   "layers": {
+    "drivers": 521,
+    "editor": 1174,
+    "modules": 10940,
+    "platform": 12495,
+    "scene": 11916,
+    "servers": 541
+   },
+   "loc": 37587,
+   "units": 43
+  },
+  "16": {
+   "layers": {
+    "drivers": 1249,
+    "modules": 4495,
+    "platform": 14927,
+    "scene": 4376,
+    "servers": 399
+   },
+   "loc": 25446,
+   "units": 27
+  },
+  "17": {
+   "layers": {
+    "drivers": 8219,
+    "modules": 3313,
+    "platform": 5124,
+    "scene": 3759
+   },
+   "loc": 20415,
+   "units": 23
+  },
+  "18": {
+   "layers": {
+    "drivers": 3641,
+    "editor": 216298,
+    "modules": 4626,
+    "platform": 10134,
+    "scene": 1309
+   },
+   "loc": 236008,
+   "units": 244
+  },
+  "19": {
+   "layers": {
+    "drivers": 491,
+    "editor": 44157,
+    "main": 4765,
+    "modules": 21983,
+    "platform": 2423
+   },
+   "loc": 73819,
+   "units": 115
+  },
+  "20": {
+   "layers": {
+    "editor": 34551,
+    "modules": 8748,
+    "platform": 838
+   },
+   "loc": 44137,
+   "units": 63
+  },
+  "21": {
+   "layers": {
+    "editor": 3647,
+    "modules": 2987,
+    "platform": 640
+   },
+   "loc": 7274,
+   "units": 26
+  },
+  "22": {
+   "layers": {
+    "editor": 770,
+    "modules": 3624,
+    "platform": 173
+   },
+   "loc": 4567,
+   "units": 8
+  },
+  "23": {
+   "layers": {
+    "editor": 114,
+    "modules": 398
+   },
+   "loc": 512,
+   "units": 2
+  }
+ }
+}

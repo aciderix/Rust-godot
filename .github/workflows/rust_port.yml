@@ -1,0 +1,42 @@
+name: 🦀 Rust port
+on:
+  push:
+    paths: ["rust/**", "port/**", ".github/workflows/rust_port.yml"]
+  pull_request:
+    paths: ["rust/**", "port/**", ".github/workflows/rust_port.yml"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-rust-port
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    name: Pipeline consistency + Rust tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Pipeline check (markers, ADR refs, generated status up to date)
+        run: python3 port/tools/port.py check
+      - name: Inventory is reproducible
+        run: |
+          python3 port/tools/port.py scan
+          python3 port/tools/port.py status --quiet
+          git diff --exit-code -- port/inventory port/STATUS.md port/THIRDPARTY.md ':!port/inventory/summary.json'
+      - name: fmt
+        working-directory: rust
+        run: cargo fmt --check
+      - name: clippy
+        working-directory: rust
+        run: cargo clippy --all-targets -- -D warnings
+      - name: tests (single precision)
+        working-directory: rust
+        run: cargo test --workspace
+      - name: tests (double precision)
+        working-directory: rust
+        run: cargo test --workspace --features gd-core/double-precision

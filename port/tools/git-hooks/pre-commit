@@ -1,0 +1,17 @@
+#!/bin/sh
+# Godot→Rust port: keep generated status files in sync and refuse invalid markers.
+# Installed automatically by the Claude SessionStart hook (git config core.hooksPath port/tools/git-hooks).
+ROOT="$(git rev-parse --show-toplevel)"
+python3 "$ROOT/port/tools/port.py" status --quiet || exit 1
+git add "$ROOT/port/STATUS.md" "$ROOT/port/THIRDPARTY.md"
+python3 "$ROOT/port/tools/port.py" check || {
+  echo "pre-commit: port.py check failed (see port/RULES.md). Fix the markers or run with care." >&2
+  exit 1
+}
+if git diff --cached --name-only | grep -q '^rust/.*\.rs$'; then
+  (cd "$ROOT/rust" && cargo fmt --check >/dev/null 2>&1) || {
+    echo "pre-commit: run 'cargo fmt' in rust/" >&2
+    exit 1
+  }
+fi
+exit 0

@@ -1,0 +1,20 @@
+[package]
+name = "gd-core"
+description = "Port of godot/core (layer 0): error, math, templates, string, os, object, variant, io, config, input, crypto, debugger, extension."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# SCons `precision=double` -> real_t = f64 (REAL_T_IS_DOUBLE). Both must pass parity.
+double-precision = []
+
+[dependencies]
+
+[dev-dependencies]
+gd-parity.workspace = true
+
+[lints]
+workspace = true

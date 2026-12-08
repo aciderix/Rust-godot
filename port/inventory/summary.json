@@ -1,0 +1,89 @@
+{
+ "by_kind": {
+  "build": {
+   "loc": 11322,
+   "units": 318
+  },
+  "cpp": {
+   "loc": 1364673,
+   "units": 1938
+  },
+  "glue": {
+   "loc": 58824,
+   "units": 263
+  },
+  "shader": {
+   "loc": 32360,
+   "units": 139
+  }
+ },
+ "by_layer": {
+  "core": {
+   "loc": 151143,
+   "units": 270
+  },
+  "drivers": {
+   "loc": 106326,
+   "units": 152
+  },
+  "editor": {
+   "loc": 319506,
+   "units": 430
+  },
+  "main": {
+   "loc": 6358,
+   "units": 6
+  },
+  "modules": {
+   "loc": 256192,
+   "units": 580
+  },
+  "platform": {
+   "loc": 174058,
+   "units": 489
+  },
+  "scene": {
+   "loc": 277741,
+   "units": 370
+  },
+  "servers": {
+   "loc": 175855,
+   "units": 361
+  }
+ },
+ "cpp_subcases": 1375,
+ "cpp_test_cases": 1385,
+ "cpp_test_files": 215,
+ "doc_api_items": 25277,
+ "doc_classes": 1112,
+ "gdscript_script_tests": 703,
+ "generated": "2026-12-08T09:17:40+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "loc": 1467179,
+ "thirdparty_libs": 69,
+ "thirdparty_loc": 2799690,
+ "units": 2658,
+ "unmapped_doc_classes": [
+  "@GDScript",
+  "@GlobalScope",
+  "Array",
+  "Dictionary",
+  "NodePath",
+  "PackedByteArray",
+  "PackedColorArray",
+  "PackedFloat32Array",
+  "PackedFloat64Array",
+  "PackedInt32Array",
+  "PackedInt64Array",
+  "PackedStringArray",
+  "PackedVector2Array",
+  "PackedVector3Array",
+  "PackedVector4Array",
+  "String",
+  "StringName",
+  "Variant",
+  "bool",
+  "float",
+  "int"
+ ]
+}

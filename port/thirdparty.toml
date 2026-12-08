@@ -1,0 +1,418 @@
+# Décisions par bibliothèque tierce (édité à la main ; lu par port.py pour générer port/THIRDPARTY.md)
+# strategy: undecided | rust-crate | port | bindings | data | ffi-transitional | n/a
+# status:   todo | evaluating | decided | done   (done = parité prouvée et testée)
+# Une décision "decided" cite son ADR (adr = "ADR-00xx").
+
+[accesskit]
+strategy = "undecided"
+status = "todo"
+candidate = "accesskit (crate Rust native — c'est déjà du Rust)"
+adr = ""
+
+["amd-fsr"]
+strategy = "undecided"
+status = "todo"
+candidate = "shaders (données) + portage du code hôte"
+adr = ""
+
+["amd-fsr2"]
+strategy = "undecided"
+status = "todo"
+candidate = "shaders (données) + portage du code hôte"
+adr = ""
+
+[angle]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings"
+adr = ""
+
+[astcenc]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[basis_universal]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[brotli]
+strategy = "undecided"
+status = "todo"
+candidate = "brotli / brotli-decompressor (portage Rust de google/brotli) — Godot n'utilise que la décompression"
+adr = ""
+
+[certs]
+strategy = "undecided"
+status = "todo"
+candidate = "données (bundle CA) — réutilisé tel quel"
+adr = ""
+
+[clipper2]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (clipper2 crate existe : vérifier exactitude)"
+adr = ""
+
+[cvtt]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[d3d12ma]
+strategy = "undecided"
+status = "todo"
+candidate = "portage ou gpu-allocator (à prouver)"
+adr = ""
+
+[directx_headers]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings (windows-rs)"
+adr = ""
+
+[doctest]
+strategy = "undecided"
+status = "todo"
+candidate = "n/a (framework de test C++ → tests Rust)"
+adr = ""
+
+[dr_libs]
+strategy = "undecided"
+status = "todo"
+candidate = "minimp3/symphonia — échantillons identiques à prouver ou portage"
+adr = ""
+
+[embree]
+strategy = "undecided"
+status = "todo"
+candidate = "portage de la surface utilisée (BVH, raycast) ou bvh crate (à prouver)"
+adr = ""
+
+[enet]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (protocole binaire identique)"
+adr = ""
+
+[etcpak]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[fonts]
+strategy = "undecided"
+status = "todo"
+candidate = "données — réutilisées telles quelles"
+adr = ""
+
+[freetype]
+strategy = "undecided"
+status = "todo"
+candidate = "portage probable (skrifa/swash ne rasterisent pas identiquement)"
+adr = ""
+
+[gamepadmotionhelpers]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[glad]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings (gl crate / glow)"
+adr = ""
+
+[glslang]
+strategy = "undecided"
+status = "todo"
+candidate = "portage ou naga/shaderc (SPIR-V identique exigé)"
+adr = ""
+
+[graphite]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (utilisé par harfbuzz)"
+adr = ""
+
+[grisu2]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (824 LOC)"
+adr = ""
+
+[harfbuzz]
+strategy = "undecided"
+status = "todo"
+candidate = "harfrust (portage Rust officiel de HarfBuzz) — vérifier version/fonctionnalités"
+adr = ""
+
+[icu4c]
+strategy = "undecided"
+status = "todo"
+candidate = "icu4x (données et API différentes) ou portage ciblé de la surface utilisée (BiDi, segmentation, casse, données)"
+adr = ""
+
+[jolt_physics]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (pas d'équivalent Rust) ; transitoire FFI possible"
+adr = ""
+
+[libbacktrace]
+strategy = "undecided"
+status = "todo"
+candidate = "backtrace crate"
+adr = ""
+
+["libjpeg-turbo"]
+strategy = "undecided"
+status = "todo"
+candidate = "zune-jpeg / jpeg-decoder (IDCT différente : pixels identiques à prouver) ou portage"
+adr = ""
+
+[libktx]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (lecture KTX2)"
+adr = ""
+
+[libogg]
+strategy = "undecided"
+status = "todo"
+candidate = "ogg crate"
+adr = ""
+
+[libpng]
+strategy = "undecided"
+status = "todo"
+candidate = "png crate (décodage identique à prouver ; encodage : flux identique ?)"
+adr = ""
+
+[libtheora]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[libvorbis]
+strategy = "undecided"
+status = "todo"
+candidate = "lewton (décodage) — échantillons identiques à prouver"
+adr = ""
+
+[libwebp]
+strategy = "undecided"
+status = "todo"
+candidate = "image-webp (décodage) ; encodeur : portage"
+adr = ""
+
+[linuxbsd_headers]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings"
+adr = ""
+
+[manifold]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[mbedtls]
+strategy = "undecided"
+status = "todo"
+candidate = "analyse de surface (Crypto, X509, TLS/DTLS) : rustls+ring/aws-lc-rs ou portage — messages d'erreur et formats PEM/DER identiques"
+adr = ""
+
+[meshoptimizer]
+strategy = "undecided"
+status = "todo"
+candidate = "meshopt (FFI) puis portage"
+adr = ""
+
+["metal-cpp"]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings (objc2-metal)"
+adr = ""
+
+["mingw-std-threads"]
+strategy = "undecided"
+status = "todo"
+candidate = "n/a en Rust (std::thread)"
+adr = ""
+
+[miniupnpc]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[minizip]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (petit) ou crate zip — format et métadonnées à l'identique"
+adr = ""
+
+[misc]
+strategy = "undecided"
+status = "todo"
+candidate = "fichiers isolés : un par un (portage)"
+adr = ""
+
+[msdfgen]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (5 k LOC)"
+adr = ""
+
+[offset_allocator]
+strategy = "undecided"
+status = "todo"
+candidate = "offset-allocator crate (portage Rust existant)"
+adr = ""
+
+[openxr]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings (openxr-sys)"
+adr = ""
+
+[pcre2]
+strategy = "undecided"
+status = "todo"
+candidate = "portage requis probablement (regex/fancy-regex n'ont pas la même sémantique PCRE2)"
+adr = ""
+
+["re-spirv"]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[recastnavigation]
+strategy = "undecided"
+status = "todo"
+candidate = "portage (recast-rs n'est pas complet)"
+adr = ""
+
+[rvo2]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[sdl]
+strategy = "undecided"
+status = "todo"
+candidate = "sdl3-sys transitoire puis portage de la surface utilisée (joypads)"
+adr = ""
+
+[smaa]
+strategy = "undecided"
+status = "todo"
+candidate = "shaders/données"
+adr = ""
+
+["spirv-cross"]
+strategy = "undecided"
+status = "todo"
+candidate = "portage ou naga (sortie MSL différente : à prouver)"
+adr = ""
+
+["spirv-headers"]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings (spirv crate)"
+adr = ""
+
+["spirv-reflect"]
+strategy = "undecided"
+status = "todo"
+candidate = "portage ou rspirv"
+adr = ""
+
+["swappy-frame-pacing"]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings Android"
+adr = ""
+
+[thorvg]
+strategy = "undecided"
+status = "todo"
+candidate = "portage ou resvg (rendu SVG différent : à prouver pixel par pixel)"
+adr = ""
+
+[tinyexr]
+strategy = "undecided"
+status = "todo"
+candidate = "exr crate (à prouver) ou portage"
+adr = ""
+
+[ufbx]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[vhacd]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[volk]
+strategy = "undecided"
+status = "todo"
+candidate = "chargeur Vulkan : ash::Entry"
+adr = ""
+
+[vulkan]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings générés (ash) — en-têtes uniquement"
+adr = ""
+
+[wayland]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings (wayland-client)"
+adr = ""
+
+["wayland-protocols"]
+strategy = "undecided"
+status = "todo"
+candidate = "bindings (wayland-protocols)"
+adr = ""
+
+[wslay]
+strategy = "undecided"
+status = "todo"
+candidate = "portage ou tungstenite (trames identiques)"
+adr = ""
+
+[xatlas]
+strategy = "undecided"
+status = "todo"
+candidate = "portage"
+adr = ""
+
+[zlib]
+strategy = "undecided"
+status = "todo"
+candidate = "zlib-rs (portage Rust de zlib, vise la sortie identique) — à prouver octet par octet"
+adr = ""
+
+[zstd]
+strategy = "undecided"
+status = "todo"
+candidate = "ruzstd (décodeur pur Rust ; encodeur à vérifier) ou portage"
+adr = ""

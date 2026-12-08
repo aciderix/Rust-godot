@@ -1,0 +1,524 @@
+{
+ "accesskit": {
+  "files": 1,
+  "loc": 2570,
+  "used_by": [
+   "drivers/accesskit"
+  ]
+ },
+ "amd-fsr": {
+  "files": 2,
+  "loc": 3853,
+  "used_by": [
+   "servers/rendering"
+  ]
+ },
+ "amd-fsr2": {
+  "files": 35,
+  "loc": 17492,
+  "used_by": [
+   "servers/rendering"
+  ]
+ },
+ "angle": {
+  "files": 5,
+  "loc": 2469,
+  "used_by": [
+   "modules/openxr",
+   "platform/android",
+   "platform/linuxbsd",
+   "platform/macos",
+   "platform/windows"
+  ]
+ },
+ "astcenc": {
+  "files": 34,
+  "loc": 26197,
+  "used_by": [
+   "modules/astcenc"
+  ]
+ },
+ "basis_universal": {
+  "files": 71,
+  "loc": 91042,
+  "used_by": [
+   "modules/basis_universal"
+  ]
+ },
+ "brotli": {
+  "files": 32,
+  "loc": 14195,
+  "used_by": [
+   "core/io"
+  ]
+ },
+ "certs": {
+  "files": 0,
+  "loc": 0,
+  "used_by": []
+ },
+ "clipper2": {
+  "files": 13,
+  "loc": 8750,
+  "used_by": [
+   "core/math",
+   "editor/scene",
+   "modules/navigation_2d",
+   "scene/2d"
+  ]
+ },
+ "cvtt": {
+  "files": 33,
+  "loc": 14498,
+  "used_by": [
+   "modules/cvtt"
+  ]
+ },
+ "d3d12ma": {
+  "files": 2,
+  "loc": 11888,
+  "used_by": [
+   "drivers/d3d12"
+  ]
+ },
+ "directx_headers": {
+  "files": 25,
+  "loc": 55090,
+  "used_by": [
+   "drivers/d3d12"
+  ]
+ },
+ "doctest": {
+  "files": 1,
+  "loc": 7320,
+  "used_by": []
+ },
+ "dr_libs": {
+  "files": 2,
+  "loc": 4495,
+  "used_by": [
+   "modules/mp3"
+  ]
+ },
+ "embree": {
+  "files": 330,
+  "loc": 90720,
+  "used_by": [
+   "drivers/metal",
+   "modules/raycast",
+   "modules/visionos_xr"
+  ]
+ },
+ "enet": {
+  "files": 17,
+  "loc": 5101,
+  "used_by": [
+   "modules/enet"
+  ]
+ },
+ "etcpak": {
+  "files": 14,
+  "loc": 5832,
+  "used_by": [
+   "modules/etcpak"
+  ]
+ },
+ "fonts": {
+  "files": 0,
+  "loc": 0,
+  "used_by": []
+ },
+ "freetype": {
+  "files": 474,
+  "loc": 186314,
+  "used_by": [
+   "modules/text_server_adv",
+   "modules/text_server_fb"
+  ]
+ },
+ "gamepadmotionhelpers": {
+  "files": 1,
+  "loc": 1116,
+  "used_by": [
+   "core/input"
+  ]
+ },
+ "glad": {
+  "files": 8,
+  "loc": 9320,
+  "used_by": [
+   "modules/openxr",
+   "platform/linuxbsd",
+   "platform/macos",
+   "platform/windows"
+  ]
+ },
+ "glslang": {
+  "files": 98,
+  "loc": 95552,
+  "used_by": [
+   "modules/glslang"
+  ]
+ },
+ "graphite": {
+  "files": 71,
+  "loc": 14478,
+  "used_by": []
+ },
+ "grisu2": {
+  "files": 1,
+  "loc": 824,
+  "used_by": [
+   "core/string"
+  ]
+ },
+ "harfbuzz": {
+  "files": 411,
+  "loc": 168288,
+  "used_by": [
+   "modules/text_server_adv"
+  ]
+ },
+ "icu4c": {
+  "files": 433,
+  "loc": 391635,
+  "used_by": [
+   "modules/text_server_adv"
+  ]
+ },
+ "jolt_physics": {
+  "files": 418,
+  "loc": 78443,
+  "used_by": [
+   "modules/jolt_physics"
+  ]
+ },
+ "libbacktrace": {
+  "files": 17,
+  "loc": 6416,
+  "used_by": [
+   "platform/windows"
+  ]
+ },
+ "libjpeg-turbo": {
+  "files": 92,
+  "loc": 43279,
+  "used_by": [
+   "modules/jpg"
+  ]
+ },
+ "libktx": {
+  "files": 38,
+  "loc": 19999,
+  "used_by": [
+   "modules/ktx"
+  ]
+ },
+ "libogg": {
+  "files": 6,
+  "loc": 3318,
+  "used_by": [
+   "modules/ogg",
+   "modules/vorbis"
+  ]
+ },
+ "libpng": {
+  "files": 31,
+  "loc": 35149,
+  "used_by": [
+   "drivers/png",
+   "platform/web"
+  ]
+ },
+ "libtheora": {
+  "files": 79,
+  "loc": 31934,
+  "used_by": [
+   "modules/theora",
+   "modules/theora:editor"
+  ]
+ },
+ "libvorbis": {
+  "files": 70,
+  "loc": 55538,
+  "used_by": [
+   "modules/theora",
+   "modules/theora:editor",
+   "modules/vorbis"
+  ]
+ },
+ "libwebp": {
+  "files": 176,
+  "loc": 65526,
+  "used_by": [
+   "modules/webp"
+  ]
+ },
+ "linuxbsd_headers": {
+  "files": 140,
+  "loc": 47466,
+  "used_by": [
+   "drivers/alsa",
+   "drivers/alsamidi",
+   "drivers/pulseaudio",
+   "modules/openxr",
+   "platform/linuxbsd"
+  ]
+ },
+ "manifold": {
+  "files": 46,
+  "loc": 21200,
+  "used_by": [
+   "modules/csg"
+  ]
+ },
+ "mbedtls": {
+  "files": 285,
+  "loc": 168979,
+  "used_by": [
+   "core/crypto",
+   "modules/mbedtls"
+  ]
+ },
+ "meshoptimizer": {
+  "files": 22,
+  "loc": 13693,
+  "used_by": [
+   "modules/meshoptimizer"
+  ]
+ },
+ "metal-cpp": {
+  "files": 138,
+  "loc": 30425,
+  "used_by": [
+   "drivers/apple",
+   "drivers/metal",
+   "servers/rendering"
+  ]
+ },
+ "mingw-std-threads": {
+  "files": 5,
+  "loc": 1883,
+  "used_by": [
+   "core/os"
+  ]
+ },
+ "miniupnpc": {
+  "files": 34,
+  "loc": 6401,
+  "used_by": [
+   "modules/upnp"
+  ]
+ },
+ "minizip": {
+  "files": 9,
+  "loc": 5046,
+  "used_by": [
+   "core/io",
+   "modules/zip"
+  ]
+ },
+ "misc": {
+  "files": 24,
+  "loc": 14025,
+  "used_by": [
+   "core/io",
+   "core/math",
+   "core/string",
+   "drivers/unix",
+   "drivers/vulkan",
+   "modules/bcdec",
+   "modules/navigation_2d",
+   "modules/noise",
+   "modules/theora",
+   "platform/windows",
+   "scene/gui",
+   "scene/resources",
+   "servers/rendering"
+  ]
+ },
+ "msdfgen": {
+  "files": 54,
+  "loc": 5162,
+  "used_by": [
+   "modules/text_server_adv",
+   "modules/text_server_fb"
+  ]
+ },
+ "offset_allocator": {
+  "files": 2,
+  "loc": 492,
+  "used_by": [
+   "drivers/metal"
+  ]
+ },
+ "openxr": {
+  "files": 60,
+  "loc": 40374,
+  "used_by": [
+   "modules/openxr",
+   "modules/openxr:editor"
+  ]
+ },
+ "pcre2": {
+  "files": 77,
+  "loc": 112262,
+  "used_by": [
+   "core/string"
+  ]
+ },
+ "re-spirv": {
+  "files": 2,
+  "loc": 3195,
+  "used_by": [
+   "drivers/vulkan"
+  ]
+ },
+ "recastnavigation": {
+  "files": 14,
+  "loc": 9097,
+  "used_by": [
+   "modules/navigation_3d"
+  ]
+ },
+ "rvo2": {
+  "files": 18,
+  "loc": 4011,
+  "used_by": [
+   "modules/navigation_2d",
+   "modules/navigation_3d"
+  ]
+ },
+ "sdl": {
+  "files": 314,
+  "loc": 154381,
+  "used_by": [
+   "drivers/sdl"
+  ]
+ },
+ "smaa": {
+  "files": 0,
+  "loc": 0,
+  "used_by": []
+ },
+ "spirv-cross": {
+  "files": 26,
+  "loc": 51562,
+  "used_by": [
+   "drivers/metal"
+  ]
+ },
+ "spirv-headers": {
+  "files": 2,
+  "loc": 10853,
+  "used_by": [
+   "drivers/metal"
+  ]
+ },
+ "spirv-reflect": {
+  "files": 2,
+  "loc": 7057,
+  "used_by": [
+   "drivers/metal",
+   "servers/rendering"
+  ]
+ },
+ "swappy-frame-pacing": {
+  "files": 3,
+  "loc": 709,
+  "used_by": [
+   "drivers/vulkan"
+  ]
+ },
+ "thorvg": {
+  "files": 81,
+  "loc": 25588,
+  "used_by": [
+   "modules/svg",
+   "modules/text_server_adv",
+   "modules/text_server_fb"
+  ]
+ },
+ "tinyexr": {
+  "files": 4,
+  "loc": 10300,
+  "used_by": [
+   "modules/tinyexr"
+  ]
+ },
+ "ufbx": {
+  "files": 2,
+  "loc": 33078,
+  "used_by": [
+   "modules/fbx"
+  ]
+ },
+ "vhacd": {
+  "files": 29,
+  "loc": 11068,
+  "used_by": [
+   "modules/vhacd"
+  ]
+ },
+ "volk": {
+  "files": 2,
+  "loc": 7041,
+  "used_by": [
+   "drivers/apple_embedded",
+   "drivers/vulkan",
+   "platform/macos"
+  ]
+ },
+ "vulkan": {
+  "files": 50,
+  "loc": 362700,
+  "used_by": [
+   "drivers/apple_embedded",
+   "drivers/vulkan",
+   "platform/macos"
+  ]
+ },
+ "wayland": {
+  "files": 0,
+  "loc": 0,
+  "used_by": []
+ },
+ "wayland-protocols": {
+  "files": 0,
+  "loc": 0,
+  "used_by": []
+ },
+ "wslay": {
+  "files": 12,
+  "loc": 2675,
+  "used_by": [
+   "modules/websocket"
+  ]
+ },
+ "xatlas": {
+  "files": 2,
+  "loc": 9622,
+  "used_by": [
+   "modules/xatlas_unwrap"
+  ]
+ },
+ "zlib": {
+  "files": 21,
+  "loc": 19239,
+  "used_by": [
+   "core/io",
+   "drivers/d3d12",
+   "drivers/metal",
+   "modules/objectdb_profiler:editor",
+   "modules/tinyexr"
+  ]
+ },
+ "zstd": {
+  "files": 63,
+  "loc": 41465,
+  "used_by": [
+   "core/io",
+   "editor/export"
+  ]
+ }
+}

@@ -1,0 +1,1392 @@
+#!/usr/bin/env python3
+"""
+port.py - the single entry point of the Godot -> Rust porting pipeline.
+
+Every agent / session uses this tool. It never needs network access and
+only uses the Python standard library (plus clang for `symbols`).
+
+  python3 port/tools/port.py brief            # where are we? what next? (run first, every session)
+  python3 port/tools/port.py scan             # regenerate the inventory of the C++ engine
+  python3 port/tools/port.py status           # regenerate port/STATUS.md from facts
+  python3 port/tools/port.py next [-n 20]     # units that can be started now
+  python3 port/tools/port.py show <unit>      # everything about one unit
+  python3 port/tools/port.py claim <unit> --by <who> [--note ...]
+  python3 port/tools/port.py release <unit>
+  python3 port/tools/port.py symbols <unit>   # generate the symbol checklist (clang AST)
+  python3 port/tools/port.py coverage <unit>  # symbols / C++ tests still missing in Rust
+  python3 port/tools/port.py verify <unit>    # run the parity tests, write evidence
+  python3 port/tools/port.py check            # consistency gate (CI, hooks); exit 1 on violation
+
+Unit status is never written by hand. It is DERIVED:
+  todo         nothing exists
+  claimed      port/claims/<slug>.toml exists (someone is on it)
+  in_progress  Rust code carries `@godot-unit: <unit>` but the symbol checklist is not fully covered
+  ported       every symbol of port/units/<slug>/symbols.json is covered in Rust
+               (`@godot-symbol:` or justified `@godot-na:`), every C++ TEST_CASE mapped
+  verified     ported + fresh evidence (port/units/<slug>/evidence.json) whose hashes match
+               the current Rust sources, symbol checklist and goldens, with 0 failures
+See port/RULES.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PORT = ROOT / "port"
+INV = PORT / "inventory"
+UNITS_DIR = PORT / "units"
+CLAIMS = PORT / "claims"
+RUST = ROOT / "rust"
+STATUS_MD = PORT / "STATUS.md"
+
+ENGINE_DIRS = ["core", "servers", "scene", "main", "editor", "modules", "drivers", "platform"]
+TEST_DIRS = ["tests"]
+CPP_EXT = {".h", ".hpp", ".hh", ".cpp", ".cc", ".c", ".inc", ".mm", ".m"}
+SHADER_EXT = {".glsl"}
+GLUE_EXT = {".java", ".kt", ".kts", ".js", ".mjs", ".swift", ".gradle"}
+BUILD_NAMES = {"SCsub", "SConstruct"}
+SKIP_DIR_PARTS = {"__pycache__", ".git", "thirdparty", "build", ".gradle", "node_modules", "bin"}
+
+LAYER_ORDER = ["core", "servers", "scene", "modules", "drivers", "platform", "editor", "main"]
+STATUS_ORDER = ["todo", "claimed", "in_progress", "ported", "verified"]
+
+MARK_UNIT = re.compile(r"@godot-unit:\s*([\w./+-]+)")
+MARK_SYMBOL = re.compile(r"@godot-symbol:\s*(.+?)\s*(?:\*/)?$")
+MARK_NA = re.compile(r"@godot-na:\s*(.+?)\s+--\s+(.*)$")
+MARK_TEST = re.compile(r"@godot-test:\s*(.+?)\s*$")
+ADR_REF = re.compile(r"ADR-\d{4}")
+PLACEHOLDER_RE = re.compile(r"\b(todo|unimplemented)!\s*\(|\bFIXME\b|\bXXX\b|@godot-stub")
+
+
+# --------------------------------------------------------------------------- helpers
+
+def slug(unit: str) -> str:
+    return unit.replace("/", "__")
+
+
+def rel(p: Path) -> str:
+    return p.relative_to(ROOT).as_posix()
+
+
+def now() -> str:
+    return _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def sha256_files(paths) -> str:
+    h = hashlib.sha256()
+    for p in sorted(set(paths), key=lambda x: str(x)):
+        p = Path(p)
+        h.update(rel(p).encode())
+        h.update(b"\0")
+        if p.exists():
+            h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def reference_commit() -> str:
+    try:
+        import tomllib
+
+        return tomllib.loads(read_text(PORT / "reference.toml"))["godot_commit"]
+    except Exception:
+        return "unknown"
+
+
+def git_head() -> str:
+    try:
+        return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        return "unknown"
+
+
+def load_json(p: Path, default=None):
+    if not p.exists():
+        return default
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def dump_json(p: Path, data) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def read_text(p: Path) -> str:
+    try:
+        return p.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return ""
+
+
+def count_loc(text: str) -> int:
+    return sum(1 for line in text.splitlines() if line.strip())
+
+
+def parse_toml_simple(text: str) -> dict:
+    """Tiny TOML subset reader (key = "string" | int | true/false) - avoids deps for py<3.11."""
+    try:
+        import tomllib  # type: ignore
+
+        return tomllib.loads(text)
+    except ModuleNotFoundError:
+        out = {}
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            v = v.strip()
+            if v.startswith('"'):
+                v = v.strip('"')
+            elif v in ("true", "false"):
+                v = v == "true"
+            out[k.strip()] = v
+        return out
+
+
+# --------------------------------------------------------------------------- classification
+
+def component_of(path: str) -> tuple[str, str]:
+    """Return (layer, component) for a repo-relative path."""
+    parts = path.split("/")
+    top = parts[0]
+    if top in ("core", "servers", "scene", "editor"):
+        if len(parts) == 2:
+            return top, f"{top}/_root"
+        return top, f"{top}/{parts[1]}"
+    if top == "main":
+        return "main", "main"
+    if top == "modules":
+        if len(parts) == 2:
+            return "modules", "modules/_root"
+        sub = ""
+        if len(parts) > 3 and parts[2] in ("editor", "tests"):
+            sub = ":" + parts[2]
+        if sub == ":editor":
+            return "editor", f"modules/{parts[1]}{sub}"
+        return "modules", f"modules/{parts[1]}{sub}"
+    if top in ("drivers", "platform"):
+        if len(parts) == 2:
+            return top, f"{top}/_root"
+        return top, f"{top}/{parts[1]}"
+    if top == "tests":
+        return "tests", "tests"
+    return "other", top
+
+
+def unit_of(path: str) -> str:
+    p = path
+    for suf in (".compat.inc", ".gen.h", ".glsl.gen.h"):
+        if p.endswith(suf):
+            return p[: -len(suf)]
+    base, ext = os.path.splitext(p)
+    return base
+
+
+def kind_of(path: str) -> str | None:
+    name = os.path.basename(path)
+    ext = os.path.splitext(name)[1]
+    if name in BUILD_NAMES or (ext == ".py"):
+        return "build"
+    if ext in CPP_EXT:
+        return "cpp"
+    if ext in SHADER_EXT:
+        return "shader"
+    if ext in GLUE_EXT:
+        return "glue"
+    return None
+
+
+_GIT_FILES = None
+
+
+def walk(dirs):
+    """Tracked files only (generated *.gen.h etc. from a local build are ignored)."""
+    global _GIT_FILES
+    if _GIT_FILES is None:
+        try:
+            out = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z"], text=True)
+            _GIT_FILES = [x for x in out.split("\0") if x]
+        except Exception:
+            _GIT_FILES = []
+    if _GIT_FILES:
+        for f in _GIT_FILES:
+            parts = f.split("/")
+            if parts[0] in dirs and not (set(parts[:-1]) & SKIP_DIR_PARTS):
+                yield ROOT / f
+        return
+    for d in dirs:
+        base = ROOT / d
+        if not base.exists():
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(x for x in dirnames if x not in SKIP_DIR_PARTS)
+            for f in sorted(filenames):
+                yield Path(dirpath) / f
+
+
+INCLUDE_RE = re.compile(r'^\s*#\s*(?:include|import)\s*[<"]([^>"]+)[>"]', re.M)
+TESTCASE_RE = re.compile(r'TEST_CASE(?:_TEMPLATE)?\s*\(\s*"((?:[^"\\]|\\.)*)"')
+SUBCASE_RE = re.compile(r'SUBCASE\s*\(\s*"((?:[^"\\]|\\.)*)"')
+GDCLASS_RE = re.compile(r"\bGDCLASS\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)")
+GDSOFTCLASS_RE = re.compile(r"\bGDSOFTCLASS\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)")
+TYPE_DECL_RE = re.compile(r"^\s*(?:struct|class)\s+(?:\[\[nodiscard\]\]\s+)?(?:_NO_DISCARD_\s+)?(?:GODOT_\w+\s+)?(\w+)\s*(?:final\s*)?[:{]", re.M)
+
+
+GUARD_TOKENS = ("TOOLS_ENABLED", "TESTS_ENABLED", "DEBUG_ENABLED", "MODULE_", "_ENABLED")
+COND_RE = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
+
+
+def includes_with_guards(text: str):
+    """Yield (include, guard) where guard is the innermost feature condition (e.g. TOOLS_ENABLED) or ''."""
+    stack = []
+    for line in text.splitlines():
+        m = COND_RE.match(line)
+        if m:
+            d, cond = m.group(1), m.group(2)
+            if d in ("if", "ifdef", "ifndef"):
+                neg = d == "ifndef" or cond.strip().startswith("!")
+                tok = next((t for t in ("TOOLS_ENABLED", "TESTS_ENABLED") if t in cond), "")
+                stack.append(("" if neg else tok))
+            elif d in ("elif", "else"):
+                if stack:
+                    stack[-1] = ""
+            elif d == "endif":
+                if stack:
+                    stack.pop()
+            continue
+        mi = INCLUDE_RE.match(line)
+        if mi:
+            guard = next((g for g in reversed(stack) if g), "")
+            yield mi.group(1), guard
+
+
+def doc_classes():
+    """Return {class_name: {file, methods, members, signals, constants}} from the XML class reference."""
+    out = {}
+    files = list((ROOT / "doc" / "classes").glob("*.xml"))
+    files += list((ROOT / "modules").glob("*/doc_classes/*.xml"))
+    files += list((ROOT / "platform").glob("*/doc_classes/*.xml"))
+    for f in sorted(files):
+        t = read_text(f)
+        m = re.search(r'<class name="([^"]+)"', t)
+        if not m:
+            continue
+        out[m.group(1)] = {
+            "file": rel(f),
+            "methods": len(re.findall(r"<method name=", t)),
+            "members": len(re.findall(r"<member name=", t)),
+            "signals": len(re.findall(r"<signal name=", t)),
+            "constants": len(re.findall(r"<constant name=", t)),
+            "operators": len(re.findall(r"<operator name=", t)),
+            "constructors": len(re.findall(r"<constructor name=", t)),
+        }
+    return out
+
+
+# --------------------------------------------------------------------------- scan
+
+def cmd_scan(args):
+    files = {}
+    for p in walk(ENGINE_DIRS + TEST_DIRS):
+        r = rel(p)
+        k = kind_of(r)
+        if k is None:
+            continue
+        files[r] = k
+
+    all_paths = set(files)
+    # thirdparty index: path-suffix -> library
+    tp_root = ROOT / "thirdparty"
+    tp_index = {}
+    tp_libs = {}
+    if tp_root.exists():
+        for lib in sorted(x for x in tp_root.iterdir() if x.is_dir()):
+            loc = 0
+            nfiles = 0
+            for dirpath, dirnames, filenames in os.walk(lib):
+                for f in filenames:
+                    fp = Path(dirpath) / f
+                    r = fp.relative_to(lib).as_posix()
+                    if os.path.splitext(f)[1] in CPP_EXT | {".hpp", ".cxx"}:
+                        nfiles += 1
+                        loc += count_loc(read_text(fp))
+                        tp_index.setdefault(r, lib.name)
+                        # also index trailing sub-paths ("hb.h", "zstd/zstd.h"...)
+                        segs = r.split("/")
+                        for i in range(1, len(segs)):
+                            tp_index.setdefault("/".join(segs[i:]), lib.name)
+            tp_libs[lib.name] = {"files": nfiles, "loc": loc, "used_by": set()}
+
+    # textual fragments (*.inc included by another file) belong to their includer
+    by_unit_files = defaultdict(list)
+    for path in files:
+        by_unit_files[unit_of(path)].append(path)
+    inc_only = {u for u, fl in by_unit_files.items() if all(f.endswith(".inc") for f in fl)}
+    alias = {}
+    for path, kind in sorted(files.items()):
+        if kind != "cpp" or path.endswith(".inc"):
+            continue
+        for inc in INCLUDE_RE.findall(read_text(ROOT / path)):
+            for cand in (inc, os.path.normpath(os.path.join(os.path.dirname(path), inc)).replace("\\", "/")):
+                cu = unit_of(cand)
+                if cand in files and cu in inc_only and cu not in alias:
+                    alias[cu] = unit_of(path)
+
+    def uof(path):
+        u = unit_of(path)
+        seen = set()
+        while u in alias and u not in seen:
+            seen.add(u)
+            u = alias[u]
+        return u
+
+    units = {}
+    tests = []
+    for path, kind in sorted(files.items()):
+        layer, comp = component_of(path)
+        text = read_text(ROOT / path)
+        loc = count_loc(text)
+        is_test = layer == "tests" or comp.endswith(":tests") or "/tests/" in path
+        if is_test and kind == "cpp":
+            cases = TESTCASE_RE.findall(text)
+            subcases = SUBCASE_RE.findall(text)
+            incs = INCLUDE_RE.findall(text)
+            tests.append({"file": path, "test_cases": cases, "subcases": len(subcases), "includes": incs, "loc": loc})
+            continue
+        if is_test:
+            continue
+        u = uof(path)
+        rec = units.setdefault(
+            u,
+            {
+                "unit": u,
+                "layer": layer,
+                "component": comp,
+                "files": [],
+                "kind": kind,
+                "loc": 0,
+                "deps": set(),
+                "deps_iface": set(),
+                "deps_impl": set(),
+                "deps_tools": set(),
+                "thirdparty": set(),
+                "classes": [],
+                "types": [],
+            },
+        )
+        rec["files"].append(path)
+        rec["loc"] += loc
+        if kind == "cpp" and rec["kind"] != "cpp":
+            rec["kind"] = "cpp"
+        if kind in ("cpp", "shader"):
+            is_header = path.endswith((".h", ".hpp", ".hh", ".inc"))
+            for inc, guard in includes_with_guards(text):
+                target = None
+                cand_local = os.path.normpath(os.path.join(os.path.dirname(path), inc)).replace("\\", "/")
+                if inc in all_paths:
+                    target = inc
+                elif cand_local in all_paths:
+                    target = cand_local
+                if target:
+                    tu = uof(target)
+                    if tu != u:
+                        rec["deps"].add(tu)
+                        if guard:
+                            rec["deps_tools"].add(tu)
+                        elif is_header:
+                            rec["deps_iface"].add(tu)
+                        else:
+                            rec["deps_impl"].add(tu)
+                    continue
+                key = inc[len("thirdparty/"):] if inc.startswith("thirdparty/") else inc
+                lib = None
+                if inc.startswith("thirdparty/"):
+                    lib = key.split("/")[0]
+                elif key in tp_index:
+                    lib = tp_index[key]
+                if lib and lib in tp_libs:
+                    rec["thirdparty"].add(lib)
+                    tp_libs[lib]["used_by"].add(comp)
+            if path.endswith((".h", ".hpp")):
+                rec["classes"] += [c for c, _ in GDCLASS_RE.findall(text)] + [c for c, _ in GDSOFTCLASS_RE.findall(text)]
+                rec["types"] += TYPE_DECL_RE.findall(text)
+
+    # drop deps on units that are only build scripts etc.
+    for u in units.values():
+        for key in ("deps", "deps_iface", "deps_impl", "deps_tools"):
+            u[key] = sorted(d for d in u[key] if d in units)
+        # a dependency is "tools-only" only if it is never included unguarded
+        u["deps_tools"] = sorted(set(u["deps_tools"]) - set(u["deps_iface"]) - set(u["deps_impl"]))
+        u["thirdparty"] = sorted(u["thirdparty"])
+        u["classes"] = sorted(set(u["classes"]))
+        u["types"] = sorted(set(u["types"]))
+
+    # --- API surface: map documented classes to units
+    docs = doc_classes()
+    class_owner = {}
+    for u in units.values():
+        for c in u["classes"]:
+            class_owner.setdefault(c, u["unit"])
+    for u in units.values():
+        if u["layer"] in ("core",):
+            for c in u["types"]:
+                if c in docs:
+                    class_owner.setdefault(c, u["unit"])
+    unmapped_docs = []
+    for c, d in docs.items():
+        owner = class_owner.get(c)
+        if owner:
+            units[owner].setdefault("api", []).append(c)
+        else:
+            unmapped_docs.append(c)
+    for u in units.values():
+        api = sorted(set(u.get("api", [])))
+        u["api"] = api
+        u["api_items"] = sum(
+            docs[c]["methods"] + docs[c]["members"] + docs[c]["signals"] + docs[c]["constants"] + docs[c]["operators"] + docs[c]["constructors"]
+            for c in api
+        )
+        del u["types"]
+
+    # --- tests: map each C++ test file to units
+    unit_by_basename = defaultdict(list)
+    for u in units:
+        unit_by_basename[os.path.basename(u)].append(u)
+    for t in tests:
+        base = os.path.basename(t["file"])
+        base = os.path.splitext(base)[0]
+        name = base[5:] if base.startswith("test_") else base
+        targets = []
+        inc_units = []
+        for inc in t["includes"]:
+            iu = unit_of(inc)
+            if iu in units:
+                inc_units.append(iu)
+        for iu in inc_units:
+            if os.path.basename(iu) == name:
+                targets.append(iu)
+        if not targets and name in unit_by_basename:
+            targets = unit_by_basename[name][:1]
+        if not targets:
+            # module tests: tests/test_xxx.h inside modules/<m>/tests -> same module, best basename match
+            for iu in inc_units:
+                if name in os.path.basename(iu) or os.path.basename(iu) in name:
+                    targets.append(iu)
+                    break
+        t["units"] = sorted(set(targets))
+        del t["includes"]
+    for u in units.values():
+        u["cpp_tests"] = []
+    for t in tests:
+        for tu in t["units"]:
+            units[tu]["cpp_tests"].append(t["file"])
+
+    # --- porting graph -------------------------------------------------------
+    # Edge u -> d when u needs d. Editor-only includes (#ifdef TOOLS_ENABLED) are
+    # excluded, and so are "upward" edges (a lower layer reaching into a higher
+    # one, e.g. core -> scene): those are LAYER INVERSIONS, ported as explicit
+    # hooks (see port/ROADMAP.md §4) and listed in inventory/layer_inversions.json.
+    inversions = []
+    graph = {}
+    for k, u in units.items():
+        g = set()
+        for kind in ("deps_iface", "deps_impl"):
+            for d in u[kind]:
+                if layer_rank(units[d]["layer"]) > layer_rank(u["layer"]):
+                    inversions.append({"from": k, "to": d, "kind": kind[5:], "from_layer": u["layer"], "to_layer": units[d]["layer"]})
+                else:
+                    g.add(d)
+        graph[k] = sorted(g)
+        u["port_deps"] = graph[k]
+
+    # implementation cycles: units in one SCC must be ported "together"
+    # (in the same crate, ordered by their interface graph)
+    usccs = tarjan(graph)
+    scc_id = {}
+    for i, sc in enumerate(usccs):
+        for x in sc:
+            scc_id[x] = i
+    cond = defaultdict(set)
+    for k, deps in graph.items():
+        for d in deps:
+            if scc_id[d] != scc_id[k]:
+                cond[scc_id[k]].add(scc_id[d])
+    level = {}
+
+    def lvl(i):
+        if i in level:
+            return level[i]
+        level[i] = 0
+        level[i] = 1 + max((lvl(j) for j in cond[i]), default=-1)
+        return level[i]
+
+    for i in range(len(usccs)):
+        lvl(i)
+    # interface-only cycles (header graph) - must be designed together
+    iscc = tarjan({k: [d for d in u["deps_iface"] if layer_rank(units[d]["layer"]) <= layer_rank(u["layer"])] for k, u in units.items()})
+    for sc in iscc:
+        for x in sc:
+            units[x]["iface_cycle"] = sorted(sc) if len(sc) > 1 else []
+    # interface depth inside each implementation cycle (order of work inside a cycle)
+    idepth = {}
+
+    def idep(x, seen=()):
+        if x in idepth:
+            return idepth[x]
+        idepth[x] = 0
+        same = [d for d in units[x]["deps_iface"] if scc_id.get(d) == scc_id[x] and d not in units[x]["iface_cycle"]]
+        idepth[x] = 1 + max((idep(d) for d in same), default=-1)
+        return idepth[x]
+
+    for k, u in units.items():
+        sc = usccs[scc_id[k]]
+        u["wave"] = level[scc_id[k]]
+        u["impl_cycle"] = scc_id[k] if len(sc) > 1 else None
+        u["impl_cycle_size"] = len(sc)
+        u["iface_depth"] = idep(k)
+
+    impl_cycles = []
+    for i, sc in enumerate(usccs):
+        if len(sc) > 1:
+            impl_cycles.append({
+                "id": i, "wave": level[i], "size": len(sc), "loc": sum(units[x]["loc"] for x in sc),
+                "components": dict(sorted(Counter(units[x]["component"] for x in sc).items())),
+                "units": sorted(sc, key=lambda x: (units[x]["iface_depth"], x)),
+            })
+    impl_cycles.sort(key=lambda c: -c["loc"])
+
+    # --- components (aggregates; also the crate proposal)
+    comps = {}
+    for u in units.values():
+        c = comps.setdefault(
+            u["component"],
+            {"component": u["component"], "layer": u["layer"], "units": 0, "loc": 0, "deps": defaultdict(int),
+             "thirdparty": set(), "api_items": 0, "min_wave": 10**9, "max_wave": 0, "cpp_test_files": set()},
+        )
+        c["units"] += 1
+        c["loc"] += u["loc"]
+        c["api_items"] += u["api_items"]
+        c["thirdparty"].update(u["thirdparty"])
+        c["min_wave"] = min(c["min_wave"], u["wave"])
+        c["max_wave"] = max(c["max_wave"], u["wave"])
+        c["cpp_test_files"].update(u["cpp_tests"])
+        for d in u["port_deps"]:
+            dc = units[d]["component"]
+            if dc != u["component"]:
+                c["deps"][dc] += 1
+    csccs = tarjan({k: list(v["deps"]) for k, v in comps.items()})
+    crates = []
+    for sc in csccs:
+        layer = comps[sc[0]]["layer"]
+        crates.append({"components": sorted(sc), "layer": layer, "loc": sum(comps[c]["loc"] for c in sc)})
+    crates.sort(key=lambda c: (layer_rank(c["layer"]), -c["loc"]))
+    for k, v in comps.items():
+        v["deps"] = dict(sorted(v["deps"].items()))
+        v["thirdparty"] = sorted(v["thirdparty"])
+        v["cpp_test_files"] = len(v["cpp_test_files"])
+        v["crate_group"] = next(i for i, c in enumerate(crates) if k in c["components"])
+
+    waves = defaultdict(lambda: {"units": 0, "loc": 0, "layers": Counter()})
+    for u in units.values():
+        w = waves[u["wave"]]
+        w["units"] += 1
+        w["loc"] += u["loc"]
+        w["layers"][u["layer"]] += u["loc"]
+    waves = {k: {"units": v["units"], "loc": v["loc"], "layers": dict(v["layers"])} for k, v in sorted(waves.items())}
+
+    for v in tp_libs.values():
+        v["used_by"] = sorted(v["used_by"])
+
+    summary = {
+        "generated": now(),
+        "godot_commit": reference_commit(),
+        "units": len(units),
+        "loc": sum(u["loc"] for u in units.values()),
+        "by_layer": {},
+        "by_kind": defaultdict(lambda: {"units": 0, "loc": 0}),
+        "cpp_test_files": len(tests),
+        "cpp_test_cases": sum(len(t["test_cases"]) for t in tests),
+        "cpp_subcases": sum(t["subcases"] for t in tests),
+        "doc_classes": len(docs),
+        "doc_api_items": sum(d["methods"] + d["members"] + d["signals"] + d["constants"] + d["operators"] + d["constructors"] for d in docs.values()),
+        "unmapped_doc_classes": sorted(unmapped_docs),
+        "thirdparty_libs": len(tp_libs),
+        "thirdparty_loc": sum(v["loc"] for v in tp_libs.values()),
+        "gdscript_script_tests": len(list((ROOT / "modules/gdscript/tests/scripts").rglob("*.gd"))),
+    }
+    for u in units.values():
+        b = summary["by_layer"].setdefault(u["layer"], {"units": 0, "loc": 0})
+        b["units"] += 1
+        b["loc"] += u["loc"]
+        summary["by_kind"][u["kind"]]["units"] += 1
+        summary["by_kind"][u["kind"]]["loc"] += u["loc"]
+    summary["by_kind"] = dict(summary["by_kind"])
+
+    for u in units.values():
+        u["files"] = sorted(u["files"])
+    dump_json(INV / "units.json", dict(sorted(units.items())))
+    dump_json(INV / "components.json", dict(sorted(comps.items())))
+    dump_json(INV / "graph.json", {"impl_cycles": impl_cycles, "crate_groups": crates, "waves": waves,
+                                   "iface_cycles": sorted({tuple(u["iface_cycle"]) for u in units.values() if u["iface_cycle"]})})
+    dump_json(INV / "layer_inversions.json", sorted(inversions, key=lambda x: (x["from_layer"], x["from"], x["to"])))
+    dump_json(INV / "tests_cpp.json", sorted(tests, key=lambda t: t["file"]))
+    dump_json(INV / "thirdparty.json", dict(sorted(tp_libs.items())))
+    dump_json(INV / "doc_classes.json", docs)
+    dump_json(INV / "summary.json", summary)
+    print(f"scan: {summary['units']} units, {summary['loc']} LOC, {len(comps)} components, "
+          f"{len(waves)} waves, {len(impl_cycles)} impl cycles, {len(inversions)} layer inversions, {summary['cpp_test_cases']} C++ TEST_CASEs, {len(docs)} documented classes")
+
+
+def layer_rank(layer: str) -> int:
+    return {"core": 0, "servers": 1, "scene": 2, "modules": 3, "drivers": 3, "platform": 4, "editor": 5, "main": 6}.get(layer, 9)
+
+
+def tarjan(graph: dict) -> list[list[str]]:
+    sys.setrecursionlimit(100000)
+    index = {}
+    low = {}
+    on = set()
+    stack = []
+    out = []
+    counter = [0]
+
+    def strong(v):
+        index[v] = low[v] = counter[0]
+        counter[0] += 1
+        stack.append(v)
+        on.add(v)
+        for w in graph.get(v, ()):
+            if w not in graph:
+                continue
+            if w not in index:
+                strong(w)
+                low[v] = min(low[v], low[w])
+            elif w in on:
+                low[v] = min(low[v], index[w])
+        if low[v] == index[v]:
+            comp = []
+            while True:
+                w = stack.pop()
+                on.discard(w)
+                comp.append(w)
+                if w == v:
+                    break
+            out.append(comp)
+
+    for v in sorted(graph):
+        if v not in index:
+            strong(v)
+    return out
+
+
+# --------------------------------------------------------------------------- state (derived)
+
+def load_inventory():
+    units = load_json(INV / "units.json")
+    if units is None:
+        sys.exit("inventory missing: run `python3 port/tools/port.py scan` first")
+    return units
+
+
+def rust_files():
+    if not RUST.exists():
+        return []
+    out = []
+    for dirpath, dirnames, filenames in os.walk(RUST):
+        dirnames[:] = [d for d in dirnames if d not in ("target", ".git")]
+        for f in filenames:
+            if f.endswith(".rs"):
+                out.append(Path(dirpath) / f)
+    return sorted(out)
+
+
+def scan_rust():
+    """Collect markers from the Rust tree."""
+    by_unit = defaultdict(lambda: {"files": set(), "symbols": set(), "na": {}, "tests": set(), "test_files": set(), "placeholders": []})
+    bad = []
+    for p in rust_files():
+        text = read_text(p)
+        units_here = MARK_UNIT.findall(text)
+        if not units_here:
+            continue
+        is_test = "/tests/" in rel(p) or p.name.startswith("parity_")
+        for u in units_here:
+            st = by_unit[u]
+            (st["test_files"] if is_test else st["files"]).add(rel(p))
+        for ln, line in enumerate(text.splitlines(), 1):
+            if PLACEHOLDER_RE.search(line) and not line.lstrip().startswith("//"):
+                for u in units_here:
+                    by_unit[u]["placeholders"].append(f"{rel(p)}:{ln}")
+            m = MARK_SYMBOL.search(line)
+            if m:
+                for u in units_here:
+                    by_unit[u]["symbols"].add(m.group(1).strip())
+            m = MARK_NA.search(line)
+            if m:
+                sym, why = m.group(1).strip(), m.group(2).strip()
+                for u in units_here:
+                    by_unit[u]["na"][sym] = why
+                if not ADR_REF.search(why):
+                    bad.append(f"{rel(p)}: @godot-na without ADR reference: {line.strip()}")
+            m = MARK_TEST.search(line)
+            if m:
+                for u in units_here:
+                    by_unit[u]["tests"].add(m.group(1).strip())
+    return by_unit, bad
+
+
+def load_claims():
+    out = {}
+    if CLAIMS.exists():
+        for f in sorted(CLAIMS.glob("*.toml")):
+            d = parse_toml_simple(read_text(f))
+            if "unit" in d:
+                out[d["unit"]] = d | {"_file": rel(f)}
+    return out
+
+
+def cpp_test_cases_for(unit: str, tests_index) -> list[str]:
+    out = []
+    for t in tests_index:
+        if unit in t["units"]:
+            out += t["test_cases"]
+    return out
+
+
+def evidence_hash(unit: str, rs) -> str:
+    s = slug(unit)
+    paths = [ROOT / f for f in rs["files"] | rs["test_files"]]
+    paths.append(UNITS_DIR / s / "symbols.json")
+    gold = PORT / "golden" / s
+    if gold.exists():
+        paths += sorted(gold.rglob("*"))
+    paths = [p for p in paths if p.is_file()]
+    return sha256_files(paths)
+
+
+def derive(units, tests_index=None):
+    rust, bad = scan_rust()
+    claims = load_claims()
+    if tests_index is None:
+        tests_index = load_json(INV / "tests_cpp.json", [])
+    state = {}
+    for u in units:
+        rs = rust.get(u)
+        s = slug(u)
+        symfile = UNITS_DIR / s / "symbols.json"
+        info = {"status": "todo", "missing_symbols": None, "missing_tests": None, "evidence": None}
+        if u in claims:
+            info["status"] = "claimed"
+            info["claim"] = claims[u]
+        if rs and (rs["files"] or rs["test_files"]):
+            info["status"] = "in_progress"
+            syms = load_json(symfile)
+            if syms is not None:
+                required = [x["id"] for x in syms["symbols"]]
+                covered = rs["symbols"] | set(rs["na"])
+                missing = [x for x in required if x not in covered]
+                info["missing_symbols"] = missing
+                want_tests = cpp_test_cases_for(u, tests_index)
+                missing_t = [t for t in want_tests if t not in rs["tests"]]
+                info["missing_tests"] = missing_t
+                info["placeholders"] = rs["placeholders"]
+                if not missing and not missing_t and not rs["placeholders"]:
+                    info["status"] = "ported"
+                    ev = load_json(UNITS_DIR / s / "evidence.json")
+                    if ev:
+                        fresh = ev.get("hash") == evidence_hash(u, rs)
+                        info["evidence"] = {"fresh": fresh, "passed": ev.get("passed"), "failed": ev.get("failed"), "date": ev.get("date")}
+                        if fresh and ev.get("failed") == 0 and ev.get("passed", 0) > 0:
+                            info["status"] = "verified"
+        state[u] = info
+    # markers pointing to unknown units
+    for u in rust:
+        if u not in units:
+            bad.append(f"@godot-unit marker references unknown unit '{u}' in {sorted(rust[u]['files'] | rust[u]['test_files'])}")
+    return state, bad, rust
+
+
+# --------------------------------------------------------------------------- commands
+
+def ready_units(units, state):
+    """Units that can be started now.
+
+    A unit is ready when every dependency of the porting graph (port_deps:
+    same-or-lower layer, non editor-only) is ported/verified, except
+    dependencies inside the same implementation cycle: there only the
+    interface (header) dependencies must be ported, so a cycle is worked
+    through in interface order (`iface_depth`).
+    """
+    done = {u for u, s in state.items() if s["status"] in ("ported", "verified")}
+    out = []
+    for u, rec in units.items():
+        if state[u]["status"] != "todo" or rec["kind"] in ("build",):
+            continue
+        cyc = rec.get("impl_cycle")
+        icyc = set(rec.get("iface_cycle") or [])
+        iface = set(rec["deps_iface"])
+        blocking = False
+        for d in rec["port_deps"]:
+            if d in done or d in icyc:
+                continue
+            if cyc is not None and units[d].get("impl_cycle") == cyc and d not in iface:
+                continue
+            blocking = True
+            break
+        if not blocking:
+            out.append(u)
+
+    def key(u):
+        r = units[u]
+        return (layer_rank(r["layer"]), r["kind"] != "cpp", r["wave"], r["iface_depth"], -len(r["cpp_tests"]), r["loc"])
+
+    return sorted(out, key=key)
+
+
+def cmd_next(args):
+    units = load_inventory()
+    state, _, _ = derive(units)
+    ready = ready_units(units, state)
+    comps = load_json(INV / "components.json", {})
+    print(f"{len(ready)} units ready to start (all deps ported). Top {args.n}:")
+    for u in ready[: args.n]:
+        r = units[u]
+        cyc = f" impl-cycle={r['impl_cycle']}(size {r['impl_cycle_size']})" if r.get("impl_cycle") is not None else ""
+        print(f"  wave {r['wave']:>2}  {u:60s} {r['loc']:>6} LOC  tests={len(r['cpp_tests'])}{cyc}")
+    inprog = [u for u, s in state.items() if s["status"] in ("claimed", "in_progress")]
+    if inprog:
+        print("\nIn progress / claimed:")
+        for u in inprog:
+            c = state[u].get("claim", {})
+            print(f"  {u:60s} {state[u]['status']:12s} {c.get('by', '')}")
+
+
+def cmd_show(args):
+    units = load_inventory()
+    u = args.unit
+    if u not in units:
+        cands = [x for x in units if args.unit in x]
+        sys.exit(f"unknown unit {u!r}. Candidates: {cands[:20]}")
+    state, _, rust = derive(units)
+    r = units[u]
+    print(json.dumps(r, indent=1))
+    print("state:", json.dumps(state[u], indent=1))
+    rev = [x for x, rr in units.items() if u in rr["deps"]]
+    print(f"used by {len(rev)} units:", rev[:30])
+    if u in rust:
+        print("rust files:", sorted(rust[u]["files"]), "tests:", sorted(rust[u]["test_files"]))
+
+
+def cmd_claim(args):
+    units = load_inventory()
+    if args.unit not in units:
+        sys.exit(f"unknown unit {args.unit}")
+    claims = load_claims()
+    if args.unit in claims and not args.force:
+        sys.exit(f"already claimed: {claims[args.unit]}")
+    CLAIMS.mkdir(parents=True, exist_ok=True)
+    note = (args.note or "").replace('"', "'")
+    (CLAIMS / f"{slug(args.unit)}.toml").write_text(
+        f'unit = "{args.unit}"\nby = "{args.by}"\ndate = "{now()}"\nnote = "{note}"\n', encoding="utf-8"
+    )
+    print(f"claimed {args.unit} by {args.by}. Commit and push the claim file now so other sessions see it.")
+
+
+def cmd_release(args):
+    f = CLAIMS / f"{slug(args.unit)}.toml"
+    if f.exists():
+        f.unlink()
+        print("released", args.unit)
+    else:
+        print("no claim for", args.unit)
+
+
+# --------------------------------------------------------------------------- symbols (clang)
+
+def compile_db():
+    p = ROOT / "compile_commands.json"
+    if not p.exists():
+        return None
+    db = {}
+    for e in json.loads(p.read_text()):
+        f = e["file"]
+        f = os.path.relpath(os.path.join(e["directory"], f), ROOT).replace("\\", "/")
+        db[f] = e
+    return db
+
+
+def cmd_symbols(args):
+    """Extract the symbol checklist of a unit from clang's AST (declarations located in the unit's files)."""
+    units = load_inventory()
+    u = args.unit
+    if u not in units:
+        sys.exit(f"unknown unit {u}")
+    rec = units[u]
+    db = compile_db()
+    if db is None:
+        sys.exit("compile_commands.json missing: build the oracle once (see port/oracle/README.md)")
+    unit_files = set(rec["files"])
+    tu = next((f for f in rec["files"] if f in db), None)
+    if tu is None:
+        # header-only unit: find a TU that includes it
+        hdr = next((f for f in rec["files"] if f.endswith(".h")), None)
+        for f in db:
+            if hdr and hdr in read_text(ROOT / f) or (hdr and os.path.basename(hdr) in read_text(ROOT / f)):
+                tu = f
+                break
+    if tu is None:
+        sys.exit("no translation unit found in compile_commands.json for " + u)
+    entry = db[tu]
+    cmd = entry.get("arguments") or entry["command"].split()
+    cmd = [c for c in cmd if c not in ("-c",)]
+    out_i = [i for i, c in enumerate(cmd) if c == "-o"]
+    for i in reversed(out_i):
+        del cmd[i : i + 2]
+    cmd = ["clang++"] + cmd[1:] + ["-fsyntax-only", "-Xclang", "-ast-dump=json", "-w", "-Wno-error"]
+    cmd = [c for c in cmd if not c.startswith("-fno-gnu-unique") and c not in ("-fno-gnu-unique",)]
+    res = subprocess.run(cmd, cwd=entry["directory"], capture_output=True, text=True)
+    if not res.stdout:
+        sys.exit("clang failed:\n" + res.stderr[-3000:])
+    ast = json.loads(res.stdout)
+    symbols = {}
+    abs_unit = {str((ROOT / f).resolve()) for f in unit_files}
+    cur_file = [None]
+
+    def loc_file(node):
+        for key in ("loc", "range"):
+            loc = node.get(key, {})
+            if key == "range":
+                loc = loc.get("begin", {})
+            if "file" in loc:
+                cur_file[0] = loc["file"]
+            if "spellingLoc" in loc and "file" in loc["spellingLoc"]:
+                cur_file[0] = loc["spellingLoc"]["file"]
+        f = cur_file[0]
+        if f is None:
+            return None
+        return str((Path(entry["directory"]) / f).resolve())
+
+    def sig(node):
+        t = node.get("type", {}).get("qualType", "")
+        m = re.search(r"\((.*)\)(.*)$", t)
+        if not m:
+            return "()"
+        return f"({m.group(1)}){m.group(2)}"
+
+    def visit(node, scope):
+        kind = node.get("kind")
+        f = loc_file(node)
+        name = node.get("name")
+        inside = f in abs_unit
+        if node.get("isImplicit"):
+            return
+        if kind in ("NamespaceDecl",):
+            for c in node.get("inner", []):
+                visit(c, scope + [name or "(anon)"])
+            return
+        if kind in ("CXXRecordDecl", "ClassTemplateDecl", "EnumDecl") and name:
+            q = "::".join(scope + [name])
+            if inside and (node.get("completeDefinition") or kind != "CXXRecordDecl"):
+                symbols[q] = {"id": q, "kind": kind.replace("Decl", "").lower()}
+            for c in node.get("inner", []):
+                visit(c, scope + [name])
+            return
+        if kind in ("CXXMethodDecl", "FunctionDecl", "CXXConstructorDecl", "CXXDestructorDecl", "CXXConversionDecl", "FunctionTemplateDecl") and name:
+            q = "::".join(scope + [name])
+            # out-of-line definitions carry their own qualified scope only in the
+            # declaration; keep the declaration site (inside unit files)
+            if kind == "FunctionTemplateDecl":
+                inner = [c for c in node.get("inner", []) if c.get("kind") in ("FunctionDecl", "CXXMethodDecl", "CXXConstructorDecl")]
+                s = sig(inner[0]) if inner else "()"
+            else:
+                s = sig(node)
+            if inside and not node.get("previousDecl"):
+                ident = f"{q}{s}"
+                symbols[ident] = {"id": ident, "kind": kind.replace("Decl", "").replace("CXX", "").lower()}
+            return
+        if kind in ("FieldDecl", "VarDecl", "EnumConstantDecl", "TypedefDecl", "TypeAliasDecl") and name:
+            if inside and not node.get("previousDecl"):
+                q = "::".join(scope + [name])
+                symbols[q] = {"id": q, "kind": kind.replace("Decl", "").lower()}
+            return
+        for c in node.get("inner", []):
+            visit(c, scope)
+
+    for c in ast.get("inner", []):
+        visit(c, [])
+    data = {
+        "unit": u,
+        "generated": now(),
+        "godot_commit": reference_commit(),
+        "translation_unit": tu,
+        "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+        "symbols": sorted(symbols.values(), key=lambda x: x["id"]),
+    }
+    dump_json(UNITS_DIR / slug(u) / "symbols.json", data)
+    print(f"{len(symbols)} symbols -> {rel(UNITS_DIR / slug(u) / 'symbols.json')}")
+
+
+def cmd_coverage(args):
+    units = load_inventory()
+    state, _, rust = derive(units)
+    u = args.unit
+    st = state[u]
+    print("status:", st["status"])
+    if st["missing_symbols"] is None:
+        print("no symbols.json yet: run `port.py symbols", u + "`")
+    else:
+        print(f"missing symbols ({len(st['missing_symbols'])}):")
+        for s in st["missing_symbols"]:
+            print("  ", s)
+        print(f"missing C++ test cases ({len(st['missing_tests'])}):")
+        for s in st["missing_tests"]:
+            print("  ", s)
+
+
+# --------------------------------------------------------------------------- verify
+
+def crate_of(path: str) -> str | None:
+    p = ROOT / path
+    for parent in p.parents:
+        ct = parent / "Cargo.toml"
+        if ct.exists() and parent != RUST:
+            m = re.search(r'^name\s*=\s*"([^"]+)"', read_text(ct), re.M)
+            if m:
+                return m.group(1)
+        if parent == RUST:
+            break
+    return None
+
+
+def cmd_verify(args):
+    units = load_inventory()
+    state, bad, rust = derive(units)
+    u = args.unit
+    st = state[u]
+    if st["status"] not in ("ported", "verified"):
+        sys.exit(f"{u} is '{st['status']}': cover every symbol and C++ test first (port.py coverage {u})")
+    rs = rust[u]
+    if not rs["test_files"]:
+        sys.exit("no Rust parity test file carries `@godot-unit: " + u + "`")
+    passed = failed = 0
+    logs = []
+    for tf in sorted(rs["test_files"]):
+        crate = crate_of(tf)
+        name = Path(tf).stem
+        cmd = ["cargo", "test", "--manifest-path", str(RUST / "Cargo.toml"), "-p", crate, "--test", name, "--", "--include-ignored"]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        out = res.stdout + res.stderr
+        logs.append(out[-4000:])
+        for m in re.finditer(r"test result: \w+\. (\d+) passed; (\d+) failed", out):
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+        if res.returncode != 0 and failed == 0:
+            failed += 1
+    ev = {
+        "unit": u,
+        "date": now(),
+        "repo_commit": git_head(),
+        "passed": passed,
+        "failed": failed,
+        "test_files": sorted(rs["test_files"]),
+        "cpp_tests_mapped": sorted(rs["tests"]),
+        "hash": evidence_hash(u, rs),
+    }
+    dump_json(UNITS_DIR / slug(u) / "evidence.json", ev)
+    print(f"verify {u}: {passed} passed, {failed} failed")
+    if failed:
+        print("\n".join(logs))
+        sys.exit(1)
+
+
+# --------------------------------------------------------------------------- status
+
+def bar(frac, width=20):
+    n = int(round(frac * width))
+    return "█" * n + "░" * (width - n)
+
+
+def build_status(units, state):
+    summary = load_json(INV / "summary.json", {})
+    comps = load_json(INV / "components.json", {})
+    tot_loc = sum(r["loc"] for r in units.values()) or 1
+    by_status = defaultdict(lambda: [0, 0])
+    for u, r in units.items():
+        s = state[u]["status"]
+        by_status[s][0] += 1
+        by_status[s][1] += r["loc"]
+    done_loc = by_status["verified"][1]
+    lines = []
+    A = lines.append
+    A("# STATUS — Godot → Rust port")
+    A("")
+    A("> GENERATED by `python3 port/tools/port.py status`. Never edit by hand.")
+    A("> Status is derived from facts (inventory, Rust markers, symbol checklists, evidence). See `port/RULES.md`.")
+    A("")
+    A(f"- Reference C++ commit: `{summary.get('godot_commit', '?')}` (Godot 4.8-rc)")
+    A(f"- Inventory: **{len(units)} units**, **{summary.get('loc', 0):,} LOC** (non-blank, excl. thirdparty), "
+      f"{len(comps)} components, {summary.get('cpp_test_cases', 0)} C++ TEST_CASEs, "
+      f"{summary.get('gdscript_script_tests', 0)} GDScript script tests, {summary.get('doc_classes', 0)} documented classes "
+      f"({summary.get('doc_api_items', 0):,} API items)")
+    A(f"- Thirdparty: {summary.get('thirdparty_libs', 0)} libraries, {summary.get('thirdparty_loc', 0):,} LOC (see `port/THIRDPARTY.md`)")
+    A("")
+    A(f"## Overall: {100 * done_loc / tot_loc:.2f}% verified (by LOC)")
+    A("")
+    A("| status | units | LOC |")
+    A("|---|---:|---:|")
+    for s in STATUS_ORDER:
+        A(f"| {s} | {by_status[s][0]} | {by_status[s][1]:,} |")
+    A("")
+    # per layer
+    A("## By layer")
+    A("")
+    A("| layer | units | LOC | verified LOC | progress |")
+    A("|---|---:|---:|---:|---|")
+    layers = defaultdict(lambda: [0, 0, 0])
+    for u, r in units.items():
+        L = layers[r["layer"]]
+        L[0] += 1
+        L[1] += r["loc"]
+        if state[u]["status"] == "verified":
+            L[2] += r["loc"]
+    for l in LAYER_ORDER:
+        if l in layers:
+            n, loc, v = layers[l]
+            A(f"| {l} | {n} | {loc:,} | {v:,} | `{bar(v / (loc or 1))}` {100 * v / (loc or 1):.1f}% |")
+    A("")
+    # active work
+    active = [u for u in units if state[u]["status"] in ("claimed", "in_progress", "ported")]
+    A("## Active work")
+    A("")
+    if not active:
+        A("_Nothing in progress._")
+    else:
+        A("| unit | status | by | missing symbols | missing C++ tests |")
+        A("|---|---|---|---:|---:|")
+        for u in sorted(active):
+            st = state[u]
+            ms = "-" if st["missing_symbols"] is None else len(st["missing_symbols"])
+            mt = "-" if st["missing_tests"] is None else len(st["missing_tests"])
+            A(f"| `{u}` | {st['status']} | {st.get('claim', {}).get('by', '')} | {ms} | {mt} |")
+    A("")
+    # verified list
+    ver = sorted(u for u in units if state[u]["status"] == "verified")
+    A(f"## Verified units ({len(ver)})")
+    A("")
+    A(", ".join(f"`{u}`" for u in ver) if ver else "_None yet._")
+    A("")
+    # next
+    ready = ready_units(units, state)
+    A(f"## Ready to start now ({len(ready)} units; first 25 by wave)")
+    A("")
+    A("| wave | unit | LOC | C++ test files |")
+    A("|---:|---|---:|---:|")
+    for u in ready[:25]:
+        r = units[u]
+        A(f"| {r['wave']} | `{u}` | {r['loc']} | {len(r['cpp_tests'])} |")
+    A("")
+    # waves
+    A("## Progress by layer and wave")
+    A("")
+    A("Wave = topological level in the porting graph (0 = no dependency). Work goes layer by layer")
+    A("(core → servers → scene → modules/drivers → platform → editor → main), lowest wave first. See `port/ROADMAP.md`.")
+    A("")
+    A("| layer | wave | units | LOC | verified |")
+    A("|---|---:|---:|---:|---:|")
+    agg = defaultdict(lambda: [0, 0, 0])
+    for u, r in units.items():
+        a = agg[(r["layer"], r["wave"])]
+        a[0] += 1
+        a[1] += r["loc"]
+        if state[u]["status"] == "verified":
+            a[2] += r["loc"]
+    for (l, w), (n, loc, v) in sorted(agg.items(), key=lambda kv: (layer_rank(kv[0][0]), kv[0][1])):
+        A(f"| {l} | {w} | {n} | {loc:,} | {100 * v / (loc or 1):.1f}% |")
+    A("")
+    return "\n".join(lines) + "\n"
+
+
+THIRDPARTY_MD = PORT / "THIRDPARTY.md"
+
+
+def build_thirdparty():
+    inv = load_json(INV / "thirdparty.json", {})
+    try:
+        import tomllib
+
+        dec = tomllib.loads(read_text(PORT / "thirdparty.toml"))
+    except Exception:
+        dec = {}
+    L = []
+    A = L.append
+    A("# THIRDPARTY — bibliothèques tierces")
+    A("")
+    A("> GENERATED by `python3 port/tools/port.py status` from `port/inventory/thirdparty.json` + `port/thirdparty.toml`.")
+    A("> Policy: `port/decisions/ADR-0007-tiers.md`. Edit decisions in `port/thirdparty.toml` only.")
+    A("")
+    tot = sum(v["loc"] for v in inv.values())
+    done = sum(v["loc"] for k, v in inv.items() if dec.get(k, {}).get("status") == "done")
+    A(f"**{len(inv)} libraries, {tot:,} LOC — done (parity proven): {done:,} LOC.**")
+    A("")
+    A("| library | LOC | used by | strategy | status | candidate | ADR |")
+    A("|---|---:|---|---|---|---|---|")
+    for k, v in sorted(inv.items(), key=lambda kv: -kv[1]["loc"]):
+        d = dec.get(k, {})
+        used = ", ".join(v["used_by"][:4]) + (" …" if len(v["used_by"]) > 4 else "")
+        A(f"| {k} | {v['loc']:,} | {used} | {d.get('strategy', 'undecided')} | {d.get('status', 'todo')} | {d.get('candidate', '')} | {d.get('adr', '')} |")
+    return "\n".join(L) + "\n"
+
+
+def cmd_status(args):
+    units = load_inventory()
+    state, bad, _ = derive(units)
+    text = build_status(units, state)
+    if args.check:
+        cur = read_text(STATUS_MD)
+        strip = lambda t: "\n".join(t.splitlines())
+        if strip(cur) != strip(text):
+            print("port/STATUS.md is stale: run `python3 port/tools/port.py status`")
+            sys.exit(1)
+        print("STATUS.md up to date")
+        return
+    STATUS_MD.write_text(text, encoding="utf-8")
+    THIRDPARTY_MD.write_text(build_thirdparty(), encoding="utf-8")
+    if not args.quiet:
+        print("wrote", rel(STATUS_MD), "and", rel(THIRDPARTY_MD))
+
+
+def cmd_brief(args):
+    """Short orientation for a fresh session (used by the SessionStart hook)."""
+    units = load_json(INV / "units.json")
+    if units is None:
+        print("[port] inventory missing — run: python3 port/tools/port.py scan")
+        return
+    state, bad, _ = derive(units)
+    tot = sum(r["loc"] for r in units.values()) or 1
+    cnt = defaultdict(int)
+    loc = defaultdict(int)
+    for u, r in units.items():
+        cnt[state[u]["status"]] += 1
+        loc[state[u]["status"]] += r["loc"]
+    print("=== Godot→Rust port: briefing ===")
+    print("Rules: port/RULES.md (mandatory) · Map: port/ROADMAP.md · Status: port/STATUS.md · Journal: port/JOURNAL.md")
+    print("Progress: " + ", ".join(f"{s}={cnt[s]}" for s in STATUS_ORDER) + f" · verified {100 * loc['verified'] / tot:.2f}% of {tot:,} LOC")
+    act = [(u, state[u]) for u in units if state[u]["status"] in ("claimed", "in_progress", "ported")]
+    if act:
+        print("Active:")
+        for u, st in act[:15]:
+            print(f"  - {u} [{st['status']}] {st.get('claim', {}).get('by', '')}")
+    ready = ready_units(units, state)
+    print(f"Ready to start ({len(ready)}): " + ", ".join(ready[:8]) + (" …" if len(ready) > 8 else ""))
+    j = PORT / "JOURNAL.md"
+    if j.exists():
+        entries = [l for l in read_text(j).splitlines() if l.startswith("## ")]
+        if entries:
+            print("Last journal entry: " + entries[-1][3:])
+    if bad:
+        print(f"WARNING: {len(bad)} pipeline violations — run port.py check")
+    print("Workflow: skill `port-unit` (.claude/skills/port-unit/SKILL.md)")
+
+
+def cmd_check(args):
+    units = load_inventory()
+    state, bad, rust = derive(units)
+    errors = list(bad)
+    # claims must reference real units
+    for u, c in load_claims().items():
+        if u not in units:
+            errors.append(f"claim for unknown unit {u} ({c['_file']})")
+    # evidence that went stale is a warning: the status already fell back to "ported"
+    warnings = []
+    for u, st in state.items():
+        ev = st.get("evidence")
+        if ev and not ev["fresh"]:
+            warnings.append(f"stale evidence for {u}: Rust sources/goldens changed since last verify -> rerun `port.py verify {u}`")
+        if st.get("placeholders") and st["status"] == "in_progress" and st["missing_symbols"] == [] and st["missing_tests"] == []:
+            warnings.append(f"{u}: all symbols covered but placeholders remain: {st['placeholders'][:5]}")
+    for w in warnings:
+        print("  warning:", w)
+    # N/A symbols must exist in the checklist
+    for u, rs in rust.items():
+        syms = load_json(UNITS_DIR / slug(u) / "symbols.json")
+        if syms:
+            ids = {x["id"] for x in syms["symbols"]}
+            for s in list(rs["symbols"]) + list(rs["na"]):
+                if s not in ids:
+                    errors.append(f"{u}: Rust marker references unknown symbol '{s}'")
+    if "\n".join(read_text(THIRDPARTY_MD).splitlines()) != "\n".join(build_thirdparty().splitlines()):
+        if args.fix:
+            THIRDPARTY_MD.write_text(build_thirdparty(), encoding="utf-8")
+        else:
+            errors.append("port/THIRDPARTY.md is stale: run `python3 port/tools/port.py status`")
+    # STATUS.md freshness
+    text = build_status(units, state)
+    if "\n".join(read_text(STATUS_MD).splitlines()) != "\n".join(text.splitlines()):
+        if args.fix:
+            STATUS_MD.write_text(text, encoding="utf-8")
+            print("STATUS.md regenerated")
+        else:
+            errors.append("port/STATUS.md is stale: run `python3 port/tools/port.py status`")
+    if errors:
+        print(f"check: {len(errors)} problem(s)")
+        for e in errors:
+            print("  -", e)
+        sys.exit(1)
+    print("check: OK")
+
+
+# --------------------------------------------------------------------------- main
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("scan").set_defaults(fn=cmd_scan)
+    p = sub.add_parser("status")
+    p.add_argument("--check", action="store_true")
+    p.add_argument("--quiet", action="store_true")
+    p.set_defaults(fn=cmd_status)
+    sub.add_parser("brief").set_defaults(fn=cmd_brief)
+    p = sub.add_parser("next")
+    p.add_argument("-n", type=int, default=20)
+    p.set_defaults(fn=cmd_next)
+    p = sub.add_parser("show")
+    p.add_argument("unit")
+    p.set_defaults(fn=cmd_show)
+    p = sub.add_parser("claim")
+    p.add_argument("unit")
+    p.add_argument("--by", required=True)
+    p.add_argument("--note")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(fn=cmd_claim)
+    p = sub.add_parser("release")
+    p.add_argument("unit")
+    p.set_defaults(fn=cmd_release)
+    p = sub.add_parser("symbols")
+    p.add_argument("unit")
+    p.set_defaults(fn=cmd_symbols)
+    p = sub.add_parser("coverage")
+    p.add_argument("unit")
+    p.set_defaults(fn=cmd_coverage)
+    p = sub.add_parser("verify")
+    p.add_argument("unit")
+    p.set_defaults(fn=cmd_verify)
+    p = sub.add_parser("check")
+    p.add_argument("--fix", action="store_true", help="regenerate STATUS.md instead of failing on it")
+    p.set_defaults(fn=cmd_check)
+    args = ap.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()
