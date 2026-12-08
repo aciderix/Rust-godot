@@ -1397,14 +1397,28 @@ def cmd_brief(args):
             print(f"  - {u} [{st['status']}] {st.get('claim', {}).get('by', '')}")
     ready = ready_units(units, state)
     print(f"Ready to start ({len(ready)}): " + ", ".join(ready[:8]) + (" …" if len(ready) > 8 else ""))
-    j = PORT / "JOURNAL.md"
-    if j.exists():
-        entries = [l for l in read_text(j).splitlines() if l.startswith("## ")]
-        if entries:
-            print("Last journal entry: " + entries[-1][3:])
     if bad:
         print(f"WARNING: {len(bad)} pipeline violations — run port.py check")
     print("Workflow: skill `port-unit` (.claude/skills/port-unit/SKILL.md)")
+    # Injected in full so that a new session, or a session after context compaction,
+    # has the rules, the hand-over notes and the next step in context without having
+    # to think of reading them (this hook runs on startup, resume, clear and compact).
+    claims = [(u, st["claim"]) for u, st in act if st.get("claim", {}).get("note")]
+    if claims:
+        print("\n=== Hand-over notes of active claims (port/claims/*.toml) ===")
+        for u, c in claims:
+            print(f"- {u} ({c.get('by', '')}): {c['note']}")
+    j = PORT / "JOURNAL.md"
+    if j.exists():
+        text = read_text(j)
+        idx = text.rfind("\n## ")
+        if idx >= 0:
+            print("\n=== Last journal entry (port/JOURNAL.md) ===")
+            print(text[idx + 1:].rstrip())
+    rules = PORT / "RULES.md"
+    if rules.exists():
+        print("\n=== port/RULES.md (mandatory, non-negotiable) ===")
+        print(read_text(rules).rstrip())
 
 
 def cmd_statusline(args):
