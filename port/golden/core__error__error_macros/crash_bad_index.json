@@ -1,0 +1,9 @@
+{
+  "unit": "core/error/error_macros",
+  "case": "crash_bad_index",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"index"},{"t":"String","v":"f_crash_index"},{"t":"int","v":"5"},{"t":"int","v":"2"},{"t":"String","v":"p_index"},{"t":"String","v":"p_size"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

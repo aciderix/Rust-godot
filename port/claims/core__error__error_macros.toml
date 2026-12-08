@@ -1,0 +1,4 @@
+unit = "core/error/error_macros"
+by = "session_015bucxhHys7vCaDk1x4kkQi"
+date = "2026-12-08T13:11:10+00:00"
+note = "Tout porté et vérifié (oracles standalone + dev + stderr moteur) sauf : branche OS::print_error de _err_print_error/_err_print_error_asap (@godot-stub, attend core/os/os) ; WARN_VERBOSE (attend print_verbose/OS) ; PHYSICS_INTERPOLATION_*_WARNING + _physics_interpolation_warning (attendent ObjectID, Node, ProjectSettings, Engine). Reprendre après le cycle core (étape 4)."

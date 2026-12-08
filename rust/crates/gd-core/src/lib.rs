@@ -6,6 +6,7 @@
 //! `// @godot-symbol: <id>` (ids from `port/units/<slug>/symbols.json`).
 //! See `port/RULES.md` before changing anything.
 
+pub mod core_globals;
 pub mod error;
 pub mod math;
 pub mod os;

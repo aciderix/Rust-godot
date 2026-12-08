@@ -1,0 +1,29 @@
+{
+ "generated": "2026-12-08T13:11:10+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "CoreGlobals",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "CoreGlobals::leak_reporting_enabled",
+   "kind": "var"
+  },
+  {
+   "id": "CoreGlobals::print_error_enabled",
+   "kind": "var"
+  },
+  {
+   "id": "CoreGlobals::print_line_enabled",
+   "kind": "var"
+  },
+  {
+   "id": "CoreGlobals::print_ready",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "platform/linuxbsd/x11/detect_prime_x11.cpp",
+ "unit": "core/core_globals"
+}

@@ -67,6 +67,8 @@ MARK_NA = re.compile(r"@godot-na:\s*(.+?)\s+--\s+(.*)$")
 MARK_TEST = re.compile(r"@godot-test:\s*(.+?)\s*$")
 ADR_REF = re.compile(r"ADR-\d{4}")
 PLACEHOLDER_RE = re.compile(r"\b(todo|unimplemented)!\s*\(|\bFIXME\b|\bXXX\b|@godot-stub")
+# In comments only the explicit markers count (prose may mention `todo!()`).
+PLACEHOLDER_COMMENT_RE = re.compile(r"\bFIXME\b|\bXXX\b|@godot-stub")
 
 
 # --------------------------------------------------------------------------- helpers
@@ -752,7 +754,8 @@ def scan_rust():
             st = by_unit[u]
             (st["test_files"] if is_test else st["files"]).add(rel(p))
         for ln, line in enumerate(text.splitlines(), 1):
-            if PLACEHOLDER_RE.search(line) and not line.lstrip().startswith("//"):
+            is_comment = line.lstrip().startswith("//")
+            if (PLACEHOLDER_COMMENT_RE if is_comment else PLACEHOLDER_RE).search(line):
                 for u in units_here:
                     by_unit[u]["placeholders"].append(f"{rel(p)}:{ln}")
             m = MARK_SYMBOL.search(line)

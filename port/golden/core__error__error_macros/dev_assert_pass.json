@@ -1,0 +1,9 @@
+{
+  "unit": "core/error/error_macros",
+  "case": "dev_assert_pass",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"String","v":"not returned"}]}
+}

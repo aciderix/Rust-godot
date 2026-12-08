@@ -1,0 +1,9 @@
+{
+  "unit": "core/error/error_macros",
+  "case": "dev_check_once",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"f_dev_check_once"},{"t":"String","v":"DEV_CHECK_ONCE failed  \"p_x > 0\" is false."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"not returned"},{"t":"String","v":"not returned"},{"t":"String","v":"not returned"}]}
+}

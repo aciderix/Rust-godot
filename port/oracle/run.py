@@ -18,6 +18,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -54,11 +55,39 @@ def run_unit(slug: str) -> int:
         print(f"oracle TIMEOUT for {slug} (a script error usually leaves the engine running: check the log above)")
         return 1
     sys.stdout.write(res.stdout[-2000:])
-    if res.returncode != 0 or "SCRIPT ERROR" in res.stderr or "ERROR:" in res.stderr:
+    capture = "# oracle: capture-stderr" in script.read_text()
+    if res.returncode != 0 or "SCRIPT ERROR" in res.stderr or (not capture and "ERROR:" in res.stderr):
         sys.stderr.write(res.stderr[-4000:])
         print(f"oracle FAILED for {slug} (rc={res.returncode})")
         return 1
+    if capture:
+        write_stderr_golden(slug, res.stderr, res.stdout)
     return 0
+
+
+ERR_LINE = re.compile(r"^(ERROR|WARNING|SHADER ERROR): (.*)$")
+
+
+def write_stderr_golden(slug: str, stderr: str, stdout: str):
+    """Scripts marked `# oracle: capture-stderr` deliberately trigger engine errors:
+    their `TYPE: message` lines (file/line/backtrace lines dropped: they name C++
+    sources) become the golden `stderr_errors`, in order."""
+    items = []
+    for line in stderr.splitlines():
+        m = ERR_LINE.match(line)
+        if m:
+            items.append({"t": "Array", "v": [{"t": "String", "v": m.group(1)}, {"t": "String", "v": m.group(2)}]})
+    doc = {"unit": slug.replace("__", "/"), "case": "stderr_errors", "engine": "", "precision": "", "source": "gdscript_stderr",
+           "value": {"t": "Array", "v": items}}
+    first = re.search(r"Godot Engine v(\S+)", stdout + stderr)
+    doc["engine"] = first.group(1) if first else "unknown"
+    doc["precision"] = "single"
+    out = GOLDEN / slug
+    out.mkdir(parents=True, exist_ok=True)
+    meta = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}," for k, v in doc.items() if k != "value"]
+    value = json.dumps(doc["value"], ensure_ascii=False, separators=(",", ":"))
+    (out / "stderr_errors.json").write_text("{\n" + "\n".join(meta) + f'\n  "value": {value}\n}}\n')
+    print(f"{slug}: stderr_errors.json ({len(items)} lines)")
 
 
 def engine_flags(unit: str) -> list:
@@ -93,37 +122,51 @@ def engine_flags(unit: str) -> list:
     return out
 
 
+VARIANT_DEFINES_RE = re.compile(r"^// oracle: defines (.+)$", re.M)
+
+
 def run_standalone(unit: str) -> int:
+    """Compiles and runs port/oracle/standalone/<slug>.cpp and every variant
+    <slug>.<variant>.cpp. A variant declares extra compiler defines with a line
+    `// oracle: defines -DNAME ...` (e.g. a DEV_ENABLED build of a header whose
+    macros depend on it); its cases must use their own names."""
     slug = unit.replace("/", "__")
-    src = ROOT / "port/oracle/standalone" / f"{slug}.cpp"
+    sdir = ROOT / "port/oracle/standalone"
+    src = sdir / f"{slug}.cpp"
     if not src.exists():
         print(f"no standalone oracle {src.relative_to(ROOT)}")
         return 1
-    with tempfile.TemporaryDirectory() as tmp:
-        exe = Path(tmp) / slug
-        cmd = ["g++", *engine_flags(unit), "-Werror", "-Iport/oracle/standalone", str(src), "-o", str(exe)]
-        res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-        if res.returncode != 0:
-            sys.stderr.write(res.stderr[-6000:])
-            print(f"standalone oracle for {unit} failed to compile/link (needs engine code? use the C++ oracle module)")
-            return 1
-        res = subprocess.run([str(exe)], cwd=ROOT, capture_output=True, text=True, timeout=300)
-    if res.returncode != 0:
-        sys.stderr.write(res.stderr[-4000:])
-        print(f"standalone oracle for {unit} FAILED (rc={res.returncode})")
-        return 1
+    srcs = [src, *sorted(sdir.glob(f"{slug}.*.cpp"))]
     n = 0
-    for line in res.stdout.splitlines():
-        if not line.startswith("{"):
-            continue
-        doc = json.loads(line)
-        out = GOLDEN / doc["unit"].replace("/", "__")
-        out.mkdir(parents=True, exist_ok=True)
-        # Readable metadata, compact value (goldens can hold 10^5+ items).
-        meta = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}," for k, v in doc.items() if k != "value"]
-        value = json.dumps(doc["value"], ensure_ascii=False, separators=(",", ":"))
-        (out / f"{doc['case']}.json").write_text("{\n" + "\n".join(meta) + f'\n  "value": {value}\n}}\n')
-        n += 1
+    for s in srcs:
+        m = VARIANT_DEFINES_RE.search(s.read_text())
+        extra = shlex.split(m.group(1)) if m else []
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / slug
+            cmd = ["g++", *engine_flags(unit), *extra, "-Werror", "-Iport/oracle/standalone", str(s), "-o", str(exe)]
+            res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+            if res.returncode != 0:
+                sys.stderr.write(res.stderr[-6000:])
+                print(f"standalone oracle {s.name} failed to compile/link (needs engine code? use the C++ oracle module)")
+                return 1
+            res = subprocess.run([str(exe)], cwd=ROOT, capture_output=True, text=True, timeout=300)
+        if res.returncode != 0:
+            sys.stderr.write(res.stderr[-4000:])
+            print(f"standalone oracle {s.name} FAILED (rc={res.returncode})")
+            return 1
+        for line in res.stdout.splitlines():
+            if not line.startswith("{"):
+                continue
+            doc = json.loads(line)
+            if extra:
+                doc["defines"] = " ".join(extra)
+            out = GOLDEN / doc["unit"].replace("/", "__")
+            out.mkdir(parents=True, exist_ok=True)
+            # Readable metadata, compact value (goldens can hold 10^5+ items).
+            meta = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}," for k, v in doc.items() if k != "value"]
+            value = json.dumps(doc["value"], ensure_ascii=False, separators=(",", ":"))
+            (out / f"{doc['case']}.json").write_text("{\n" + "\n".join(meta) + f'\n  "value": {value}\n}}\n')
+            n += 1
     print(f"{unit}: {n} golden(s) written")
     return 0 if n else 1
 

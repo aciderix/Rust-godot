@@ -116,3 +116,36 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   `posmod(INT64_MIN, -1)` puis `core/math/math_funcs` ; `core/os/memory`,
   `core/templates/{safe_refcount, span, self_list, sort_array}`, `core/input/input_enums`,
   `core/os/{safe_binary_mutex, semaphore, thread_safe}`.
+
+## 2026-12-08 — session initiale (suite 4) — `core_globals`, `error_macros`
+- **verified** (12 unités au total) : `core/core_globals` (oracle autonome : valeurs initiales).
+- **in_progress** (réservé, note dans `port/claims/`) : `core/error/error_macros` — 85/89
+  symboles portés et prouvés : toutes les macros `ERR_*`/`CRASH_*`/`WARN_*`/`DEV_*`, la liste
+  des handlers, `_err_print_error*`, `_err_print_index_error`, `_err_flush_stdout`,
+  `GENERATE_TRAP`. Restent : branche `OS::get_singleton()->print_error` (marquée
+  `@godot-stub`, sortie de repli utilisée en attendant `core/os/os`), `WARN_VERBOSE`,
+  `PHYSICS_INTERPOLATION_*WARNING`, `_physics_interpolation_warning` (ObjectID, Node,
+  ProjectSettings) → à terminer pendant le cycle core (ROADMAP §3, étape 4).
+- Preuves d'error_macros : (1) oracle autonome qui redéfinit les fonctions d'erreur et
+  enregistre ce que chaque macro leur passe (textes, editor_notify, type, index signés /
+  non signés mélangés, valeur de retour) ; (2) **variante d'oracle** `…error_macros.dev.cpp`
+  (`-DDEV_ENABLED`) : DEV_ASSERT/DEV_CHECK_ONCE et, via `fork()`, les appels faits avant
+  le piège + le **signal** de fin (`CRASH_NOW`, `CRASH_BAD_INDEX`, `DEV_ASSERT`) ; (3) sortie
+  stderr réelle du moteur (`stderr_errors.json`) pour le formatage de error_macros.cpp.
+- Outils :
+  - `run.py --cpp-standalone` compile aussi les variantes `<slug>.<variante>.cpp`, qui
+    déclarent leurs options par `// oracle: defines -DNOM …` (champ `defines` du golden).
+  - `run.py` : un script GDScript marqué `# oracle: capture-stderr` produit
+    `stderr_errors.json` (lignes ERROR/WARNING/SHADER ERROR du moteur) et peut émettre des
+    erreurs sans échouer.
+  - `port.py` : `FIXME`, `XXX` et `@godot-stub` dans un **commentaire** comptent désormais
+    comme marqueurs de travail inachevé (avant : ignorés dans les commentaires).
+- Décisions : détail de mise en œuvre ajouté à ADR-0012 (syntaxe `expr => "texte C++"`,
+  `function_str!`, conversions arithmétiques usuelles pour les index, `GENERATE_TRAP` =
+  même instruction machine que `__builtin_trap`).
+- Piège de test : la liste des handlers est globale au processus → enregistrer le handler
+  de test une seule fois (`Once`), sinon les appels sont multipliés d'un test à l'autre.
+- Prochaine étape : étape 3 du core — ADR `posmod(INT64_MIN, -1)`, `core/math/math_funcs`
+  (compacter d'abord la sortie de `golden.gd`), `core/os/memory`,
+  `core/os/{safe_binary_mutex, semaphore, thread_safe}`,
+  `core/templates/{safe_refcount, self_list, sort_array, span}`, `core/input/input_enums`.
