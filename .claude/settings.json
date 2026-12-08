@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && git config core.hooksPath port/tools/git-hooks && python3 port/tools/port.py brief",
-            "timeout": 60
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && git config core.hooksPath port/tools/git-hooks && python3 port/oracle/prebuilt.py install --quiet; python3 port/tools/port.py brief",
+            "timeout": 120
           }
         ]
       }

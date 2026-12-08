@@ -5,7 +5,11 @@ description: How to build and use the C++ reference engine (oracle) to produce g
 
 # Oracle C++ et goldens
 
-L'oracle est le moteur C++ de ce dépôt, compilé **sans modification** :
+L'oracle est le moteur C++ de ce dépôt, compilé **sans modification**. Il est **précompilé et
+commité** (`port/oracle/prebuilt/`, installé automatiquement au démarrage de session ;
+manuellement : `python3 port/oracle/prebuilt.py install`). Ne recompiler que pour ajouter
+des cas au module C++ d'oracle, puis `python3 port/oracle/prebuilt.py pack` et commiter.
+Recompilation complète :
 ```
 pip install scons zstandard
 python3 misc/scripts/install_accesskit.py

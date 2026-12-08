@@ -1,0 +1,273 @@
+{
+ "generated": "2026-12-08T10:18:48+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define BSWAP16",
+   "kind": "macro"
+  },
+  {
+   "id": "#define BSWAP32",
+   "kind": "macro"
+  },
+  {
+   "id": "#define BSWAP64",
+   "kind": "macro"
+  },
+  {
+   "id": "#define CAST_INT_TO_UCHAR_PTR",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GD_HAS_CPP_ATTRIBUTE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GD_HAS_FEATURE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GD_IS_DEFINED",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GD_UNIQUE_NAME",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GLOBAL_LOCK_FUNCTION",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_CLANG_PRAGMA",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_CLANG_WARNING_IGNORE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_CLANG_WARNING_POP",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_CLANG_WARNING_PUSH",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_CLANG_WARNING_PUSH_AND_IGNORE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_GCC_PRAGMA",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_GCC_WARNING_IGNORE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_GCC_WARNING_POP",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_GCC_WARNING_PUSH",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_GCC_WARNING_PUSH_AND_IGNORE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_MSVC_PRAGMA",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_MSVC_WARNING_IGNORE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_MSVC_WARNING_POP",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_MSVC_WARNING_PUSH",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_MSVC_WARNING_PUSH_AND_IGNORE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_POP_IGNORE_DEPRECATION",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GODOT_PUSH_IGNORE_DEPRECATION",
+   "kind": "macro"
+  },
+  {
+   "id": "#define MAX_RECURSION",
+   "kind": "macro"
+  },
+  {
+   "id": "#define STATIC_ASSERT_INCOMPLETE_TYPE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define SWAP",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _ALLOW_DISCARD_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _ALWAYS_INLINE_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _FORCE_INLINE_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _GD_VARNAME_CONCAT_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _GD_VARNAME_CONCAT_A_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _GD_VARNAME_CONCAT_B_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _LIFETIME_BOUND_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _MKSTR",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _NO_INLINE_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _PRINTF_FORMAT_ATTRIBUTE_2_0",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _PRINTF_FORMAT_ATTRIBUTE_2_3",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _STR",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _WARN_UNUSED_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define __GDARG_PLACEHOLDER_1",
+   "kind": "macro"
+  },
+  {
+   "id": "#define ____gd_is_defined",
+   "kind": "macro"
+  },
+  {
+   "id": "#define ___gd_is_defined",
+   "kind": "macro"
+  },
+  {
+   "id": "#define __gd_take_second_arg",
+   "kind": "macro"
+  },
+  {
+   "id": "#define likely",
+   "kind": "macro"
+  },
+  {
+   "id": "#define unlikely",
+   "kind": "macro"
+  },
+  {
+   "id": "BuildIndexSequence",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "CLAMP(const T, const T2, const T3)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Comparator",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "Comparator::operator()(const T &, const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "IndexSequence",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "MAX(const T, const T2)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "MIN(const T, const T2)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "SIGN(const T)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "_GlobalLock",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "_GlobalLock::_GlobalLock()",
+   "kind": "constructor"
+  },
+  {
+   "id": "_GlobalLock::~_GlobalLock() noexcept",
+   "kind": "destructor"
+  },
+  {
+   "id": "_global_lock()",
+   "kind": "function"
+  },
+  {
+   "id": "_global_unlock()",
+   "kind": "function"
+  },
+  {
+   "id": "is_fully_defined",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "is_fully_defined_v",
+   "kind": "var"
+  },
+  {
+   "id": "is_zero_constructible",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "is_zero_constructible_v",
+   "kind": "var"
+  },
+  {
+   "id": "std_size(const T (&)[SIZE])",
+   "kind": "functiontemplate"
+  }
+ ],
+ "translation_unit": "core/os/mutex.cpp",
+ "unit": "core/typedefs"
+}

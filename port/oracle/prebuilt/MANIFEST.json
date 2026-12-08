@@ -1,0 +1,13 @@
+{
+ "binary": "godot.linuxbsd.editor.x86_64",
+ "binary_sha256": "c7f46cb9384eb5c78e82f6362b547a548bedc286d0242693c9e0c396f65e43f3",
+ "parts": [
+  "godot.linuxbsd.editor.x86_64.xz.00",
+  "godot.linuxbsd.editor.x86_64.xz.01"
+ ],
+ "build_tree_sha256": "e20139c792beaa514d1dc2f06485fa88acdfa5ab7041b7d87dbc877a16020e9c",
+ "generated_files": 165,
+ "built_from_commit": "ad38b5ce0a74796e20cb78b49c462e98c200e111",
+ "version": "4.8.rc.custom_build.9b0c94b31",
+ "build_command": "scons platform=linuxbsd target=editor tests=yes compiledb=yes custom_modules=port/oracle/cpp_modules -j$(nproc)"
+}

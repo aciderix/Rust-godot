@@ -3,6 +3,13 @@
 Le moteur C++ de ce dépôt, compilé **sans aucune modification**, est l'arbitre de tout
 comportement (ADR-0001, ADR-0003). Voir aussi le skill `port-oracle`.
 
+## Oracle précompilé (par défaut)
+Le binaire de référence et l'arbre de build nécessaire à `port.py symbols` sont commités dans
+`port/oracle/prebuilt/` (voir `prebuilt.py`). Le hook de démarrage de session exécute
+`python3 port/oracle/prebuilt.py install` : rien à recompiler. Après une recompilation
+(nouveau cas dans `cpp_modules/`, changement de référence) : `python3 port/oracle/prebuilt.py pack`
+puis commit des artefacts.
+
 ## Construire
 ```
 pip install scons zstandard

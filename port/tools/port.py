@@ -1041,6 +1041,11 @@ def cmd_symbols(args):
             if inside and (node.get("completeDefinition") or kind != "CXXRecordDecl"):
                 symbols[q] = {"id": q, "kind": kind.replace("Decl", "").lower()}
             for c in node.get("inner", []):
+                if kind == "ClassTemplateDecl" and c.get("kind") == "CXXRecordDecl" and c.get("name") == name:
+                    loc_file(c)  # keep the location replay in output order
+                    for cc in c.get("inner", []):
+                        visit(cc, scope + [name])
+                    continue
                 visit(c, scope + [name])
             return
         if kind in ("CXXMethodDecl", "FunctionDecl", "CXXConstructorDecl", "CXXDestructorDecl", "CXXConversionDecl", "FunctionTemplateDecl") and name:
@@ -1066,6 +1071,12 @@ def cmd_symbols(args):
 
     for c in ast.get("inner", []):
         visit(c, [])
+    # Macros are part of a unit's API but absent from clang's AST: take every
+    # #define of the unit's own files (all conditional variants share one id).
+    for f in sorted(unit_files):
+        for m in re.finditer(r"^[ \t]*#[ \t]*define[ \t]+(\w+)", read_text(ROOT / f), re.M):
+            ident = f"#define {m.group(1)}"
+            symbols.setdefault(ident, {"id": ident, "kind": "macro"})
     data = {
         "unit": u,
         "generated": now(),

@@ -11,8 +11,8 @@
 
 | status | units | LOC |
 |---|---:|---:|
-| todo | 2656 | 1,461,323 |
-| claimed | 0 | 0 |
+| todo | 2655 | 1,461,008 |
+| claimed | 1 | 315 |
 | in_progress | 1 | 5,677 |
 | ported | 0 | 0 |
 | verified | 1 | 179 |
@@ -35,12 +35,13 @@
 | unit | status | by | missing symbols | missing C++ tests |
 |---|---|---|---:|---:|
 | `core/string/ustring` | in_progress |  | - | - |
+| `core/typedefs` | claimed | session_015bucxhHys7vCaDk1x4kkQi | - | - |
 
 ## Verified units (1)
 
 `core/error/error_list`
 
-## Ready to start now (474 units; first 25 by wave)
+## Ready to start now (473 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -61,7 +62,6 @@
 | 1 | `core/variant/variant_caster` | 179 | 0 |
 | 1 | `core/object/method_bind_common` | 463 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
-| 1 | `core/typedefs` | 315 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
 | 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
 | 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
@@ -69,6 +69,7 @@
 | 0 | `servers/audio/audio_server_constants` | 40 | 0 |
 | 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
 | 0 | `servers/rendering/rendering_shader_library` | 48 | 0 |
+| 0 | `servers/audio/audio_server_enums` | 50 | 0 |
 
 ## Progress by layer and wave
 
