@@ -92,3 +92,27 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   `os/{safe_binary_mutex, semaphore, thread_safe}`, `templates/{safe_refcount, self_list,
   sort_array, span}`, `input/input_enums`). `core/error/error_macros` dépend de
   ustring/os/logger : à faire avec le cycle core (ROADMAP §3).
+
+## 2026-12-08 — session initiale (suite 3) — fin de l'étape 2 du core
+- **verified** (11 unités au total) : `core/templates/bit_field`, `core/templates/pair`,
+  `core/templates/sort_list` (oracles autonomes : opérateurs de Pair/KeyValue sur
+  {-1,0,-0,1,NaN}², conversions/constructeurs de BitField, SortList sur toutes les
+  sous-plages de 10 listes, stabilité, NaN, ±0, reconnexion à la liste englobante).
+- Décisions de portage (à réutiliser) :
+  - Enum C++ de drapeaux utilisé dans `BitField<T>` = newtype `#[repr(transparent)]`
+    implémentant `BitFieldEnum` (un enum Rust ne peut pas contenir une combinaison).
+  - `Pair`/`KeyValue` : `lt/le/gt/ge` surchargés un à un avec les expressions C++ exactes
+    (diffèrent d'un ordre lexicographique avec NaN) ; `Ord` fourni quand F,S: Ord.
+    `KeyValue::key` privé + `key()` (le C++ a `const K key` et `operator=` supprimé).
+  - Paramètres-template « pointeurs de membres » (`SortList`) = trait d'accès
+    (`SortListAccess`) implémenté par un type marqueur ; listes intrusives en pointeurs
+    bruts comme le C++ (`unsafe`).
+- Outils : `port.py symbols` trouve une unité de traduction pour un en-tête jamais inclus
+  directement par un .cpp (parcours transitif des dépendants). `run.py --cpp-standalone`
+  écrit la valeur des goldens en JSON compact (÷3 en taille ; métadonnées lisibles).
+- Reste à faire hors de ce lot : `core__math__math_funcs` (12 Mo de goldens GDScript
+  indentés : compacter `golden.gd` de la même façon avant de les commiter à nouveau).
+- Prochaine étape : étape 3 du core (ROADMAP §3) — commencer par l'ADR sur
+  `posmod(INT64_MIN, -1)` puis `core/math/math_funcs` ; `core/os/memory`,
+  `core/templates/{safe_refcount, span, self_list, sort_array}`, `core/input/input_enums`,
+  `core/os/{safe_binary_mutex, semaphore, thread_safe}`.

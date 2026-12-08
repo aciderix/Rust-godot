@@ -7,21 +7,21 @@
 - Inventory: **2658 units**, **1,467,179 LOC** (non-blank, excl. thirdparty), 173 components, 1385 C++ TEST_CASEs, 703 GDScript script tests, 1112 documented classes (25,277 API items)
 - Thirdparty: 69 libraries, 2,799,690 LOC (see `port/THIRDPARTY.md`)
 
-## Overall: 0.33% verified (by LOC)
+## Overall: 0.35% verified (by LOC)
 
 | status | units | LOC |
 |---|---:|---:|
-| todo | 2649 | 1,456,630 |
+| todo | 2646 | 1,456,358 |
 | claimed | 0 | 0 |
 | in_progress | 1 | 5,677 |
 | ported | 0 | 0 |
-| verified | 8 | 4,872 |
+| verified | 11 | 5,144 |
 
 ## By layer
 
 | layer | units | LOC | verified LOC | progress |
 |---|---:|---:|---:|---|
-| core | 270 | 151,143 | 4,872 | `█░░░░░░░░░░░░░░░░░░░` 3.2% |
+| core | 270 | 151,143 | 5,144 | `█░░░░░░░░░░░░░░░░░░░` 3.4% |
 | servers | 361 | 175,855 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | scene | 370 | 277,741 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | modules | 580 | 256,192 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
@@ -36,11 +36,11 @@
 |---|---|---|---:|---:|
 | `core/string/ustring` | in_progress |  | - | - |
 
-## Verified units (8)
+## Verified units (11)
 
-`core/error/error_list`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/os/mutex`, `core/os/rw_lock`, `core/string/char_range`, `core/string/char_utils`, `core/typedefs`
+`core/error/error_list`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/os/mutex`, `core/os/rw_lock`, `core/string/char_range`, `core/string/char_utils`, `core/templates/bit_field`, `core/templates/pair`, `core/templates/sort_list`, `core/typedefs`
 
-## Ready to start now (484 units; first 25 by wave)
+## Ready to start now (481 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -62,13 +62,13 @@
 | 1 | `core/object/method_bind_common` | 463 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
-| 1 | `core/templates/bit_field` | 62 | 0 |
-| 1 | `core/templates/pair` | 82 | 0 |
-| 1 | `core/templates/sort_list` | 128 | 0 |
 | 1 | `core/os/thread_safe` | 77 | 0 |
 | 2 | `core/templates/tuple` | 107 | 0 |
 | 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
 | 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
+| 0 | `servers/audio/audio_server_types` | 38 | 0 |
+| 0 | `servers/audio/audio_server_constants` | 40 | 0 |
+| 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
 
 ## Progress by layer and wave
 
@@ -78,7 +78,7 @@ Wave = topological level in the porting graph (0 = no dependency). Work goes lay
 | layer | wave | units | LOC | verified |
 |---|---:|---:|---:|---:|
 | core | 0 | 36 | 7,629 | 0.0% |
-| core | 1 | 163 | 100,179 | 1.1% |
+| core | 1 | 163 | 100,179 | 1.4% |
 | core | 2 | 49 | 29,058 | 12.8% |
 | core | 3 | 12 | 10,834 | 0.0% |
 | core | 4 | 6 | 2,001 | 0.0% |

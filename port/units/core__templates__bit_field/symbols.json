@@ -1,0 +1,69 @@
+{
+ "generated": "2026-12-08T13:04:16+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "BitField",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "BitField::BitField<T>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "BitField::BitField<T>(T)",
+   "kind": "constructor"
+  },
+  {
+   "id": "BitField::BitField<T>(V)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "BitField::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::clear_flag(BitField<T>)",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::get_combined(BitField<T>) const",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::get_different(BitField<T>) const",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::get_shared(BitField<T>) const",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::has_flag(BitField<T>) const",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::operator type-parameter-0-0() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "BitField::operator type-parameter-1-0() const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "BitField::set_flag(BitField<T>)",
+   "kind": "method"
+  },
+  {
+   "id": "BitField::value",
+   "kind": "field"
+  }
+ ],
+ "translation_unit": "core/variant/variant.cpp",
+ "unit": "core/templates/bit_field"
+}

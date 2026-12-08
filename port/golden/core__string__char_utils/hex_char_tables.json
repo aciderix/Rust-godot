@@ -4,17 +4,5 @@
   "engine": "4.8.rc.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
-  "value": {
-    "t": "Array",
-    "v": [
-      {
-        "t": "String",
-        "v": "0123456789ABCDEF"
-      },
-      {
-        "t": "String",
-        "v": "0123456789abcdef"
-      }
-    ]
-  }
+  "value": {"t":"Array","v":[{"t":"String","v":"0123456789ABCDEF"},{"t":"String","v":"0123456789abcdef"}]}
 }

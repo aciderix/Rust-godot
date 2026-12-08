@@ -1,10 +1,10 @@
 {
  "cpp_tests_mapped": [],
- "date": "2026-12-08T13:03:14+00:00",
+ "date": "2026-12-08T13:08:40+00:00",
  "failed": 0,
  "hash": "c86b8daa0f846a8b896612f7baaedc01207781e33ccc9578c394c5994af21c24",
  "passed": 11,
- "repo_commit": "0f8d5a5f2ca8674b387135fc036ee645d0645b0c",
+ "repo_commit": "4089db5c2ac075b706cc91d742db042e51d4c0b2",
  "test_files": [
   "rust/crates/gd-core/tests/core__typedefs.rs"
  ],

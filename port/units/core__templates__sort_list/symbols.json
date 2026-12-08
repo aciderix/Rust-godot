@@ -1,0 +1,45 @@
+{
+ "generated": "2026-12-08T13:05:13+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "SortList",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "SortList::_connect(Element *, Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "SortList::_get_mid(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "SortList::_is_sorted(Element *, Element *, Element *&)",
+   "kind": "method"
+  },
+  {
+   "id": "SortList::_merge(Element *, Element *, Element *, Element *, Element *&, Element *&)",
+   "kind": "method"
+  },
+  {
+   "id": "SortList::_merge_sort(Element *&, Element *&)",
+   "kind": "method"
+  },
+  {
+   "id": "SortList::_split(Element *, Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "SortList::compare",
+   "kind": "field"
+  },
+  {
+   "id": "SortList::sort(Element *&, Element *&)",
+   "kind": "method"
+  }
+ ],
+ "translation_unit": "servers/rendering/storage/utilities.cpp",
+ "unit": "core/templates/sort_list"
+}

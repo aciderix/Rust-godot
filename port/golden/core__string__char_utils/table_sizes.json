@@ -4,29 +4,5 @@
   "engine": "4.8.rc.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
-  "value": {
-    "t": "Array",
-    "v": [
-      {
-        "t": "int",
-        "v": "703"
-      },
-      {
-        "t": "int",
-        "v": "821"
-      },
-      {
-        "t": "int",
-        "v": "678"
-      },
-      {
-        "t": "int",
-        "v": "696"
-      },
-      {
-        "t": "int",
-        "v": "775"
-      }
-    ]
-  }
+  "value": {"t":"Array","v":[{"t":"int","v":"703"},{"t":"int","v":"821"},{"t":"int","v":"678"},{"t":"int","v":"696"},{"t":"int","v":"775"}]}
 }

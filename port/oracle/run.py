@@ -119,7 +119,10 @@ def run_standalone(unit: str) -> int:
         doc = json.loads(line)
         out = GOLDEN / doc["unit"].replace("/", "__")
         out.mkdir(parents=True, exist_ok=True)
-        (out / f"{doc['case']}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        # Readable metadata, compact value (goldens can hold 10^5+ items).
+        meta = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}," for k, v in doc.items() if k != "value"]
+        value = json.dumps(doc["value"], ensure_ascii=False, separators=(",", ":"))
+        (out / f"{doc['case']}.json").write_text("{\n" + "\n".join(meta) + f'\n  "value": {value}\n}}\n')
         n += 1
     print(f"{unit}: {n} golden(s) written")
     return 0 if n else 1

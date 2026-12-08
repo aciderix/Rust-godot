@@ -10,4 +10,5 @@ pub mod error;
 pub mod math;
 pub mod os;
 pub mod string;
+pub mod templates;
 pub mod typedefs;

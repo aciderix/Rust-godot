@@ -971,10 +971,16 @@ def cmd_symbols(args):
     unit_files = set(rec["files"])
     tu = next((f for f in rec["files"] if f in db), None)
     if tu is None:
-        # header-only unit: use the smallest translation unit that includes it directly
-        cands = [f for x, r in units.items() if u in r["deps"] for f in r["files"] if f in db]
-        cands.sort(key=lambda f: (ROOT / f).stat().st_size)
-        tu = cands[0] if cands else None
+        # header-only unit: the smallest translation unit of the nearest units that
+        # include it (directly, else transitively through other header-only units)
+        seen, frontier = {u}, [u]
+        while frontier and tu is None:
+            nxt = [x for x, r in units.items() if x not in seen and any(d in frontier for d in r["deps"])]
+            seen.update(nxt)
+            cands = [f for x in nxt for f in units[x]["files"] if f in db]
+            cands.sort(key=lambda f: (ROOT / f).stat().st_size)
+            tu = cands[0] if cands else None
+            frontier = nxt
     if tu is None:
         sys.exit("no translation unit found in compile_commands.json for " + u)
     entry = db[tu]

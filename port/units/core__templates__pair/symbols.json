@@ -1,0 +1,137 @@
+{
+ "generated": "2026-12-08T13:04:22+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "KeyValue",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "KeyValue::KeyValue<K, V>(KeyValue<K, V> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "KeyValue::KeyValue<K, V>(const K &, const V &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "KeyValue::KeyValue<K, V>(const KeyValue<K, V> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "KeyValue::KeyValue<K, V>(const Pair<K, V> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "KeyValue::key",
+   "kind": "field"
+  },
+  {
+   "id": "KeyValue::operator!=(const KeyValue<K, V> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::operator<(const KeyValue<K, V> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::operator<=(const KeyValue<K, V> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::operator=(KeyValue<K, V> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::operator=(const KeyValue<K, V> &)",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::operator==(const KeyValue<K, V> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::operator>(const KeyValue<K, V> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::operator>=(const KeyValue<K, V> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "KeyValue::value",
+   "kind": "field"
+  },
+  {
+   "id": "KeyValueSort",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "KeyValueSort::operator()(const KeyValue<K, V> &, const KeyValue<K, V> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Pair",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "Pair::Pair<F, S>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "Pair::Pair<F, S>(const F &, const S &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Pair::first",
+   "kind": "field"
+  },
+  {
+   "id": "Pair::operator!=(const Pair<F, S> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Pair::operator<(const Pair<F, S> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Pair::operator<=(const Pair<F, S> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Pair::operator==(const Pair<F, S> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Pair::operator>(const Pair<F, S> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Pair::operator>=(const Pair<F, S> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Pair::second",
+   "kind": "field"
+  },
+  {
+   "id": "PairSort",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "PairSort::operator()(const Pair<F, S> &, const Pair<F, S> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "is_zero_constructible<KeyValue<K, V>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "is_zero_constructible<Pair<F, S>>",
+   "kind": "partial_specialization"
+  }
+ ],
+ "translation_unit": "core/templates/a_hash_map.cpp",
+ "unit": "core/templates/pair"
+}
