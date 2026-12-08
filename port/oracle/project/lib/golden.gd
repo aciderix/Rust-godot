@@ -90,8 +90,15 @@ static func write(case_name: String, value: Variant) -> void:
 		"precision": "double" if Vector2(1.0 / 3.0, 0.0).x == 1.0 / 3.0 else "single",
 		"value": enc(value),
 	}
+	# Readable metadata, compact value (goldens can hold 10^5+ items; same layout as
+	# run.py --cpp-standalone).
+	var text := "{\n"
+	for k in doc:
+		if k != "value":
+			text += "  %s: %s,\n" % [JSON.stringify(k), JSON.stringify(doc[k])]
+	text += "  \"value\": %s\n}\n" % JSON.stringify(doc["value"], "", false)
 	var f := FileAccess.open(_out_dir.path_join(case_name + ".json"), FileAccess.WRITE)
-	f.store_string(JSON.stringify(doc, "  ", false) + "\n")
+	f.store_string(text)
 	f.close()
 	_count += 1
 
