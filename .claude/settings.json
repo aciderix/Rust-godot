@@ -22,5 +22,9 @@
         ]
       }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 port/tools/port.py statusline"
   }
 }

@@ -16,6 +16,7 @@ only uses the Python standard library (plus clang for `symbols`).
   python3 port/tools/port.py coverage <unit>  # symbols / C++ tests still missing in Rust
   python3 port/tools/port.py verify <unit>    # run the parity tests, write evidence
   python3 port/tools/port.py check            # consistency gate (CI, hooks); exit 1 on violation
+  python3 port/tools/port.py statusline       # one-line progress (Claude Code status line)
 
 Unit status is never written by hand. It is DERIVED:
   todo         nothing exists
@@ -939,12 +940,10 @@ def cmd_symbols(args):
     unit_files = set(rec["files"])
     tu = next((f for f in rec["files"] if f in db), None)
     if tu is None:
-        # header-only unit: find a TU that includes it
-        hdr = next((f for f in rec["files"] if f.endswith(".h")), None)
-        for f in db:
-            if hdr and hdr in read_text(ROOT / f) or (hdr and os.path.basename(hdr) in read_text(ROOT / f)):
-                tu = f
-                break
+        # header-only unit: use the smallest translation unit that includes it directly
+        cands = [f for x, r in units.items() if u in r["deps"] for f in r["files"] if f in db]
+        cands.sort(key=lambda f: (ROOT / f).stat().st_size)
+        tu = cands[0] if cands else None
     if tu is None:
         sys.exit("no translation unit found in compile_commands.json for " + u)
     entry = db[tu]
@@ -1299,6 +1298,25 @@ def cmd_brief(args):
     print("Workflow: skill `port-unit` (.claude/skills/port-unit/SKILL.md)")
 
 
+def cmd_statusline(args):
+    """One line for the Claude Code status line (.claude/settings.json)."""
+    try:
+        sys.stdin.read() if not sys.stdin.isatty() else None
+    except Exception:
+        pass
+    units = load_json(INV / "units.json")
+    if units is None:
+        print("godot→rust: run port.py scan")
+        return
+    state, bad, _ = derive(units)
+    tot = sum(r["loc"] for r in units.values()) or 1
+    ver = sum(r["loc"] for u, r in units.items() if state[u]["status"] == "verified")
+    nver = sum(1 for s in state.values() if s["status"] == "verified")
+    act = sum(1 for s in state.values() if s["status"] in ("claimed", "in_progress", "ported"))
+    warn = f" ⚠ {len(bad)} violations" if bad else ""
+    print(f"godot→rust {100 * ver / tot:.2f}% · {nver}/{len(units)} verified · {act} active{warn}")
+
+
 def cmd_check(args):
     units = load_inventory()
     state, bad, rust = derive(units)
@@ -1381,6 +1399,7 @@ def main():
     p = sub.add_parser("verify")
     p.add_argument("unit")
     p.set_defaults(fn=cmd_verify)
+    sub.add_parser("statusline").set_defaults(fn=cmd_statusline)
     p = sub.add_parser("check")
     p.add_argument("--fix", action="store_true", help="regenerate STATUS.md instead of failing on it")
     p.set_defaults(fn=cmd_check)

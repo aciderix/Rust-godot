@@ -76,6 +76,15 @@ pub fn as_int(v: &Value) -> i64 {
         .expect("i64")
 }
 
+/// Unsigned 64-bit integers (C++-side oracle only: GDScript ints are i64).
+pub fn as_u64(v: &Value) -> u64 {
+    expect_tag(v, "int")
+        .as_str()
+        .expect("int as string")
+        .parse()
+        .expect("u64")
+}
+
 /// Exact f64 from its little-endian hex bit pattern.
 pub fn as_float(v: &Value) -> f64 {
     let hex = expect_tag(v, "float").as_str().expect("float hex");
