@@ -19,4 +19,6 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0010 | Compatibilité GDExtension (ABI C) et C# | Accepté |
 | 0011 | Build : Cargo remplace SCons | Accepté |
 | 0012 | Macros d'erreur (`ERR_FAIL_*`, `WARN_*`) | Accepté |
-| 0013 | Symboles C++ sans équivalent Rust (`@godot-na`) — catégories admises | Accepté |
+| 0013 | Symboles C++ sans équivalent Rust (`@godot-na`) — catégories admises | Accepté (étendue par 0014) |
+| 0014 | Macros, métaprogrammation C++, lints de nommage | Accepté |
+| 0015 | Primitives de synchronisation | Accepté |

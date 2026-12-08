@@ -37,3 +37,32 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
 - Prochaine étape : ADR-0008 (modèle objet) à prototyper ; continuer core étape 0–3
   (`port.py next`) ; module C++ d'oracle pour les internes ; décisions tierces de phase 1
   (zlib, zstd, brotli, minizip, pcre2, grisu2, mbedtls).
+
+## 2026-12-08 — session initiale (suite) — oracle pré-compilé, core/typedefs + core/os/mutex
+- Fait : oracle C++ pré-compilé commité (`port/oracle/prebuilt/`, binaire xz découpé en
+  parties < 50 Mo + arbre de build pour `compile_commands.json`). Installé automatiquement
+  par le hook de démarrage (`python3 port/oracle/prebuilt.py install`, ~3 s) : plus besoin
+  de recompiler le moteur de référence (sauf si le module d'oracle C++ change : `prebuilt.py pack`).
+- Fait : ADR-0014 (macros et métaprogrammation → const/fn/macro_rules!/`@godot-na` cat. 5/2),
+  ADR-0015 (primitives de synchronisation sur lock_api/parking_lot ; les UB C++ — unlock par
+  un non-propriétaire, re-lock d'un BinaryMutex, temp_unlock/relock incohérents — deviennent
+  des panics ; feature `threads` désactivée = verrous no-op comme `THREADS_ENABLED` absent).
+- Fait : extracteur de symboles réécrit (locations rejouées, instanciations implicites et
+  explicites exclues, spécialisations gardées, macros `#define` ajoutées) ; le hash de preuve
+  ne dépend plus de l'horodatage de la checklist.
+- **verified** : `core/typedefs` (71 symboles, 11 tests dont 8 goldens C++ SIGN/MIN/MAX/CLAMP
+  f64+i64 et BSWAP16/32/64) et `core/os/mutex` (17 symboles, 10 tests comportementaux :
+  récursivité, exclusion, try_lock, MutexLock RAII + temp_unlock/relock, panics d'usage).
+  Portés ensemble car `_global_lock/_global_unlock` (typedefs.h) sont définis dans mutex.cpp.
+- Fait : CI Rust teste aussi `--no-default-features` (threads=no). `gd_parity::Value` réexporté.
+- Notes pour la suite :
+  - `MIN/MAX/CLAMP` Rust prennent un seul type `T` ; le C++ accepte des types mixtes
+    (promotion usuelle) → écrire la conversion explicitement au site d'appel.
+  - `is_zero_constructible` : trait unsafe, à implémenter à côté de chaque type qui le
+    spécialise en C++ (Vector2, Color, …) ; les autres types valent `false` par défaut en C++
+    s'ils ne sont pas triviaux — en Rust, ne PAS implémenter = non utilisable comme zero-constructible.
+  - `MutexLock::_get_lock` renvoie `&Self` (BinaryMutex seulement) : à adapter quand
+    `core/os/condition_variable` sera porté (il a besoin du verrou brut).
+- Prochaine étape : `python3 port/tools/port.py next` — core étape 0–3 (error_macros,
+  math_defs, char_utils, pair, bit_field, sort_list, rw_lock, …) ; ADR posmod(INT64_MIN,-1)
+  avant `core/math/math_funcs`.

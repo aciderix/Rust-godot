@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T10:18:48+00:00",
+ "generated": "2026-12-08T10:26:18+00:00",
  "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
  "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
  "symbols": [
@@ -200,6 +200,10 @@
    "kind": "classtemplate"
   },
   {
+   "id": "BuildIndexSequence<0, Is...>",
+   "kind": "partial_specialization"
+  },
+  {
    "id": "CLAMP(const T, const T2, const T3)",
    "kind": "functiontemplate"
   },
@@ -252,12 +256,28 @@
    "kind": "classtemplate"
   },
   {
+   "id": "is_fully_defined<T, std::void_t<decltype(sizeof(T))>>",
+   "kind": "partial_specialization"
+  },
+  {
    "id": "is_fully_defined_v",
    "kind": "var"
   },
   {
    "id": "is_zero_constructible",
    "kind": "classtemplate"
+  },
+  {
+   "id": "is_zero_constructible<const T>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "is_zero_constructible<const volatile T>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "is_zero_constructible<volatile T>",
+   "kind": "partial_specialization"
   },
   {
    "id": "is_zero_constructible_v",

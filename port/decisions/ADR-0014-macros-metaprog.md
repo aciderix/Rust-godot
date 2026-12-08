@@ -1,0 +1,40 @@
+# ADR-0014 — Macros, métaprogrammation C++ et lints de nommage
+
+Statut : Accepté (2026-12-08)
+
+## Contexte
+Depuis le 2026-12-08, la checklist d'une unité (`port.py symbols`) contient aussi ses
+`#define` (id `#define NOM`). Beaucoup de macros et de templates C++ n'existent que pour
+le compilateur C++ ; d'autres ont un comportement qui doit être porté.
+
+## Décision
+1. **Macros avec comportement ou valeur** → portées :
+   - constante (`#define MAX_RECURSION 100`) → `pub const MAX_RECURSION` (même nom) ;
+   - macro-fonction pure (`BSWAP32(x)`) → `pub const fn BSWAP32` / `#[inline] pub fn` (même nom) ;
+   - macro qui déclare des choses ou s'utilise comme instruction (`GLOBAL_LOCK_FUNCTION`,
+     `ERR_FAIL_COND`) → `macro_rules!` exporté, nom en snake_case du nom C++
+     (`global_lock_function!`, `err_fail_cond!`), cf. ADR-0012.
+2. **Macros de plomberie de compilation** → `@godot-na` (catégorie 5 de l'ADR-0013 étendue
+   ici) avec l'équivalent Rust cité : indications d'inlining (`_ALWAYS_INLINE_` →
+   `#[inline(always)]`, `_FORCE_INLINE_` → `#[inline]`, `_NO_INLINE_` → `#[inline(never)]`),
+   attributs (`_WARN_UNUSED_` → `#[must_use]`, `_LIFETIME_BOUND_` → durées de vie,
+   `_PRINTF_FORMAT_ATTRIBUTE_*` → `format_args!`, `_ALLOW_DISCARD_` → `let _ =`), pragmas
+   d'avertissements (`GODOT_*_WARNING_*`, `*_IGNORE_DEPRECATION` → `#[allow(...)]`), sondes
+   du compilateur (`GD_HAS_FEATURE`, `GD_HAS_CPP_ATTRIBUTE`, `GD_IS_DEFINED` et ses aides →
+   `cfg!`), concaténation/stringification (`_STR`, `_MKSTR`, `GD_UNIQUE_NAME`,
+   `_GD_VARNAME_*` → `stringify!`/hygiène des macros), sélection d'implémentation de la
+   bibliothèque standard C++ (`THREADING_NAMESPACE`, `MINGW_*`).
+3. **Métaprogrammation de types** sans comportement à l'exécution (`IndexSequence`,
+   `BuildIndexSequence`, `is_fully_defined`, `STATIC_ASSERT_INCOMPLETE_TYPE`, `std_size`,
+   spécialisations `const`/`volatile` de traits de types) → `@godot-na` catégorie 2 de
+   l'ADR-0013 : Rust n'a ni types incomplets ni qualificateurs cv ; la longueur d'un
+   tableau est `.len()`.
+4. **Traits de types utilisés par le code** (ex. `is_zero_constructible`) → portés en traits
+   Rust (implémentations explicites par type, pas de spécialisation implicite).
+5. **Nommage** : le nommage mécanique de l'ADR-0005 garde les noms C++ (`MIN`, `SIGN`,
+   `_global_mutex`) ; les lints `non_snake_case`, `non_upper_case_globals` et
+   `non_camel_case_types` sont donc autorisés au niveau du workspace.
+
+## Extension de l'ADR-0013
+Catégorie 5 : « macro ou attribut de plomberie de compilation sans comportement
+observable, remplacé par la construction Rust citée (liste ci-dessus) ».

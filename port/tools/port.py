@@ -1025,49 +1025,90 @@ def cmd_symbols(args):
             return "()"
         return f"({m.group(1)}){m.group(2)}"
 
-    def visit(node, scope):
+    FUNC_KINDS = ("CXXMethodDecl", "FunctionDecl", "CXXConstructorDecl", "CXXDestructorDecl", "CXXConversionDecl", "FunctionTemplateDecl")
+
+    def spec_name(node, f):
+        """`X<args>` for an explicit/partial specialization, read from the source line."""
+        line = node.get("loc", {}).get("line") or node.get("range", {}).get("begin", {}).get("line")
+        name = node.get("name")
+        if f and line:
+            try:
+                text = Path(f).read_text(encoding="utf-8", errors="replace").splitlines()[line - 1]
+                m = re.search(re.escape(name) + r"\s*<", text)
+                if m:
+                    k, depth = m.end(), 1
+                    while k < len(text) and depth:
+                        depth += {"<": 1, ">": -1}.get(text[k], 0)
+                        k += 1
+                    return re.sub(r"\s+", " ", text[m.start() : k])
+            except Exception:
+                pass
+        return f"{name}<specialization@L{line}>"
+
+    def is_instantiation(node, f):
+        """`template class X<T>;` / `extern template class X<T>;` (not `template <> class X<T> {...}`)."""
+        line = node.get("loc", {}).get("line") or node.get("range", {}).get("begin", {}).get("line")
+        if not (f and line):
+            return False
+        try:
+            text = Path(f).read_text(encoding="utf-8", errors="replace").splitlines()[line - 1]
+        except Exception:
+            return False
+        return re.match(r"\s*(extern\s+)?template\s+(class|struct)\b", text) is not None
+
+    def visit(node, scope, record=True, parent_kind=None):
+        """Walk EVERY node in output order (clang elides unchanged file names, so
+        skipping a subtree would corrupt the location replay); `record` says
+        whether declarations found here belong to the checklist."""
         kind = node.get("kind")
         f = loc_file(node)
         name = node.get("name")
-        inside = f in abs_unit
-        if node.get("isImplicit"):
-            return
-        if kind in ("NamespaceDecl",):
-            for c in node.get("inner", []):
-                visit(c, scope + [name or "(anon)"])
-            return
-        if kind in ("CXXRecordDecl", "ClassTemplateDecl", "EnumDecl") and name:
-            q = "::".join(scope + [name])
-            if inside and (node.get("completeDefinition") or kind != "CXXRecordDecl"):
-                symbols[q] = {"id": q, "kind": kind.replace("Decl", "").lower()}
-            for c in node.get("inner", []):
-                if kind == "ClassTemplateDecl" and c.get("kind") == "CXXRecordDecl" and c.get("name") == name:
-                    loc_file(c)  # keep the location replay in output order
-                    for cc in c.get("inner", []):
-                        visit(cc, scope + [name])
-                    continue
-                visit(c, scope + [name])
-            return
-        if kind in ("CXXMethodDecl", "FunctionDecl", "CXXConstructorDecl", "CXXDestructorDecl", "CXXConversionDecl", "FunctionTemplateDecl") and name:
-            q = "::".join(scope + [name])
-            # out-of-line definitions carry their own qualified scope only in the
-            # declaration; keep the declaration site (inside unit files)
-            if kind == "FunctionTemplateDecl":
-                inner = [c for c in node.get("inner", []) if c.get("kind") in ("FunctionDecl", "CXXMethodDecl", "CXXConstructorDecl")]
-                s = sig(inner[0]) if inner else "()"
+        inside = record and f in abs_unit and not node.get("isImplicit")
+        children = node.get("inner", [])
+        child_scope, child_record = scope, record and not node.get("isImplicit")
+        if kind == "NamespaceDecl":
+            child_scope = scope + [name or "(anon)"]
+        elif kind == "ClassTemplateSpecializationDecl":
+            # implicit instantiation (child of the template) or explicit
+            # instantiation (`template class X<T>;`, has previousDecl): same code as
+            # the template -> not new symbols. Explicit full specialization -> symbol.
+            if parent_kind == "ClassTemplateDecl" or node.get("previousDecl") or not node.get("completeDefinition") or is_instantiation(node, f):
+                child_record = False
             else:
-                s = sig(node)
-            if inside and not node.get("previousDecl"):
-                ident = f"{q}{s}"
+                q = "::".join(scope + [spec_name(node, f)])
+                if inside:
+                    symbols[q] = {"id": q, "kind": "specialization"}
+                child_scope = scope + [spec_name(node, f)]
+        elif kind == "ClassTemplatePartialSpecializationDecl":
+            q = "::".join(scope + [spec_name(node, f)])
+            if inside:
+                symbols[q] = {"id": q, "kind": "partial_specialization"}
+            child_scope = scope + [spec_name(node, f)]
+        elif kind in ("CXXRecordDecl", "ClassTemplateDecl", "EnumDecl") and name:
+            q = "::".join(scope + [name])
+            is_template_body = parent_kind == "ClassTemplateDecl" and kind == "CXXRecordDecl"
+            if inside and not is_template_body and (node.get("completeDefinition") or kind != "CXXRecordDecl"):
+                symbols[q] = {"id": q, "kind": kind.replace("Decl", "").lower()}
+            child_scope = scope if is_template_body else scope + [name]
+        elif kind in FUNC_KINDS and name:
+            q = "::".join(scope + [name])
+            if kind == "FunctionTemplateDecl":
+                inner = [c for c in children if c.get("kind") in FUNC_KINDS]
+                sg = sig(inner[0]) if inner else "()"
+            else:
+                sg = sig(node)
+            # declaration site only (out-of-line definitions have previousDecl)
+            if inside and not node.get("previousDecl") and parent_kind != "FunctionTemplateDecl":
+                ident = f"{q}{sg}"
                 symbols[ident] = {"id": ident, "kind": kind.replace("Decl", "").replace("CXX", "").lower()}
-            return
-        if kind in ("FieldDecl", "VarDecl", "EnumConstantDecl", "TypedefDecl", "TypeAliasDecl") and name:
+            child_record = False  # parameters, bodies, local types: not API
+        elif kind in ("FieldDecl", "VarDecl", "EnumConstantDecl", "TypedefDecl", "TypeAliasDecl") and name:
             if inside and not node.get("previousDecl"):
                 q = "::".join(scope + [name])
                 symbols[q] = {"id": q, "kind": kind.replace("Decl", "").lower()}
-            return
-        for c in node.get("inner", []):
-            visit(c, scope)
+            child_record = False
+        for c in children:
+            visit(c, child_scope, child_record, kind)
 
     for c in ast.get("inner", []):
         visit(c, [])

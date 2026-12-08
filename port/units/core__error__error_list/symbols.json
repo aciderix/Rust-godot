@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T09:32:13+00:00",
+ "generated": "2026-12-08T10:26:23+00:00",
  "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
  "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
  "symbols": [

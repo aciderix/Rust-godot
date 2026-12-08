@@ -1,0 +1,77 @@
+{
+ "generated": "2026-12-08T10:26:16+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define MINGW_STDTHREAD_REDUNDANCY_WARNING",
+   "kind": "macro"
+  },
+  {
+   "id": "#define THREADING_NAMESPACE",
+   "kind": "macro"
+  },
+  {
+   "id": "BinaryMutex",
+   "kind": "typealias"
+  },
+  {
+   "id": "Mutex",
+   "kind": "typealias"
+  },
+  {
+   "id": "MutexImpl",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "MutexImpl::StdMutexType",
+   "kind": "typealias"
+  },
+  {
+   "id": "MutexImpl::lock() const",
+   "kind": "method"
+  },
+  {
+   "id": "MutexImpl::mutex",
+   "kind": "field"
+  },
+  {
+   "id": "MutexImpl::try_lock() const",
+   "kind": "method"
+  },
+  {
+   "id": "MutexImpl::unlock() const",
+   "kind": "method"
+  },
+  {
+   "id": "MutexLock",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "MutexLock::MutexLock<MutexT>(const MutexT &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "MutexLock::_get_lock(typename std::enable_if<std::is_same<T, std::mutex>::value> *) const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "MutexLock::lock",
+   "kind": "field"
+  },
+  {
+   "id": "MutexLock::temp_relock() const",
+   "kind": "method"
+  },
+  {
+   "id": "MutexLock::temp_unlock() const",
+   "kind": "method"
+  },
+  {
+   "id": "_global_mutex",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "core/os/mutex.cpp",
+ "unit": "core/os/mutex"
+}

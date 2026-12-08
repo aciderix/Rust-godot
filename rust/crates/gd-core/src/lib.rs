@@ -7,4 +7,6 @@
 //! See `port/RULES.md` before changing anything.
 
 pub mod error;
+pub mod os;
 pub mod string;
+pub mod typedefs;

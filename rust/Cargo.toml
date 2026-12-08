@@ -17,9 +17,15 @@ repository = "https://github.com/aciderix/Rust-godot"
 gd-core = { path = "crates/gd-core" }
 gd-parity = { path = "crates/gd-parity" }
 serde_json = "1"
+lock_api = "0.4"
+parking_lot = "0.12"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
+# ADR-0005/ADR-0014: C++ names are kept mechanically (MIN, SIGN, _global_mutex, …).
+non_snake_case = "allow"
+non_upper_case_globals = "allow"
+non_camel_case_types = "allow"
 missing_debug_implementations = "allow"
 
 [workspace.lints.clippy]

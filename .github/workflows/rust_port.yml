@@ -40,3 +40,8 @@ jobs:
       - name: tests (double precision)
         working-directory: rust
         run: cargo test --workspace --features gd-core/double-precision
+      - name: clippy + tests (threads=no)
+        working-directory: rust
+        run: |
+          cargo clippy -p gd-core --all-targets --no-default-features -- -D warnings
+          cargo test -p gd-core --no-default-features

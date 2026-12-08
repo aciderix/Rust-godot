@@ -7,11 +7,15 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
-default = []
+default = ["threads"]
+# SCons `threads=yes` -> THREADS_ENABLED. Off: no-op locks (ADR-0015).
+threads = []
 # SCons `precision=double` -> real_t = f64 (REAL_T_IS_DOUBLE). Both must pass parity.
 double-precision = []
 
 [dependencies]
+lock_api.workspace = true
+parking_lot.workspace = true
 
 [dev-dependencies]
 gd-parity.workspace = true

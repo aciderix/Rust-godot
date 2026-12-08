@@ -19,7 +19,7 @@
 //! | `Dictionary` | `{"t":"Dictionary","v":[[k,v],...]}` (insertion order) |
 //! | anything else | `{"t":"<type_string>","v":"<var_to_str>"}` |
 
-use serde_json::Value;
+pub use serde_json::Value;
 use std::path::PathBuf;
 
 /// Repository root (`rust/crates/gd-parity` → `../../..`).
