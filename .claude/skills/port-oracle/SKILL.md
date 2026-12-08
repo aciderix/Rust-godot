@@ -37,13 +37,25 @@ func _init() -> void:
   (les modifier ensemble).
 - Générer : `python3 port/oracle/run.py <unit>` ; tout : `--all`.
 
-## Internes non accessibles par script
+## Code d'en-tête (inline/constexpr, tables) : oracle autonome — À PRÉFÉRER
+`port/oracle/standalone/<slug>.cpp` : petit `main()` qui inclut les VRAIS en-têtes Godot
+(et au besoin un `.cpp` moteur sans dépendance, ex. `#include "core/string/char_range.cpp"`),
+compilé avec les options exactes de la build oracle (lues dans `compile_commands.json`),
+sans relier le moteur. Écrit les goldens via `PortOracleSA::write` (`port_oracle_sa.h`,
+même encodage). Générer : `python3 port/oracle/run.py --cpp-standalone <unit>` (secondes,
+rien à recompiler ni à recommiter). Exemples : `core__math__math_funcs_binary.cpp`,
+`core__string__char_utils.cpp` (exhaustif sur 0..=0x10FFFF, encodé en plages).
+Si l'édition de liens échoue (code moteur non inline nécessaire) → module C++ ci-dessous.
+
+## Internes non accessibles par script (code non inline)
 Module C++ d'oracle dans `port/oracle/cpp_modules/port_oracle/` (compilé avec
 `custom_modules=port/oracle/cpp_modules`) : un en-tête `tests/test_oracle_<slug>.h` par unité,
 cas `TEST_CASE("[Oracle][<unit>] ..." * doctest::skip())` utilisant `PortOracle::write`
 (`tests/port_oracle.h`). Exemple : `test_oracle_core_typedefs.h`. Générer :
 `python3 port/oracle/run.py --cpp-oracle <unit>` (recompiler l'oracle après ajout d'un en-tête :
-même commande scons + `custom_modules=port/oracle/cpp_modules`, ~2 min en incrémental).
+même commande scons + `custom_modules=port/oracle/cpp_modules`, ~2 min en incrémental,
+puis `python3 port/oracle/prebuilt.py pack` et commiter le binaire : coûteux (~70 Mo dans
+l'historique git) → regrouper les ajouts au module et préférer l'oracle autonome).
 Ne jamais modifier le code moteur C++.
 
 ## Entrées qui font planter le C++

@@ -13,7 +13,12 @@ Statut : Accepté (2026-12-08)
   - scripts GDScript exécutés par le moteur C++ (`port/oracle/project/units/<slug>.gd`)
     pour tout ce qui est accessible par script ;
   - module C++ d'oracle (`port/oracle/cpp_modules/`, compilé via `custom_modules=`) pour
-    les internes non exposés.
+    les internes non exposés ;
+  - oracles C++ autonomes (`port/oracle/standalone/<slug>.cpp`, ajout du 2026-12-08) pour
+    le code d'en-tête (inline/constexpr/tables) : mêmes en-têtes et mêmes options de
+    compilation que la build oracle (`compile_commands.json`), sans relier le moteur.
+    Équivalent au module pour ce code (même source compilée à l'identique), sans
+    recompiler ni recommiter le binaire de référence.
   Encodage typé, flottants en bits IEEE (contrat dans `rust/crates/gd-parity/src/lib.rs`
   et `port/oracle/project/lib/golden.gd`). Les goldens sont commités, jamais édités.
   Les cas doivent couvrir : chemins nominaux, bornes, NaN/±0/±inf, vides, entrées

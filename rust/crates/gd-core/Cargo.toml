@@ -7,11 +7,18 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
-default = ["threads"]
+# Defaults mirror the oracle build (`target=editor`): threads + debug features.
+default = ["threads", "debug-features"]
 # SCons `threads=yes` -> THREADS_ENABLED. Off: no-op locks (ADR-0015).
 threads = []
 # SCons `precision=double` -> real_t = f64 (REAL_T_IS_DOUBLE). Both must pass parity.
 double-precision = []
+# SCons targets editor/template_debug -> DEBUG_ENABLED (off for template_release).
+debug-features = []
+# SCons `dev_build=yes` -> DEV_ENABLED.
+dev = []
+# SCons `use_precise_math_checks=yes` -> PRECISE_MATH_CHECKS.
+precise-math-checks = []
 
 [dependencies]
 lock_api.workspace = true

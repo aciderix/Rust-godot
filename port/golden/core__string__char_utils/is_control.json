@@ -1,0 +1,126 @@
+{
+  "unit": "core/string/char_utils",
+  "case": "is_control",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {
+    "t": "Array",
+    "v": [
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "0"
+              },
+              {
+                "t": "int",
+                "v": "31"
+              }
+            ]
+          },
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "127"
+              },
+              {
+                "t": "int",
+                "v": "159"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "1114112"
+              },
+              {
+                "t": "bool",
+                "v": false
+              }
+            ]
+          },
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "2097151"
+              },
+              {
+                "t": "bool",
+                "v": false
+              }
+            ]
+          },
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "2147483647"
+              },
+              {
+                "t": "bool",
+                "v": false
+              }
+            ]
+          },
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "2147483648"
+              },
+              {
+                "t": "bool",
+                "v": false
+              }
+            ]
+          },
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "4294967294"
+              },
+              {
+                "t": "bool",
+                "v": false
+              }
+            ]
+          },
+          {
+            "t": "Array",
+            "v": [
+              {
+                "t": "int",
+                "v": "4294967295"
+              },
+              {
+                "t": "bool",
+                "v": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

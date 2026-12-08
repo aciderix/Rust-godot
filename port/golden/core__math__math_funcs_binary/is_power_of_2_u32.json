@@ -1,0 +1,428 @@
+{
+  "unit": "core/math/math_funcs_binary",
+  "case": "is_power_of_2_u32",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {
+    "t": "Array",
+    "v": [
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "0"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "2"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "3"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "4"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "5"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "7"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "8"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "9"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "15"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "16"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "17"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "100"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "127"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "128"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "129"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1000"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1023"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1024"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1025"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "65535"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "65536"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "65537"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1073741823"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1073741824"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "1073741825"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "2147483647"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "2147483648"
+          },
+          {
+            "t": "bool",
+            "v": true
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "2147483649"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "4294967294"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "4294967295"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      },
+      {
+        "t": "Array",
+        "v": [
+          {
+            "t": "int",
+            "v": "2309737967"
+          },
+          {
+            "t": "bool",
+            "v": false
+          }
+        ]
+      }
+    ]
+  }
+}

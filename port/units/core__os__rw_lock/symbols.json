@@ -1,0 +1,81 @@
+{
+ "generated": "2026-12-08T12:54:57+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define MINGW_STDTHREAD_REDUNDANCY_WARNING",
+   "kind": "macro"
+  },
+  {
+   "id": "#define THREADING_NAMESPACE",
+   "kind": "macro"
+  },
+  {
+   "id": "RWLock",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RWLock::mutex",
+   "kind": "field"
+  },
+  {
+   "id": "RWLock::read_lock() const",
+   "kind": "method"
+  },
+  {
+   "id": "RWLock::read_try_lock() const",
+   "kind": "method"
+  },
+  {
+   "id": "RWLock::read_unlock() const",
+   "kind": "method"
+  },
+  {
+   "id": "RWLock::write_lock()",
+   "kind": "method"
+  },
+  {
+   "id": "RWLock::write_try_lock()",
+   "kind": "method"
+  },
+  {
+   "id": "RWLock::write_unlock()",
+   "kind": "method"
+  },
+  {
+   "id": "RWLockRead",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RWLockRead::RWLockRead(const RWLock &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RWLockRead::lock",
+   "kind": "field"
+  },
+  {
+   "id": "RWLockRead::~RWLockRead() noexcept",
+   "kind": "destructor"
+  },
+  {
+   "id": "RWLockWrite",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RWLockWrite::RWLockWrite(RWLock &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RWLockWrite::lock",
+   "kind": "field"
+  },
+  {
+   "id": "RWLockWrite::~RWLockWrite() noexcept",
+   "kind": "destructor"
+  }
+ ],
+ "translation_unit": "modules/navigation_2d/nav_link_2d.cpp",
+ "unit": "core/os/rw_lock"
+}

@@ -25,3 +25,20 @@ standard Rust n'expose ni mutex réentrant ni `lock`/`unlock` bruts.
   sans effet, `try_lock()` renvoie `true`, exactement comme la branche `#else` du C++.
 - L'équité/l'ordonnancement ne sont pas observables par contrat (ni garantis par
   `std::mutex`) : non vérifiés.
+
+## Complément — `RWLock` (core/os/rw_lock, 2026-12-08)
+- `std::shared_mutex` → `parking_lot::RawRwLock`. Le C++ n'a **pas** de branche sans
+  threads pour `RWLock` : le verrou est réel quelle que soit la feature `threads`.
+- Lecteurs récursifs : sur la plateforme de référence (Linux/glibc), `std::shared_mutex`
+  est un `pthread_rwlock` à préférence lecteurs : un thread qui reprend un verrou de
+  lecture ne bloque jamais, même si un écrivain attend. Le Rust utilise
+  `lock_shared_recursive` / `try_lock_shared_recursive` pour garder cette propriété (le
+  verrou équitable de `parking_lot` bloquerait sinon le lecteur récursif derrière l'écrivain).
+- Usages indéfinis détectables → panique : `write_lock` par le thread qui détient déjà
+  l'écriture, `read_lock` par le thread écrivain, `write_unlock` par un thread qui ne
+  détient pas l'écriture, `read_unlock` sans aucun lecteur. `read_try_lock` /
+  `write_try_lock` par le thread écrivain renvoient `false` (comme glibc : `EBUSY`/`EDEADLK`).
+  `write_lock` par un thread qui détient une lecture reste un interblocage, comme en C++
+  (le détecter exigerait un registre par thread des lectures en cours).
+- `write_lock`/`write_unlock` prennent `&self` (le C++ les déclare non-`const` : simple
+  constance, sans effet observable ; en Rust le partage entre threads passe par `&`).

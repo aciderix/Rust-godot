@@ -1,0 +1,65 @@
+{
+ "generated": "2026-12-08T12:54:32+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Math::closest_power_of_2(uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::closest_power_of_2(uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::floor_log2(T)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Math::get_num_bits(T)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Math::get_shift_from_power_of_2(uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::get_shift_from_power_of_2(uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_power_of_2(const T)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Math::nearest_power_of_2_templated(T)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Math::nearest_shift(uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::nearest_shift(uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::next_power_of_2(uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::next_power_of_2(uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::previous_power_of_2(uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::previous_power_of_2(uint64_t)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/templates/a_hash_map.cpp",
+ "unit": "core/math/math_funcs_binary"
+}

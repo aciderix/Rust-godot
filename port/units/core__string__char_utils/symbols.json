@@ -1,0 +1,153 @@
+{
+ "generated": "2026-12-08T12:54:44+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define BSEARCH_CHAR_RANGE",
+   "kind": "macro"
+  },
+  {
+   "id": "CharRange",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "CharRange::end",
+   "kind": "field"
+  },
+  {
+   "id": "CharRange::start",
+   "kind": "field"
+  },
+  {
+   "id": "hex_char_table_lower",
+   "kind": "var"
+  },
+  {
+   "id": "hex_char_table_upper",
+   "kind": "var"
+  },
+  {
+   "id": "is_ascii_alphabet_char(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_ascii_alphanumeric_char(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_ascii_identifier_char(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_ascii_lower_case(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_ascii_upper_case(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_binary_digit(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_control(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_digit(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_hex_digit(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_hyphen(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_linebreak(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_punct(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_symbol(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_underscore(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_unicode_identifier_continue(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_unicode_identifier_start(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_unicode_letter(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_unicode_lower_case(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_unicode_upper_case(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "is_whitespace(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "lowercase_letter",
+   "kind": "var"
+  },
+  {
+   "id": "lowercase_letter_size",
+   "kind": "var"
+  },
+  {
+   "id": "unicode_letter",
+   "kind": "var"
+  },
+  {
+   "id": "unicode_letter_size",
+   "kind": "var"
+  },
+  {
+   "id": "uppercase_letter",
+   "kind": "var"
+  },
+  {
+   "id": "uppercase_letter_size",
+   "kind": "var"
+  },
+  {
+   "id": "xid_continue",
+   "kind": "var"
+  },
+  {
+   "id": "xid_continue_size",
+   "kind": "var"
+  },
+  {
+   "id": "xid_start",
+   "kind": "var"
+  },
+  {
+   "id": "xid_start_size",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "drivers/unix/os_unix.cpp",
+ "unit": "core/string/char_utils"
+}

@@ -24,8 +24,12 @@ Build double précision (pour `real_t` = f64) : ajouter `precision=double`, puis
 - `project/` : projet Godot minimal ; `project/lib/golden.gd` = encodeur des goldens
   (contrat partagé avec `rust/crates/gd-parity`).
 - `project/units/<slug>.gd` : un script d'oracle par unité (SceneTree, `--script`).
-- `cpp_modules/` : (à créer) module C++ d'oracle pour les internes non exposés aux
-  scripts, compilé avec `custom_modules=port/oracle/cpp_modules`.
-- `run.py` : exécute les scripts (`run.py <unit>`, `--all`) ou les doctests d'origine
-  (`--cpp-tests "[Tag]*"`).
+- `cpp_modules/port_oracle/` : module C++ d'oracle pour les internes non exposés aux
+  scripts, compilé avec `custom_modules=port/oracle/cpp_modules` (`run.py --cpp-oracle <unit>`).
+- `standalone/` : oracles C++ autonomes pour le code d'en-tête (inline/constexpr/tables) :
+  un `main()` par unité incluant les vrais en-têtes, compilé avec les options de la build
+  oracle tirées de `compile_commands.json`, sans relier le moteur
+  (`run.py --cpp-standalone <unit>`). Préférés au module : pas de recompilation du moteur.
+- `run.py` : exécute les scripts (`run.py <unit>`, `--all`), les doctests d'origine
+  (`--cpp-tests "[Tag]*"`), le module (`--cpp-oracle`) ou les oracles autonomes (`--cpp-standalone`).
 - Sorties : `port/golden/<slug>/<cas>.json` (commitées, jamais éditées).

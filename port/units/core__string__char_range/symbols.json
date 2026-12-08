@@ -1,0 +1,8 @@
+{
+ "generated": "2026-12-08T13:00:36+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [],
+ "translation_unit": "core/string/char_range.cpp",
+ "unit": "core/string/char_range"
+}

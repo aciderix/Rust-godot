@@ -90,10 +90,10 @@ impl_sign_value!(float: f32, f64);
 /// `p_value > 0 ? +1 : (p_value < 0 ? -1 : 0)` — NaN and -0.0 give +0.
 // @godot-symbol: SIGN(const T)
 #[inline(always)]
-pub fn SIGN<T: SignValue>(p_value: T) -> T {
-    if p_value > T::ZERO {
+pub fn SIGN<T: SignValue>(value: T) -> T {
+    if value > T::ZERO {
         T::ONE
-    } else if p_value < T::ZERO {
+    } else if value < T::ZERO {
         T::NEG_ONE
     } else {
         T::ZERO
@@ -103,27 +103,27 @@ pub fn SIGN<T: SignValue>(p_value: T) -> T {
 /// `p_left < p_right ? p_left : p_right`.
 // @godot-symbol: MIN(const T, const T2)
 #[inline(always)]
-pub fn MIN<T: PartialOrd>(p_left: T, p_right: T) -> T {
-    if p_left < p_right { p_left } else { p_right }
+pub fn MIN<T: PartialOrd>(left: T, right: T) -> T {
+    if left < right { left } else { right }
 }
 
 /// `p_left > p_right ? p_left : p_right`.
 // @godot-symbol: MAX(const T, const T2)
 #[inline(always)]
-pub fn MAX<T: PartialOrd>(p_left: T, p_right: T) -> T {
-    if p_left > p_right { p_left } else { p_right }
+pub fn MAX<T: PartialOrd>(left: T, right: T) -> T {
+    if left > right { left } else { right }
 }
 
 /// `p_value < p_min ? p_min : (p_value > p_max ? p_max : p_value)`.
 // @godot-symbol: CLAMP(const T, const T2, const T3)
 #[inline(always)]
-pub fn CLAMP<T: PartialOrd>(p_value: T, p_min: T, p_max: T) -> T {
-    if p_value < p_min {
-        p_min
-    } else if p_value > p_max {
-        p_max
+pub fn CLAMP<T: PartialOrd>(value: T, min: T, max: T) -> T {
+    if value < min {
+        min
+    } else if value > max {
+        max
     } else {
-        p_value
+        value
     }
 }
 
@@ -154,7 +154,7 @@ pub const fn BSWAP64(x: u64) -> u64 {
 /// A strict weak ordering used by sorted containers (`Map`, `List::sort`, …).
 /// C++ passes comparator *types* as template parameters; Rust uses this trait.
 pub trait Compare<T: ?Sized> {
-    fn compare(&self, p_a: &T, p_b: &T) -> bool;
+    fn compare(&self, a: &T, b: &T) -> bool;
 }
 
 /// `template <typename T> struct Comparator` — the default comparator, `p_a < p_b`.
@@ -184,8 +184,8 @@ impl<T: ?Sized> Copy for Comparator<T> {}
 impl<T: PartialOrd + ?Sized> Compare<T> for Comparator<T> {
     // @godot-symbol: Comparator::operator()(const T &, const T &) const
     #[inline(always)]
-    fn compare(&self, p_a: &T, p_b: &T) -> bool {
-        p_a < p_b
+    fn compare(&self, a: &T, b: &T) -> bool {
+        a < b
     }
 }
 
@@ -258,6 +258,10 @@ pub const fn unlikely(x: bool) -> bool {
 pub const fn CAST_INT_TO_UCHAR_PTR(ptr: usize) -> *mut u8 {
     core::ptr::without_provenance_mut(ptr)
 }
+
+/// C++ `char32_t` (a builtin type, not a typedefs.h symbol): Godot strings are
+/// arrays of arbitrary 32-bit values, so this is `u32`, not Rust `char`.
+pub type char32_t = u32;
 
 /// Limit the depth of recursive algorithms when dealing with Array/Dictionary.
 // @godot-symbol: #define MAX_RECURSION

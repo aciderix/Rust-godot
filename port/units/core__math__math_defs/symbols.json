@@ -1,0 +1,277 @@
+{
+ "generated": "2026-12-08T12:54:25+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define MATH_CHECKS",
+   "kind": "macro"
+  },
+  {
+   "id": "#define USEC_TO_SEC",
+   "kind": "macro"
+  },
+  {
+   "id": "CMP_EPSILON",
+   "kind": "var"
+  },
+  {
+   "id": "CMP_EPSILON2",
+   "kind": "var"
+  },
+  {
+   "id": "CMP_NORMALIZE_TOLERANCE",
+   "kind": "var"
+  },
+  {
+   "id": "CMP_POINT_IN_PLANE_EPSILON",
+   "kind": "var"
+  },
+  {
+   "id": "ClockDirection",
+   "kind": "enum"
+  },
+  {
+   "id": "ClockDirection::CLOCKWISE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "ClockDirection::COUNTERCLOCKWISE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Corner",
+   "kind": "enum"
+  },
+  {
+   "id": "Corner::CORNER_BOTTOM_LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Corner::CORNER_BOTTOM_RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Corner::CORNER_TOP_LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Corner::CORNER_TOP_RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "EulerOrder",
+   "kind": "enum"
+  },
+  {
+   "id": "EulerOrder::XYZ",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "EulerOrder::XZY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "EulerOrder::YXZ",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "EulerOrder::YZX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "EulerOrder::ZXY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "EulerOrder::ZYX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HorizontalAlignment",
+   "kind": "enum"
+  },
+  {
+   "id": "HorizontalAlignment::HORIZONTAL_ALIGNMENT_CENTER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HorizontalAlignment::HORIZONTAL_ALIGNMENT_FILL",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HorizontalAlignment::HORIZONTAL_ALIGNMENT_LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HorizontalAlignment::HORIZONTAL_ALIGNMENT_RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment",
+   "kind": "enum"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_BASELINE_TO",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_BOTTOM",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_BOTTOM_TO",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_CENTER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_CENTER_TO",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_IMAGE_MASK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_TEXT_MASK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_TOP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_TOP_TO",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_TO_BASELINE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_TO_BOTTOM",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_TO_CENTER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InlineAlignment::INLINE_ALIGNMENT_TO_TOP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Math::E",
+   "kind": "var"
+  },
+  {
+   "id": "Math::INF",
+   "kind": "var"
+  },
+  {
+   "id": "Math::LN2",
+   "kind": "var"
+  },
+  {
+   "id": "Math::NaN",
+   "kind": "var"
+  },
+  {
+   "id": "Math::PI",
+   "kind": "var"
+  },
+  {
+   "id": "Math::SQRT12",
+   "kind": "var"
+  },
+  {
+   "id": "Math::SQRT13",
+   "kind": "var"
+  },
+  {
+   "id": "Math::SQRT2",
+   "kind": "var"
+  },
+  {
+   "id": "Math::SQRT3",
+   "kind": "var"
+  },
+  {
+   "id": "Math::TAU",
+   "kind": "var"
+  },
+  {
+   "id": "Math::int_alt_t",
+   "kind": "typealias"
+  },
+  {
+   "id": "Math::uint_alt_t",
+   "kind": "typealias"
+  },
+  {
+   "id": "Orientation",
+   "kind": "enum"
+  },
+  {
+   "id": "Orientation::HORIZONTAL",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Orientation::VERTICAL",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Side",
+   "kind": "enum"
+  },
+  {
+   "id": "Side::SIDE_BOTTOM",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Side::SIDE_LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Side::SIDE_RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Side::SIDE_TOP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "UNIT_EPSILON",
+   "kind": "var"
+  },
+  {
+   "id": "VerticalAlignment",
+   "kind": "enum"
+  },
+  {
+   "id": "VerticalAlignment::VERTICAL_ALIGNMENT_BOTTOM",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "VerticalAlignment::VERTICAL_ALIGNMENT_CENTER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "VerticalAlignment::VERTICAL_ALIGNMENT_FILL",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "VerticalAlignment::VERTICAL_ALIGNMENT_TOP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "real_t",
+   "kind": "typedef"
+  }
+ ],
+ "translation_unit": "core/variant/variant_pools.cpp",
+ "unit": "core/math/math_defs"
+}

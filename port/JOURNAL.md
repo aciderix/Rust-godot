@@ -66,3 +66,29 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
 - Prochaine étape : `python3 port/tools/port.py next` — core étape 0–3 (error_macros,
   math_defs, char_utils, pair, bit_field, sort_list, rw_lock, …) ; ADR posmod(INT64_MIN,-1)
   avant `core/math/math_funcs`.
+
+## 2026-12-08 — session initiale (suite 2) — étape 2 du core, oracle C++ autonome
+- **verified** (8 unités au total) : `core/math/math_defs`, `core/math/math_funcs_binary`,
+  `core/string/char_utils`, `core/string/char_range`, `core/os/rw_lock` (+ typedefs, mutex,
+  error_list re-vérifiés après renommage des paramètres `p_x` → `x`, ADR-0005).
+- Nouveau : **oracle C++ autonome** `port/oracle/standalone/` + `run.py --cpp-standalone <unit>`
+  (en-têtes réels, options exactes de `compile_commands.json`, pas d'édition de liens du
+  moteur, quelques secondes). À préférer pour tout code d'en-tête ; le module C++ coûte une
+  recompilation + ~70 Mo de binaire recommité. ADR-0003, skill `port-oracle`, README à jour.
+- Nouveau : `port/BUILD_OPTIONS.md` (ADR-0011) ; features gd-core `debug-features`
+  (DEBUG_ENABLED, défaut comme l'oracle editor), `dev`, `precise-math-checks`.
+- Nouveau : `port/tools/gen/char_range_rs.py` génère `string/char_range.rs` depuis le C++ ;
+  le test `core__string__char_range` re-parse le C++ et prouve l'égalité des tables.
+- Constats oracle (reproduits à l'identique en Rust) : `nearest_shift(1<<63) == 0` (le bit de
+  poids fort n'est jamais testé), `closest_power_of_2(u64::MAX) == 0`, `floor_log2(1) == 1`
+  et `floor_log2(x) == x` pour x < 2 (négatifs compris), `is_power_of_2` sur int8/int16
+  calcule en `int` (promotion) : `is_power_of_2(INT8_MIN) == false`.
+- Décisions : `Math::` C++ = module façade `gd_core::math::Math` (ré-exporte les unités qui
+  étendent l'espace de noms) ; `char32_t` = `u32` (`gd_core::typedefs::char32_t`), jamais
+  `char` ; enum C++ à valeurs dupliquées (`InlineAlignment`) = newtype `#[repr(transparent)]`
+  + constantes associées ; ADR-0015 complété pour `RWLock` (lecteurs récursifs comme glibc).
+- Prochaine étape : fin de l'étape 2 (`core/templates/{bit_field, pair, sort_list}`), puis
+  étape 3 (`math/math_funcs` — ADR posmod(INT64_MIN,-1) d'abord —, `os/memory`,
+  `os/{safe_binary_mutex, semaphore, thread_safe}`, `templates/{safe_refcount, self_list,
+  sort_array, span}`, `input/input_enums`). `core/error/error_macros` dépend de
+  ustring/os/logger : à faire avec le cycle core (ROADMAP §3).
