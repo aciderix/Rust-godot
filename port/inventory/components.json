@@ -193,7 +193,7 @@
  "core/math": {
   "api_items": 1040,
   "component": "core/math",
-  "cpp_test_files": 22,
+  "cpp_test_files": 23,
   "crate_group": 0,
   "deps": {
    "core/_root": 5,
@@ -217,7 +217,7 @@
  "core/object": {
   "api_items": 275,
   "component": "core/object",
-  "cpp_test_files": 5,
+  "cpp_test_files": 6,
   "crate_group": 0,
   "deps": {
    "core/_root": 4,
@@ -333,7 +333,7 @@
  "core/variant": {
   "api_items": 41,
   "component": "core/variant",
-  "cpp_test_files": 5,
+  "cpp_test_files": 6,
   "crate_group": 0,
   "deps": {
    "core/_root": 7,
@@ -2019,7 +2019,7 @@
  "modules/dds": {
   "api_items": 0,
   "component": "modules/dds",
-  "cpp_test_files": 0,
+  "cpp_test_files": 1,
   "crate_group": 43,
   "deps": {
    "core/io": 8,
@@ -2141,7 +2141,7 @@
  "modules/gdscript": {
   "api_items": 36,
   "component": "modules/gdscript",
-  "cpp_test_files": 2,
+  "cpp_test_files": 5,
   "crate_group": 6,
   "deps": {
    "core/_root": 6,
@@ -2218,7 +2218,7 @@
  "modules/gltf": {
   "api_items": 293,
   "component": "modules/gltf",
-  "cpp_test_files": 1,
+  "cpp_test_files": 4,
   "crate_group": 12,
   "deps": {
    "core/_root": 1,
@@ -3663,7 +3663,7 @@
  "modules/zip": {
   "api_items": 20,
   "component": "modules/zip",
-  "cpp_test_files": 0,
+  "cpp_test_files": 1,
   "crate_group": 59,
   "deps": {
    "core/error": 1,
@@ -3963,7 +3963,7 @@
  "scene/2d": {
   "api_items": 842,
   "component": "scene/2d",
-  "cpp_test_files": 8,
+  "cpp_test_files": 9,
   "crate_group": 5,
   "deps": {
    "core/config": 33,
@@ -3993,7 +3993,7 @@
  "scene/3d": {
   "api_items": 2105,
   "component": "scene/3d",
-  "cpp_test_files": 10,
+  "cpp_test_files": 11,
   "crate_group": 5,
   "deps": {
    "core/config": 46,
@@ -4215,7 +4215,7 @@
  "scene/resources": {
   "api_items": 2486,
   "component": "scene/resources",
-  "cpp_test_files": 20,
+  "cpp_test_files": 21,
   "crate_group": 5,
   "deps": {
    "core/_root": 6,

@@ -244,6 +244,7 @@ GDSOFTCLASS_RE = re.compile(r"\bGDSOFTCLASS\s*\(\s*(\w+)\s*,\s*(\w+)\s*\)")
 TYPE_DECL_RE = re.compile(r"^\s*(?:struct|class)\s+(?:\[\[nodiscard\]\]\s+)?(?:_NO_DISCARD_\s+)?(?:GODOT_\w+\s+)?(\w+)\s*(?:final\s*)?[:{]", re.M)
 
 
+GENERIC_TEST_TAGS = {"SceneTree", "Node", "Editor", "Modules", "Oracle", "Viewport", "Object"}
 GUARD_TOKENS = ("TOOLS_ENABLED", "TESTS_ENABLED", "DEBUG_ENABLED", "MODULE_", "_ENABLED")
 COND_RE = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
 
@@ -460,7 +461,13 @@ def cmd_scan(args):
         )
         del u["types"]
 
-    # --- tests: map each C++ test file to units
+    # --- tests: map each C++ test file to units (heuristics + port/test_map.toml overrides)
+    try:
+        import tomllib
+
+        test_overrides = tomllib.loads(read_text(PORT / "test_map.toml")).get("files", {})
+    except Exception:
+        test_overrides = {}
     unit_by_basename = defaultdict(list)
     for u in units:
         unit_by_basename[os.path.basename(u)].append(u)
@@ -485,6 +492,24 @@ def cmd_scan(args):
                 if name in os.path.basename(iu) or os.path.basename(iu) in name:
                     targets.append(iu)
                     break
+        if not targets:
+            # map "[ClassName] ..." tags to the unit declaring that class
+            for case in t["test_cases"]:
+                for tag in re.findall(r"\[([A-Za-z0-9_]+)\]", case):
+                    if tag in GENERIC_TEST_TAGS:
+                        continue
+                    owner = class_owner.get(tag)
+                    if owner:
+                        targets.append(owner)
+        if not targets:
+            normal = name.replace("_", "")
+            for iu in inc_units:
+                if os.path.basename(iu).replace("_", "") == normal:
+                    targets.append(iu)
+        manual = test_overrides.get(t["file"])
+        if manual is not None:
+            targets = list(manual)
+            t["override"] = True
         t["units"] = sorted(set(targets))
         del t["includes"]
     for u in units.values():
@@ -622,6 +647,7 @@ def cmd_scan(args):
         "doc_classes": len(docs),
         "doc_api_items": sum(d["methods"] + d["members"] + d["signals"] + d["constants"] + d["operators"] + d["constructors"] for d in docs.values()),
         "unmapped_doc_classes": sorted(unmapped_docs),
+        "unmapped_cpp_tests": sorted(t["file"] for t in tests if not t["units"] and t["test_cases"] and not t.get("override")),
         "thirdparty_libs": len(tp_libs),
         "thirdparty_loc": sum(v["loc"] for v in tp_libs.values()),
         "gdscript_script_tests": len(list((ROOT / "modules/gdscript/tests/scripts").rglob("*.gd"))),
@@ -1164,6 +1190,12 @@ def build_status(units, state):
             n, loc, v = layers[l]
             A(f"| {l} | {n} | {loc:,} | {v:,} | `{bar(v / (loc or 1))}` {100 * v / (loc or 1):.1f}% |")
     A("")
+    if summary.get("unmapped_cpp_tests"):
+        A("## ⚠ C++ test files mapped to no unit (fix port/test_map.toml)")
+        A("")
+        for f in summary["unmapped_cpp_tests"]:
+            A(f"- `{f}`")
+        A("")
     # active work
     active = [u for u in units if state[u]["status"] in ("claimed", "in_progress", "ported")]
     A("## Active work")
@@ -1321,6 +1353,8 @@ def cmd_check(args):
     units = load_inventory()
     state, bad, rust = derive(units)
     errors = list(bad)
+    for f in load_json(INV / "summary.json", {}).get("unmapped_cpp_tests", []):
+        errors.append(f"C++ test file {f} is mapped to no unit: add it to port/test_map.toml")
     # claims must reference real units
     for u, c in load_claims().items():
         if u not in units:

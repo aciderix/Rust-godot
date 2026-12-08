@@ -13,13 +13,17 @@
  {
   "file": "modules/dds/tests/test_dds.h",
   "loc": 148,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "[SceneTree][DDSSaver] Save DDS - Save valid image with mipmap",
    "[SceneTree][DDSSaver] Save DDS - Save valid image with BPTC and S3TC compression",
    "[SceneTree][DDSSaver] Save DDS - Save valid uncompressed image"
   ],
-  "units": []
+  "units": [
+   "modules/dds/image_saver_dds",
+   "modules/dds/texture_loader_dds"
+  ]
  },
  {
   "file": "modules/enet/tests/test_enet_multiplayer_peer.h",
@@ -57,16 +61,21 @@
    "[Modules][GDScript] Validate built-in API",
    "[Modules][GDScript] Validate multi-line string error positions"
   ],
-  "units": []
+  "units": [
+   "modules/gdscript/gdscript"
+  ]
  },
  {
   "file": "modules/gdscript/tests/test_completion.h",
   "loc": 234,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "[Editor] Check suggestion list"
   ],
-  "units": []
+  "units": [
+   "modules/gdscript/gdscript_editor"
+  ]
  },
  {
   "file": "modules/gdscript/tests/test_gdscript.cpp",
@@ -89,6 +98,7 @@
  {
   "file": "modules/gdscript/tests/test_lsp.h",
   "loc": 492,
+  "override": true,
   "subcases": 15,
   "test_cases": [
    "[workspace][resolve_symbol]",
@@ -96,7 +106,9 @@
    "BBCode to markdown conversion",
    "get_symbol_name_under_position"
   ],
-  "units": []
+  "units": [
+   "modules/gdscript/language_server/gdscript_workspace"
+  ]
  },
  {
   "file": "modules/gltf/tests/test_gltf.h",
@@ -108,25 +120,32 @@
  {
   "file": "modules/gltf/tests/test_gltf_emissive.h",
   "loc": 54,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "[SceneTree][Node] GLTF emissiveTexture without emissiveFactor uses white emission"
   ],
-  "units": []
+  "units": [
+   "modules/gltf/gltf_document"
+  ]
  },
  {
   "file": "modules/gltf/tests/test_gltf_extras.h",
   "loc": 143,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "[SceneTree][Node] GLTF test mesh and material meta export and import",
    "[SceneTree][Node] GLTF test skeleton and bone export and import"
   ],
-  "units": []
+  "units": [
+   "modules/gltf/gltf_document"
+  ]
  },
  {
   "file": "modules/gltf/tests/test_gltf_images.h",
   "loc": 142,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "[SceneTree][Node] Export GLTF with external texture and import",
@@ -134,7 +153,9 @@
    "[SceneTree][Node][Editor] Import GLTF with texture outside of res:// directory",
    "[SceneTree][Node][Editor] Import GLTF with embedded texture, check how it got extracted"
   ],
-  "units": []
+  "units": [
+   "modules/gltf/gltf_document"
+  ]
  },
  {
   "file": "modules/gridmap/tests/test_grid_map.h",
@@ -316,7 +337,10 @@
    "[ZIPPacker] no compression",
    "[ZIPReader] read files"
   ],
-  "units": []
+  "units": [
+   "modules/zip/zip_packer",
+   "modules/zip/zip_reader"
+  ]
  },
  {
   "file": "tests/compatibility_test/src/compat_checker.c",
@@ -847,7 +871,9 @@
    "[AStar3D] Add/Remove",
    "[AStar3D] Path from disabled point is empty"
   ],
-  "units": []
+  "units": [
+   "core/math/a_star"
+  ]
  },
  {
   "file": "tests/core/math/test_basis.cpp",
@@ -1395,6 +1421,7 @@
  {
   "file": "tests/core/object/test_placeholder_script_instance.cpp",
   "loc": 212,
+  "override": true,
   "subcases": 3,
   "test_cases": [
    "Setting a property of a valid script must change its value.",
@@ -1403,7 +1430,9 @@
    "Setting a property of an invalid script must change its value.",
    "Updating the scripts default values."
   ],
-  "units": []
+  "units": [
+   "core/object/script_language"
+  ]
  },
  {
   "file": "tests/core/object/test_undo_redo.cpp",
@@ -1925,6 +1954,7 @@
  {
   "file": "tests/core/test_validate_testing.cpp",
   "loc": 163,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "Always pass",
@@ -2096,11 +2126,14 @@
  {
   "file": "tests/core/variant/test_variant_initialization.cpp",
   "loc": 530,
+  "override": true,
   "subcases": 37,
   "test_cases": [
    "[VariantInitialization] change_and_reset"
   ],
-  "units": []
+  "units": [
+   "core/variant/variant"
+  ]
  },
  {
   "file": "tests/core/variant/test_variant_utility.cpp",
@@ -2873,6 +2906,7 @@
  {
   "file": "tests/scene/test_path_follow_2d.cpp",
   "loc": 203,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "[SceneTree][PathFollow2D] Sampling with progress ratio",
@@ -2882,11 +2916,14 @@
    "[SceneTree][PathFollow2D] Progress ratio out of range",
    "[SceneTree][PathFollow2D] Progress out of range"
   ],
-  "units": []
+  "units": [
+   "scene/2d/path_2d"
+  ]
  },
  {
   "file": "tests/scene/test_path_follow_3d.cpp",
   "loc": 268,
+  "override": true,
   "subcases": 0,
   "test_cases": [
    "[SceneTree][PathFollow3D] Sampling with progress ratio",
@@ -2897,7 +2934,9 @@
    "[SceneTree][PathFollow3D] Calculate forward vector",
    "[SceneTree][PathFollow3D] Calculate forward vector with degenerate curves"
   ],
-  "units": []
+  "units": [
+   "scene/3d/path_3d"
+  ]
  },
  {
   "file": "tests/scene/test_physics_material.cpp",
@@ -2917,6 +2956,7 @@
  {
   "file": "tests/scene/test_primitives.cpp",
   "loc": 743,
+  "override": true,
   "subcases": 53,
   "test_cases": [
    "[SceneTree][Primitive][Capsule] Capsule Primitive",
@@ -2931,7 +2971,9 @@
    "[SceneTree][Primitive][RibbonTrail] RibbonTrail Primitive",
    "[SceneTree][Primitive][Text] Text Primitive"
   ],
-  "units": []
+  "units": [
+   "scene/resources/3d/primitive_meshes"
+  ]
  },
  {
   "file": "tests/scene/test_reference_rect.cpp",

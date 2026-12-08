@@ -5185,7 +5185,9 @@
    "AStar3D"
   ],
   "component": "core/math",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "tests/core/math/test_astar.cpp"
+  ],
   "deps": [
    "core/math/geometry_3d",
    "core/object/class_db",
@@ -7792,7 +7794,9 @@
    "ScriptLanguage"
   ],
   "component": "core/object",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "tests/core/object/test_placeholder_script_instance.cpp"
+  ],
   "deps": [
    "core/config/engine",
    "core/config/project_settings",
@@ -11664,7 +11668,8 @@
   "classes": [],
   "component": "core/variant",
   "cpp_tests": [
-   "tests/core/variant/test_variant.cpp"
+   "tests/core/variant/test_variant.cpp",
+   "tests/core/variant/test_variant_initialization.cpp"
   ],
   "deps": [
    "core/core_string_names",
@@ -46613,7 +46618,9 @@
   "api_items": 0,
   "classes": [],
   "component": "modules/dds",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "modules/dds/tests/test_dds.h"
+  ],
   "deps": [
    "core/io/file_access",
    "core/io/image",
@@ -46705,7 +46712,9 @@
    "ResourceFormatDDS"
   ],
   "component": "modules/dds",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "modules/dds/tests/test_dds.h"
+  ],
   "deps": [
    "core/io/file_access",
    "core/io/file_access_memory",
@@ -47914,6 +47923,7 @@
   ],
   "component": "modules/gdscript",
   "cpp_tests": [
+   "modules/gdscript/tests/gdscript_test_runner_suite.h",
    "modules/gdscript/tests/test_gdscript.cpp",
    "modules/gdscript/tests/test_gdscript.h"
   ],
@@ -48372,7 +48382,9 @@
   "api_items": 0,
   "classes": [],
   "component": "modules/gdscript",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "modules/gdscript/tests/test_completion.h"
+  ],
   "deps": [
    "core/config/engine",
    "core/config/project_settings",
@@ -49315,7 +49327,9 @@
    "GDScriptWorkspace"
   ],
   "component": "modules/gdscript",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "modules/gdscript/tests/test_lsp.h"
+  ],
   "deps": [
    "core/config/project_settings",
    "core/error/error_macros",
@@ -50526,6 +50540,9 @@
   ],
   "component": "modules/gltf",
   "cpp_tests": [
+   "modules/gltf/tests/test_gltf_emissive.h",
+   "modules/gltf/tests/test_gltf_extras.h",
+   "modules/gltf/tests/test_gltf_images.h",
    "tests/scene/test_gltf_document.cpp"
   ],
   "deps": [
@@ -75361,7 +75378,9 @@
    "ZIPPacker"
   ],
   "component": "modules/zip",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "modules/zip/tests/test_zip.h"
+  ],
   "deps": [
    "core/io/file_access",
    "core/io/zip_io",
@@ -75414,7 +75433,9 @@
    "ZIPReader"
   ],
   "component": "modules/zip",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "modules/zip/tests/test_zip.h"
+  ],
   "deps": [
    "core/error/error_macros",
    "core/io/file_access",
@@ -92926,7 +92947,8 @@
   ],
   "component": "scene/2d",
   "cpp_tests": [
-   "tests/scene/test_path_2d.cpp"
+   "tests/scene/test_path_2d.cpp",
+   "tests/scene/test_path_follow_2d.cpp"
   ],
   "deps": [
    "core/config/engine",
@@ -96628,7 +96650,8 @@
   ],
   "component": "scene/3d",
   "cpp_tests": [
-   "tests/scene/test_path_3d.cpp"
+   "tests/scene/test_path_3d.cpp",
+   "tests/scene/test_path_follow_3d.cpp"
   ],
   "deps": [
    "core/config/engine",
@@ -108295,7 +108318,9 @@
    "TubeTrailMesh"
   ],
   "component": "scene/resources",
-  "cpp_tests": [],
+  "cpp_tests": [
+   "tests/scene/test_primitives.cpp"
+  ],
   "deps": [
    "core/config/engine",
    "core/config/project_settings",

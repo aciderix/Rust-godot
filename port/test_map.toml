@@ -1,0 +1,18 @@
+# Manual mapping of C++ test files to units, when the heuristics of `port.py scan`
+# (test_<name> ↔ unit basename, [ClassTag] ↔ class owner) are wrong or empty.
+# Every TEST_CASE must belong to a unit, otherwise `port.py check` fails (RULES §1.1).
+# An empty list means "tests of the test framework itself": they are ported into
+# rust/crates/gd-parity and tracked in port/JOURNAL.md.
+[files]
+"modules/dds/tests/test_dds.h" = ["modules/dds/image_saver_dds", "modules/dds/texture_loader_dds"]
+"modules/gdscript/tests/test_completion.h" = ["modules/gdscript/gdscript_editor"]
+"modules/gdscript/tests/test_lsp.h" = ["modules/gdscript/language_server/gdscript_workspace"]
+"modules/gltf/tests/test_gltf_emissive.h" = ["modules/gltf/gltf_document"]
+"modules/gltf/tests/test_gltf_extras.h" = ["modules/gltf/gltf_document"]
+"modules/gltf/tests/test_gltf_images.h" = ["modules/gltf/gltf_document"]
+"tests/core/object/test_placeholder_script_instance.cpp" = ["core/object/script_language"]
+"tests/core/variant/test_variant_initialization.cpp" = ["core/variant/variant"]
+"tests/scene/test_path_follow_2d.cpp" = ["scene/2d/path_2d"]
+"tests/scene/test_path_follow_3d.cpp" = ["scene/3d/path_3d"]
+"tests/scene/test_primitives.cpp" = ["scene/resources/3d/primitive_meshes"]
+"tests/core/test_validate_testing.cpp" = []
