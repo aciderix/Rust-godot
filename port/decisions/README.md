@@ -24,3 +24,4 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0015 | Primitives de synchronisation | Accepté |
 | 0016 | Arithmétique entière : comportements indéfinis du C++ (dépassement, `MIN / -1`) | Accepté |
 | 0017 | Signe et charge utile des NaN produits par l'arithmétique | Accepté |
+| 0018 | Bibliothèques tierces : trois niveaux de parité (complète 0007) | Accepté |

@@ -203,3 +203,14 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   2. option A ci-dessus (réserver `core/math/random_pcg`, oracle autonome possible :
      `pcg.cpp` + `random_pcg.h` en ligne, sans OS) ;
   3. `port.py verify core/math/math_funcs` puis `release`.
+
+## 2026-12-08 — session initiale (suite 7) — politique des bibliothèques tierces, briefing
+- **ADR-0018** (décision de l'utilisateur, sur recommandation) : parité des bibliothèques
+  tierces en trois niveaux — identité stricte pour tout ce qui est persisté, échangé ou
+  observable par un script/la simulation ; équivalence à tolérance mesurée pour le rendu
+  purement perceptuel ; FFI transitoire en attendant. Complète ADR-0007.
+- Briefing (`port.py brief`, hook SessionStart) : injecte §1–2 de RULES.md, les notes de
+  passation et la prochaine étape, en restant sous ~9 Ko (au-delà, la sortie d'un hook
+  n'est pas injectée — seulement un aperçu de 2 Ko).
+- Prochaine étape : inchangée (voir l'entrée « suite 6 » : TEST_CASE de math_funcs, puis
+  option A random_pcg, puis verify/release de math_funcs).
