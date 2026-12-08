@@ -8,10 +8,10 @@ piloté par le dossier `port/`.
 1. Lire `port/RULES.md` (obligatoire, non négociable : aucune fonctionnalité rognée,
    parité trait pour trait prouvée par l'oracle C++).
 2. `python3 port/tools/port.py brief` — injecté automatiquement par le hook `SessionStart`
-   au démarrage, à la reprise **et après chaque compression de contexte** : il contient le
-   texte complet de `port/RULES.md`, les notes de passation des réservations actives et la
-   dernière entrée du journal (avec la prochaine étape). Après une compression, s'y fier
-   plutôt qu'au résumé.
+   au démarrage, à la reprise **et après chaque compression de contexte** : il contient les
+   §1–2 de `port/RULES.md` (interdictions, équivalence), les notes de passation des
+   réservations actives et la prochaine étape du journal. Il reste sous ~9 Ko (au-delà, la
+   sortie d'un hook n'est plus injectée). Après une compression, s'y fier plutôt qu'au résumé.
 3. Lire la fin de `port/JOURNAL.md`.
 
 ## Où est quoi

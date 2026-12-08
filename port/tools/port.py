@@ -1400,25 +1400,39 @@ def cmd_brief(args):
     if bad:
         print(f"WARNING: {len(bad)} pipeline violations — run port.py check")
     print("Workflow: skill `port-unit` (.claude/skills/port-unit/SKILL.md)")
-    # Injected in full so that a new session, or a session after context compaction,
-    # has the rules, the hand-over notes and the next step in context without having
-    # to think of reading them (this hook runs on startup, resume, clear and compact).
+    # Injected so that a new session, or a session after context compaction, has the
+    # core rules, the hand-over notes and the next step in context (this hook runs on
+    # startup, resume, clear and compact). Hook output over ~10 KB is NOT injected (only
+    # a 2 KB preview): the whole brief is kept under BRIEF_BUDGET, rules first.
+    BRIEF_BUDGET = 9000
+    extra = []
+    rules = PORT / "RULES.md"
+    if rules.exists():
+        txt = read_text(rules)
+        a, b = txt.find("\n## 1."), txt.find("\n## 3.")
+        core = txt[a + 1 : b if b > 0 else len(txt)].rstrip() if a >= 0 else txt
+        extra.append("\n=== port/RULES.md §1-2 (non-negotiable; read the whole file) ===\n" + core)
     claims = [(u, st["claim"]) for u, st in act if st.get("claim", {}).get("note")]
     if claims:
-        print("\n=== Hand-over notes of active claims (port/claims/*.toml) ===")
-        for u, c in claims:
-            print(f"- {u} ({c.get('by', '')}): {c['note']}")
+        extra.append("\n=== Hand-over notes of active claims (port/claims/*.toml) ===\n"
+                     + "\n".join(f"- {u}: {c['note']}" for u, c in claims))
     j = PORT / "JOURNAL.md"
     if j.exists():
         text = read_text(j)
         idx = text.rfind("\n## ")
         if idx >= 0:
-            print("\n=== Last journal entry (port/JOURNAL.md) ===")
-            print(text[idx + 1:].rstrip())
-    rules = PORT / "RULES.md"
-    if rules.exists():
-        print("\n=== port/RULES.md (mandatory, non-negotiable) ===")
-        print(read_text(rules).rstrip())
+            entry = text[idx + 1 :].rstrip()
+            title = entry.splitlines()[0][3:]
+            k = entry.find("Prochaine étape")
+            nxt = entry[entry.rfind("\n", 0, k) + 1 :] if k >= 0 else ""
+            extra.append(f"\n=== Last journal entry: {title} (port/JOURNAL.md) ===\n" + nxt)
+    used = 2000  # header above
+    for block in extra:
+        if used + len(block) > BRIEF_BUDGET:
+            print(f"\n[brief truncated to stay injectable: read {block.strip().splitlines()[0]}]")
+            break
+        print(block)
+        used += len(block)
 
 
 def cmd_statusline(args):
