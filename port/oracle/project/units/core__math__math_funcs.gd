@@ -55,7 +55,9 @@ func _init() -> void:
 	binary("ease", func(a, b): return ease(a, b))
 	binary("angle_difference", func(a, b): return angle_difference(a, b))
 	binary("pingpong", func(a, b): return pingpong(a, b))
-	binary("posmod", func(a, b): return posmod(a, b) if b != 0 else 0, I, I)
+	# posmod(INT64_MIN, -1) crashes the C++ engine (SIGFPE, measured 2026-12-08): excluded
+	# here, tracked in port/JOURNAL.md for an ADR (RULES §2). posmod(x, 0) is an error path.
+	binary("posmod", func(a, b): return posmod(a, b) if b != 0 and not (a == -9223372036854775808 and b == -1) else null, I, I)
 	binary("snappedi", func(a, b): return snappedi(a, b), I, I)
 	ternary("lerpf", func(a, b, c): return lerpf(a, b, c))
 	ternary("lerp_angle", func(a, b, c): return lerp_angle(a, b, c))

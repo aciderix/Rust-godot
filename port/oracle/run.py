@@ -4,6 +4,8 @@
   python3 port/oracle/run.py <unit>        # e.g. core/error/error_list
   python3 port/oracle/run.py --all
   python3 port/oracle/run.py --cpp-tests "[Vector2]*"   # run the original doctest cases
+  python3 port/oracle/run.py --cpp-oracle core/typedefs # C++ oracle module cases "[Oracle][<unit>]*"
+                                                        # (binary built with custom_modules=port/oracle/cpp_modules)
 
 Goldens land in port/golden/<slug>/ and are committed. They are NEVER edited by hand.
 The oracle binary is the C++ engine built from the pinned reference commit
@@ -58,9 +60,13 @@ def main():
     ap.add_argument("unit", nargs="?")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--cpp-tests", metavar="FILTER")
+    ap.add_argument("--cpp-oracle", metavar="UNIT")
     a = ap.parse_args()
     if a.cpp_tests:
         sys.exit(subprocess.call([oracle_bin(), "--headless", "--test", f"--test-case={a.cpp_tests}"]))
+    if a.cpp_oracle:
+        env = dict(os.environ, GODOT_ORACLE_OUT=str(GOLDEN))
+        sys.exit(subprocess.call([oracle_bin(), "--headless", "--test", "--no-skip", f"--test-case=[Oracle][{a.cpp_oracle}]*"], cwd=ROOT, env=env))
     if a.all:
         rc = 0
         for s in sorted((PROJECT / "units").glob("*.gd")):

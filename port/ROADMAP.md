@@ -109,8 +109,8 @@ Chaque phase a un **jalon d'intégration V4** en plus de la vérification unité
 ### Phase 0 — Infrastructure (FAIT pour l'essentiel, voir JOURNAL)
 Inventaire, graphe, outil `port.py`, règles, skills, hooks, oracle C++ compilé,
 workspace Rust, crate `gd-parity`, unité pilote `core/error/error_list`.
-Reste : module C++ d'oracle pour les internes non exposés aux scripts (`port/oracle/cpp_modules`),
-CI Rust.
+Module C++ d'oracle opérationnel (`port/oracle/cpp_modules`), CI Rust écrite.
+Reste : build oracle `precision=double`, CI qui construit l'oracle et régénère les goldens.
 
 ### Phase 1 — Core (151 k LOC, crate `gd-core`)
 Ordre : §3. Points durs : `Variant` (opérateurs × types : matrice complète générée par

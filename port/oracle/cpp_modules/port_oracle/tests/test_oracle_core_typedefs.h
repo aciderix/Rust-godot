@@ -24,22 +24,22 @@ TEST_CASE("[Oracle][core/typedefs] SIGN MIN MAX CLAMP" * doctest::skip()) {
 
 	Array sign_f, sign_i, min_f, max_f, clamp_f, min_i, max_i, clamp_i;
 	for (double a : fvals) {
-		sign_f.push_back(enc_list(Array::make(enc_float(a), enc_float(SIGN(a)))));
+		sign_f.push_back(enc_list(Array{ enc_float(a), enc_float(SIGN(a)) }));
 		for (double b : fvals) {
-			min_f.push_back(enc_list(Array::make(enc_float(a), enc_float(b), enc_float(MIN(a, b)))));
-			max_f.push_back(enc_list(Array::make(enc_float(a), enc_float(b), enc_float(MAX(a, b)))));
+			min_f.push_back(enc_list(Array{ enc_float(a), enc_float(b), enc_float(MIN(a, b)) }));
+			max_f.push_back(enc_list(Array{ enc_float(a), enc_float(b), enc_float(MAX(a, b)) }));
 			for (double c : fvals) {
-				clamp_f.push_back(enc_list(Array::make(enc_float(a), enc_float(b), enc_float(c), enc_float(CLAMP(a, b, c)))));
+				clamp_f.push_back(enc_list(Array{ enc_float(a), enc_float(b), enc_float(c), enc_float(CLAMP(a, b, c)) }));
 			}
 		}
 	}
 	for (int64_t a : ivals) {
-		sign_i.push_back(enc_list(Array::make(enc_int(a), enc_int(SIGN(a)))));
+		sign_i.push_back(enc_list(Array{ enc_int(a), enc_int(SIGN(a)) }));
 		for (int64_t b : ivals) {
-			min_i.push_back(enc_list(Array::make(enc_int(a), enc_int(b), enc_int(MIN(a, b)))));
-			max_i.push_back(enc_list(Array::make(enc_int(a), enc_int(b), enc_int(MAX(a, b)))));
+			min_i.push_back(enc_list(Array{ enc_int(a), enc_int(b), enc_int(MIN(a, b)) }));
+			max_i.push_back(enc_list(Array{ enc_int(a), enc_int(b), enc_int(MAX(a, b)) }));
 			for (int64_t c : ivals) {
-				clamp_i.push_back(enc_list(Array::make(enc_int(a), enc_int(b), enc_int(c), enc_int(CLAMP(a, b, c)))));
+				clamp_i.push_back(enc_list(Array{ enc_int(a), enc_int(b), enc_int(c), enc_int(CLAMP(a, b, c)) }));
 			}
 		}
 	}
@@ -59,9 +59,9 @@ TEST_CASE("[Oracle][core/typedefs] BSWAP" * doctest::skip()) {
 	const uint64_t vals[] = { 0ull, 1ull, 0x0123456789abcdefull, 0xffffffffffffffffull, 0x8000000000000000ull, 0x00ff00ff00ff00ffull };
 	Array b16, b32, b64;
 	for (uint64_t v : vals) {
-		b16.push_back(enc_list(Array::make(enc_uint(uint16_t(v)), enc_uint(BSWAP16(uint16_t(v))))));
-		b32.push_back(enc_list(Array::make(enc_uint(uint32_t(v)), enc_uint(BSWAP32(uint32_t(v))))));
-		b64.push_back(enc_list(Array::make(enc_uint(v), enc_uint(BSWAP64(v)))));
+		b16.push_back(enc_list(Array{ enc_uint(uint16_t(v)), enc_uint(BSWAP16(uint16_t(v))) }));
+		b32.push_back(enc_list(Array{ enc_uint(uint32_t(v)), enc_uint(BSWAP32(uint32_t(v))) }));
+		b64.push_back(enc_list(Array{ enc_uint(v), enc_uint(BSWAP64(v)) }));
 	}
 	PortOracle::write("core/typedefs", "bswap16", enc_list(b16));
 	PortOracle::write("core/typedefs", "bswap32", enc_list(b32));
