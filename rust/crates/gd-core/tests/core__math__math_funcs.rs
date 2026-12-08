@@ -772,7 +772,40 @@ fn halfbits_to_floatbits_is_const() {
 
 // ------------------------------------------- GDScript goldens (engine double paths) ---
 
-/// GDScript golden rows `[x, f(x)]` / `[x, y, f(x, y)]` …: floats compared bit for bit.
+/// A result of a script-visible Math function, as encoded in the GDScript goldens.
+#[derive(Debug)]
+enum R {
+    F(f64),
+    I(i64),
+    B(bool),
+}
+
+/// GDScript golden rows `[inputs…, results…]` (`n_in` inputs). Floats bit for bit, a NaN
+/// by class only (ADR-0017); a `nil` result marks a row the oracle excluded.
+fn check_gd(case: &str, n_in: usize, f: impl Fn(&[gd_parity::Value]) -> Vec<R>) {
+    let rows = gd_rows(case);
+    assert!(!rows.is_empty(), "{case}: empty golden");
+    for r in rows {
+        let got = f(&r[..n_in]);
+        assert_eq!(got.len(), r.len() - n_in, "{case}: result count");
+        for (k, (g, e)) in got.iter().zip(&r[n_in..]).enumerate() {
+            let ctx = format!("{case} result {k} for inputs {:?}", &r[..n_in]);
+            match (g, gd_parity::tag(e)) {
+                (_, "nil") => {}
+                (R::F(g), "float") => {
+                    let e = as_float(e);
+                    if !(g.is_nan() && e.is_nan()) {
+                        gd_parity::assert_f64_bits(*g, e, &ctx);
+                    }
+                }
+                (R::I(g), "int") => assert_eq!(*g, as_int(e), "{ctx}"),
+                (R::B(g), "bool") => assert_eq!(*g, gd_parity::as_bool(e), "{ctx}"),
+                (g, t) => panic!("{ctx}: Rust {g:?} vs golden type {t}"),
+            }
+        }
+    }
+}
+
 fn gd_rows(case: &str) -> Vec<Vec<gd_parity::Value>> {
     as_list(&golden(UNIT, case)["value"])
         .iter()
@@ -780,73 +813,196 @@ fn gd_rows(case: &str) -> Vec<Vec<gd_parity::Value>> {
         .collect()
 }
 
-fn check_gd_unary(case: &str, f: impl Fn(f64) -> f64) {
-    for r in gd_rows(case) {
-        let x = as_float(&r[0]);
-        gd_parity::assert_f64_bits(f(x), as_float(&r[1]), &format!("{case}({x:?})"));
-    }
+fn f1(case: &str, f: impl Fn(f64) -> f64) {
+    check_gd(case, 1, |a| vec![R::F(f(as_float(&a[0])))]);
 }
-fn check_gd_binary(case: &str, f: impl Fn(f64, f64) -> f64) {
-    for r in gd_rows(case) {
-        let (x, y) = (as_float(&r[0]), as_float(&r[1]));
-        gd_parity::assert_f64_bits(f(x, y), as_float(&r[2]), &format!("{case}({x:?}, {y:?})"));
-    }
+fn b1(case: &str, f: impl Fn(f64) -> bool) {
+    check_gd(case, 1, |a| vec![R::B(f(as_float(&a[0])))]);
+}
+fn f2(case: &str, f: impl Fn(f64, f64) -> f64) {
+    check_gd(case, 2, |a| vec![R::F(f(as_float(&a[0]), as_float(&a[1])))]);
+}
+fn f3(case: &str, f: impl Fn(f64, f64, f64) -> f64) {
+    check_gd(case, 3, |a| {
+        vec![R::F(f(as_float(&a[0]), as_float(&a[1]), as_float(&a[2])))]
+    });
 }
 
 #[test]
 fn gdscript_goldens_unary_binary() {
     install();
-    check_gd_unary("sin", Math::sin);
-    check_gd_unary("cos", Math::cos);
-    check_gd_unary("tan", Math::tan);
-    check_gd_unary("asin", Math::asin);
-    check_gd_unary("acos", Math::acos);
-    check_gd_unary("atan", Math::atan);
-    check_gd_unary("asinh", Math::asinh);
-    check_gd_unary("acosh", Math::acosh);
-    check_gd_unary("atanh", Math::atanh);
-    check_gd_unary("cosh", Math::cosh);
-    check_gd_unary("exp", Math::exp);
-    check_gd_unary("floor", Math::floor);
-    check_gd_unary("ceil", Math::ceil);
-    check_gd_unary("absf", Math::abs);
-    check_gd_unary("deg_to_rad", Math::deg_to_rad);
-    check_gd_unary("db_to_linear", Math::db_to_linear);
-    check_gd_binary("atan2", Math::atan2);
-    check_gd_binary("fmod", Math::fmod);
-    check_gd_binary("fposmod", Math::fposmod);
-    check_gd_binary("angle_difference", Math::angle_difference);
-    check_gd_binary("ease", Math::ease);
+    for (case, f) in [
+        ("sin", Math::sin as fn(f64) -> f64),
+        ("cos", Math::cos),
+        ("tan", Math::tan),
+        ("sinh", Math::sinh),
+        ("cosh", Math::cosh),
+        ("tanh", Math::tanh),
+        ("asin", Math::asin),
+        ("acos", Math::acos),
+        ("atan", Math::atan),
+        ("asinh", Math::asinh),
+        ("acosh", Math::acosh),
+        ("atanh", Math::atanh),
+        ("sqrt", Math::sqrt),
+        ("exp", Math::exp),
+        ("log", Math::log),
+        ("floor", Math::floor),
+        ("ceil", Math::ceil),
+        ("round", Math::round),
+        ("absf", Math::abs),
+        ("deg_to_rad", Math::deg_to_rad),
+        ("rad_to_deg", Math::rad_to_deg),
+        ("linear_to_db", Math::linear_to_db),
+        ("db_to_linear", Math::db_to_linear),
+    ] {
+        f1(case, f);
+    }
+    for (case, f) in [
+        ("is_nan", Math::is_nan as fn(f64) -> bool),
+        ("is_inf", Math::is_inf),
+        ("is_finite", Math::is_finite),
+        ("is_zero_approx", Math::is_zero_approx),
+    ] {
+        b1(case, f);
+    }
+    check_gd("step_decimals", 1, |a| {
+        vec![R::I(Math::step_decimals(as_float(&a[0])) as i64)]
+    });
+    for (case, f) in [
+        ("atan2", Math::atan2 as fn(f64, f64) -> f64),
+        ("fmod", Math::fmod),
+        ("fposmod", Math::fposmod),
+        ("pow", Math::pow),
+        ("snappedf", Math::snapped),
+        ("ease", Math::ease),
+        ("angle_difference", Math::angle_difference),
+        ("pingpong", Math::pingpong),
+    ] {
+        f2(case, f);
+    }
+    check_gd("is_equal_approx", 2, |a| {
+        vec![R::B(Math::is_equal_approx(
+            as_float(&a[0]),
+            as_float(&a[1]),
+        ))]
+    });
+    // posmod(x, 0) and posmod(INT64_MIN, -1) are excluded (nil) by the GDScript oracle.
+    check_gd("posmod", 2, |a| {
+        let (x, y) = (as_int(&a[0]), as_int(&a[1]));
+        vec![R::I(if y == 0 { 0 } else { Math::posmod(x, y) })]
+    });
 }
 
-/// Every GDScript golden of this folder is either checked above, owned by another unit,
-/// or explicitly pending (next session: add checks and empty PENDING).
+#[test]
+fn gdscript_goldens_ternary_and_families() {
+    install();
+    for (case, f) in [
+        ("lerpf", Math::lerp as fn(f64, f64, f64) -> f64),
+        ("lerp_angle", Math::lerp_angle),
+        ("inverse_lerp", Math::inverse_lerp),
+        ("smoothstep", Math::smoothstep),
+        ("move_toward", Math::move_toward),
+        ("rotate_toward", Math::rotate_toward),
+        ("wrapf", Math::wrapf),
+    ] {
+        f3(case, f);
+    }
+    // Same calls as the GDScript oracle (core__math__math_funcs.gd).
+    check_gd("interpolation_family", 3, |a| {
+        let (a, b, t) = (as_float(&a[0]), as_float(&a[1]), as_float(&a[2]));
+        vec![
+            R::F(Math::cubic_interpolate(a, b, a - 1.0, b + 2.0, t)),
+            R::F(Math::cubic_interpolate_angle(a, b, a - 1.0, b + 2.0, t)),
+            R::F(Math::cubic_interpolate_in_time(
+                a,
+                b,
+                a - 1.0,
+                b + 2.0,
+                t,
+                1.0,
+                0.5,
+                2.0,
+            )),
+            R::F(Math::cubic_interpolate_angle_in_time(
+                a,
+                b,
+                a - 1.0,
+                b + 2.0,
+                t,
+                1.0,
+                0.5,
+                2.0,
+            )),
+            R::F(Math::bezier_interpolate(a, a + 0.3, b - 0.2, b, t)),
+            R::F(Math::bezier_derivative(a, a + 0.3, b - 0.2, b, t)),
+            R::F(Math::remap(t, a, b, -1.0, 4.0)),
+        ]
+    });
+    // wrapi(v, lo, hi), clampi(v, lo, hi) (= CLAMP, core/typedefs).
+    check_gd("wrapi_clampi", 3, |a| {
+        let (v, lo, hi) = (as_int(&a[0]), as_int(&a[1]), as_int(&a[2]));
+        vec![
+            R::I(Math::wrapi(v, lo, hi)),
+            R::I(gd_core::typedefs::CLAMP(v, lo, hi)),
+        ]
+    });
+}
+
+/// Every GDScript golden of this folder is either checked above or owned by another unit.
 #[test]
 fn every_gdscript_golden_is_accounted_for() {
     const CHECKED: &[&str] = &[
         "sin",
         "cos",
         "tan",
+        "sinh",
+        "cosh",
+        "tanh",
         "asin",
         "acos",
         "atan",
         "asinh",
         "acosh",
         "atanh",
-        "cosh",
+        "sqrt",
         "exp",
+        "log",
         "floor",
         "ceil",
+        "round",
         "absf",
         "deg_to_rad",
+        "rad_to_deg",
+        "linear_to_db",
         "db_to_linear",
+        "is_nan",
+        "is_inf",
+        "is_finite",
+        "is_zero_approx",
+        "step_decimals",
         "atan2",
         "fmod",
         "fposmod",
-        "angle_difference",
+        "pow",
+        "snappedf",
         "ease",
+        "angle_difference",
+        "pingpong",
+        "is_equal_approx",
+        "posmod",
+        "lerpf",
+        "lerp_angle",
+        "inverse_lerp",
+        "smoothstep",
+        "move_toward",
+        "rotate_toward",
+        "wrapf",
+        "interpolation_family",
+        "wrapi_clampi",
     ];
-    // Variant utility wrappers (core/variant/variant_utility) or typedefs/math_funcs_binary.
+    // Variant utility wrappers (core/variant/variant_utility: int64 conversions, SIGN,
+    // CLAMP) and math_funcs_binary (nearest_po2): checked with their own units.
     const OTHER_UNITS: &[&str] = &[
         "floori",
         "ceili",
@@ -856,35 +1012,7 @@ fn every_gdscript_golden_is_accounted_for() {
         "clampf",
         "nearest_po2",
     ];
-    // Pure Math:: cases still to check here (unit stays in_progress until empty).
-    const PENDING: &[&str] = &[
-        "interpolation_family",
-        "inverse_lerp",
-        "is_equal_approx",
-        "is_finite",
-        "is_inf",
-        "is_nan",
-        "is_zero_approx",
-        "lerp_angle",
-        "lerpf",
-        "linear_to_db",
-        "log",
-        "move_toward",
-        "pingpong",
-        "posmod",
-        "pow",
-        "rad_to_deg",
-        "rotate_toward",
-        "round",
-        "sinh",
-        "smoothstep",
-        "snappedf",
-        "sqrt",
-        "step_decimals",
-        "tanh",
-        "wrapf",
-        "wrapi_clampi",
-    ];
+    const PENDING: &[&str] = &[];
     let dir = gd_parity::repo_root().join("port/golden/core__math__math_funcs");
     let mut gd: Vec<String> = std::fs::read_dir(dir)
         .unwrap()

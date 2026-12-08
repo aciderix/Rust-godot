@@ -184,3 +184,22 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
 - Prochaine étape : finir `core/math/math_funcs` (points 1–2 ci-dessus), puis étape 3 du core :
   `core/os/memory`, `core/os/{safe_binary_mutex, semaphore, thread_safe}`,
   `core/templates/{safe_refcount, self_list, sort_array, span}`, `core/input/input_enums`.
+
+## 2026-12-08 — session initiale (suite 6) — `math_funcs` : goldens GDScript vérifiés
+- `core/math/math_funcs` (toujours **in_progress**, réservé) : les 47 goldens GDScript du
+  moteur qui appellent directement `Math::` sont maintenant comparés au Rust (tests
+  `gdscript_goldens_*`, NaN par classe selon ADR-0017) ; tous concordent. Les 7 autres
+  (`floori`, `ceili`, `roundi`, `snappedi`, `signf`, `clampf`, `nearest_po2`) appartiennent
+  à `core/variant/variant_utility` / `math_funcs_binary` (liste `OTHER_UNITS` du test
+  `every_gdscript_golden_is_accounted_for`, qui échoue si un golden n'est pas couvert).
+- **Décision de l'utilisateur pour le RNG : option A** — porter dès maintenant
+  `core/math/random_pcg` sans ses dépendances lourdes (`thirdparty/misc/pcg` +
+  `RandomPCG::{seed, rand, randf, randd, randfn, random}`), puis les 11 symboles RNG de
+  `math_funcs` ; seuls `RandomPCG::randomize` (OS) et `rand_weighted` (Vector, vformat)
+  attendront le cycle core (l'unité random_pcg restera alors in_progress pour ces deux-là).
+- **Prochaine étape (session suivante, dans cet ordre)** :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot (crédit limité côté utilisateur) ;
+  2. option A ci-dessus (réserver `core/math/random_pcg`, oracle autonome possible :
+     `pcg.cpp` + `random_pcg.h` en ligne, sans OS) ;
+  3. `port.py verify core/math/math_funcs` puis `release`.

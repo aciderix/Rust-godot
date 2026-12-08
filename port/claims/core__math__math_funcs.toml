@@ -1,4 +1,4 @@
 unit = "core/math/math_funcs"
 by = "session_015bucxhHys7vCaDk1x4kkQi"
 date = "2026-12-08T13:23:39+00:00"
-note = "140/151 symboles portés et prouvés (oracle autonome, 141 goldens, flux complets comparés). RESTE : (1) 11 symboles RNG (rand, seed, randomize, randd, randf, randfn, random x3, rand_from_seed, default_rand) -> à porter avec core/math/random_pcg (dépend de Vector, OS, vformat) ; (2) 45 TEST_CASE C++ de tests/core/math/test_math_funcs.h à porter (// @godot-test:) ; (3) goldens GDScript listés dans PENDING du test every_gdscript_golden_is_accounted_for à vérifier."
+note = "140/151 symboles portés et prouvés (oracle autonome C++ + tous les goldens GDScript du moteur). RESTE, dans cet ordre : (1) porter les 45 TEST_CASE C++ de tests/core/math/test_math_funcs.h (// @godot-test:), par lots commités ; (2) RNG, OPTION A décidée par l'utilisateur : porter maintenant core/math/random_pcg sans ses dépendances (thirdparty/misc/pcg + RandomPCG seed/rand/randf/randd/randfn/random), puis les 11 symboles RNG de math_funcs ; seuls RandomPCG::randomize (OS) et rand_weighted (Vector, vformat) attendent le cycle core."
