@@ -149,3 +149,38 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   (compacter d'abord la sortie de `golden.gd`), `core/os/memory`,
   `core/os/{safe_binary_mutex, semaphore, thread_safe}`,
   `core/templates/{safe_refcount, self_list, sort_array, span}`, `core/input/input_enums`.
+
+## 2026-12-08 — session initiale (suite 5) — `core/math/math_funcs` (en cours), ADR-0016/0017
+- **in_progress** (réservé, note détaillée dans `port/claims/core__math__math_funcs.toml`) :
+  `core/math/math_funcs` — 140/151 symboles portés (`rust/crates/gd-core/src/math/math_funcs.rs`)
+  et prouvés par l'oracle autonome `port/oracle/standalone/core__math__math_funcs.cpp`
+  (141 goldens : toutes les surcharges double/float/int8…int64/uint32/64, entrées
+  déterministes splitmix64 + bassins de valeurs limites régénérés à l'identique côté Rust,
+  golden = [nb de jetons, FNV-1a du flux complet, 400 premiers jetons]).
+  **Reste, dans cet ordre** :
+  1. vérifier les goldens GDScript listés dans `PENDING` du test
+     `every_gdscript_golden_is_accounted_for` (puis vider la liste) ;
+  2. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`) ;
+  3. les 11 symboles RNG (`rand`, `seed`, `randomize`, `random`…, `default_rand`) avec
+     `core/math/random_pcg` (dépend de `Vector`, `OS`, `vformat` → cycle core).
+- Décisions :
+  - surcharges `(double)`/`(float)` = UNE fonction générique sur `MathReal` (f32/f64) ;
+    `MathReal::_c(v)` reproduit `(float)PI`, `2.0f`… ; `Math::abs` générique sur `MathAbs`
+    (flottants + i8…i64) ; `is_equal_approx(a, b, tol)` → `is_equal_approx_tol`.
+  - Fonctions transcendantes via FFI libm (`sin`, `asinh`…), jamais les implémentations Rust
+    (`f64::asinh/acosh/atanh` ne sont PAS la libm) ; opérations exactes (sqrt, floor, fmod…)
+    en Rust.
+  - `_cpp_trunc_to_i32` : conversion flottant→int comme compilée (x86 : `INT32_MIN` hors
+    bornes/NaN, mesuré ; ARM : saturation).
+  - **ADR-0016** (arithmétique entière UB : bouclage ; `MIN / -1`, `MIN % -1` → résultat en
+    complément à deux au lieu du SIGFPE C++). **ADR-0017** (signe/charge des NaN produits par
+    l'arithmétique comparés par classe seulement : GCC compile `fmod` en x87 `fprem`, replie
+    `-a+b` en `b-a` ; Godot canonicalise lui-même les NaN). Jeton `nan*` dans les goldens.
+- Outils : goldens GDScript compactés (`golden.gd`, contenu identique vérifié, 12 → 6 Mo) ;
+  `PORT_ORACLE_FULL=<dir>` fait écrire les flux complets par l'oracle math_funcs et le test
+  Rust indique alors le premier jeton différent avec ses entrées (diagnostic, rien n'est commité).
+- Piège : une commande Bash refusée annule TOUT son contenu (un `python3` d'édition placé
+  dans la même commande qu'un `rm` refusé n'a pas été exécuté).
+- Prochaine étape : finir `core/math/math_funcs` (points 1–2 ci-dessus), puis étape 3 du core :
+  `core/os/memory`, `core/os/{safe_binary_mutex, semaphore, thread_safe}`,
+  `core/templates/{safe_refcount, self_list, sort_array, span}`, `core/input/input_enums`.

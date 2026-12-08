@@ -11,9 +11,9 @@
 
 | status | units | LOC |
 |---|---:|---:|
-| todo | 2644 | 1,455,316 |
+| todo | 2643 | 1,454,421 |
 | claimed | 0 | 0 |
-| in_progress | 2 | 6,680 |
+| in_progress | 3 | 7,575 |
 | ported | 0 | 0 |
 | verified | 12 | 5,183 |
 
@@ -35,6 +35,7 @@
 | unit | status | by | missing symbols | missing C++ tests |
 |---|---|---|---:|---:|
 | `core/error/error_macros` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 4 | 0 |
+| `core/math/math_funcs` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 11 | 45 |
 | `core/string/ustring` | in_progress |  | - | - |
 
 ## Verified units (12)

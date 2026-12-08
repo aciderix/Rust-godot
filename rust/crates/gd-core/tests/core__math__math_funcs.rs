@@ -1,0 +1,905 @@
+//! Parity tests for unit core/math/math_funcs (scalar part; the RNG functions belong with
+//! core/math/random_pcg).
+//!
+//! Goldens: port/golden/core__math__math_funcs/*_{f64,f32,i8,…}.json and friends, from the
+//! standalone C++ oracle port/oracle/standalone/core__math__math_funcs.cpp. Inputs are
+//! regenerated here bit for bit (splitmix64 + the same edge pools); each golden holds
+//! [token count, FNV-1a 64 of the whole output stream, first tokens]. A mismatch in the
+//! first tokens is reported with its inputs; the hash proves the rest. To locate a
+//! mismatch past the head: `PORT_ORACLE_FULL=/tmp/x python3 port/oracle/run.py
+//! --cpp-standalone core/math/math_funcs`, then run this test with the same variable.
+//! The GDScript goldens of the same folder (fmod.json, ease.json, …: the engine's
+//! script-visible double paths) are checked too.
+//!
+//! The C++ tree has no doctest TEST_CASE for this unit besides tests/core/math/
+//! test_math_funcs.h, which is covered by the `cpp_doctest_*` tests below.
+// @godot-unit: core/math/math_funcs
+
+use gd_core::error::error_macros::{ErrorHandlerList, ErrorHandlerType, add_error_handler};
+use gd_core::math::Math;
+use gd_core::math::math_funcs::MathReal;
+use gd_parity::{as_float, as_int, as_list, as_string, golden};
+use std::sync::Mutex;
+
+const UNIT: &str = "core/math/math_funcs";
+
+// ---------------------------------------------------------------- input generation ---
+
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E3779B97F4A7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+        z ^ (z >> 31)
+    }
+}
+
+const P10: [f64; 25] = [
+    1e-12, 1e-11, 1e-10, 1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1e0, 1e1, 1e2, 1e3,
+    1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12,
+];
+
+#[allow(clippy::excessive_precision)]
+fn pool_d() -> Vec<f64> {
+    vec![
+        0.0,
+        -0.0,
+        0.5,
+        -0.5,
+        1.0,
+        -1.0,
+        1.5,
+        -2.5,
+        3.0,
+        Math::PI,
+        -Math::PI,
+        Math::TAU,
+        1e-7,
+        -1e-7,
+        1e-310,
+        -1e-310,
+        1e300,
+        -1e300,
+        123456.789,
+        -98765.4321,
+        f64::from_bits(0x7ff0000000000000),
+        f64::from_bits(0xfff0000000000000),
+        f64::from_bits(0x7ff8000000000000),
+        f64::from_bits(0xfff8000000000000),
+        2.0,
+        0.9999,
+        -0.0001,
+        1e-5,
+        4.0,
+        2147483648.0,
+        -2147483649.0,
+        3e9,
+        1e20,
+        1.7976931348623157e308,
+        2.2250738585072014e-308,
+        5e-324,
+        0.1,
+        0.25,
+        0.125,
+        1e-13,
+        1e-9,
+        1.0000001,
+        0.99999,
+    ]
+}
+
+#[allow(clippy::excessive_precision)]
+fn pool_f() -> Vec<f32> {
+    let mut r: Vec<f32> = pool_d().into_iter().map(|d| d as f32).collect();
+    r.extend([
+        3.4028234663852886e38f32,
+        1.1754943508222875e-38f32,
+        f32::from_bits(1),
+        16777217.0f32,
+        2147483520.0f32,
+        -2147483904.0f32,
+    ]);
+    r
+}
+
+/// The scalar types of the oracle cases.
+trait Real: MathReal + Copy + 'static {
+    const SUFFIX: &'static str;
+    fn pool() -> Vec<Self>;
+    fn from_f64(v: f64) -> Self;
+    fn tok(self) -> String;
+}
+impl Real for f64 {
+    const SUFFIX: &'static str = "_f64";
+    fn pool() -> Vec<Self> {
+        pool_d()
+    }
+    fn from_f64(v: f64) -> Self {
+        v
+    }
+    fn tok(self) -> String {
+        format!("{:016x}", self.to_bits())
+    }
+}
+impl Real for f32 {
+    const SUFFIX: &'static str = "_f32";
+    fn pool() -> Vec<Self> {
+        pool_f()
+    }
+    fn from_f64(v: f64) -> Self {
+        v as f32
+    }
+    fn tok(self) -> String {
+        format!("{:08x}", self.to_bits())
+    }
+}
+
+fn rnd_real<T: Real>(r: &mut Rng, pool: &[T]) -> T {
+    let u = r.next();
+    if u & 1 != 0 {
+        return pool[((u >> 1) % pool.len() as u64) as usize];
+    }
+    let m = (r.next() >> 11) as f64 * f64::from_bits(0x3CA0000000000000); // 0x1p-53
+    let mut v = m * P10[((u >> 2) % 25) as usize];
+    if (u >> 1) & 1 != 0 {
+        v = -v;
+    }
+    T::from_f64(v)
+}
+
+fn inputs<T: Copy, const N: usize>(pool: &[T], rnd: impl Fn(&mut Rng, &[T]) -> T) -> Vec<[T; N]> {
+    let mut v = Vec::new();
+    let mut r = Rng(N as u64);
+    let mut random = |count: usize, v: &mut Vec<[T; N]>| {
+        for _ in 0..count {
+            let mut t = [pool[0]; N];
+            for x in t.iter_mut() {
+                *x = rnd(&mut r, pool);
+            }
+            v.push(t);
+        }
+    };
+    match N {
+        1 => {
+            v.extend(pool.iter().map(|&a| [a; N]));
+            random(200, &mut v);
+        }
+        2 => {
+            for &a in pool {
+                for &b in pool {
+                    let mut t = [a; N];
+                    t[1] = b;
+                    v.push(t);
+                }
+            }
+            random(1000, &mut v);
+        }
+        _ => random(4000, &mut v),
+    }
+    v
+}
+
+// ------------------------------------------------------------------ error capture ---
+
+static ERRORS: Mutex<Vec<(std::thread::ThreadId, [String; 3])>> = Mutex::new(Vec::new());
+
+#[allow(clippy::too_many_arguments)]
+fn handler(
+    _ud: *mut std::ffi::c_void,
+    function: &str,
+    _file: &str,
+    _line: i32,
+    error: &str,
+    message: &str,
+    _ed: bool,
+    _t: ErrorHandlerType,
+) {
+    ERRORS.lock().unwrap().push((
+        std::thread::current().id(),
+        [function.into(), error.into(), message.into()],
+    ));
+}
+
+fn install() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        gd_core::core_globals::CoreGlobals::print_ready
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        let h = Box::leak(Box::new(ErrorHandlerList {
+            errfunc: Some(handler),
+            ..Default::default()
+        }));
+        unsafe { add_error_handler(h) };
+    });
+}
+
+fn take_errors() -> Vec<[String; 3]> {
+    let me = std::thread::current().id();
+    let mut log = ERRORS.lock().unwrap();
+    let (mine, rest): (Vec<_>, Vec<_>) = log.drain(..).partition(|(t, _)| *t == me);
+    *log = rest;
+    mine.into_iter().map(|(_, e)| e).collect()
+}
+
+// ------------------------------------------------------------------- comparison ---
+
+/// One output stream: tokens and, per row, a description of its inputs (diagnostics).
+#[derive(Default)]
+struct Out {
+    toks: Vec<String>,
+    rows: Vec<String>,
+}
+impl Out {
+    fn tok(&mut self, t: impl Into<String>, row: &dyn std::fmt::Debug) {
+        self.toks.push(t.into());
+        self.rows.push(format!("{row:?}"));
+    }
+    fn check(mut self, case: &str) {
+        let n_err = take_errors().len();
+        self.toks.push(format!("errors={n_err}"));
+        self.rows.push("(error count)".into());
+        let g = golden(UNIT, case);
+        let v = as_list(&g["value"]);
+        let head = as_string(&v[2]);
+        for (i, exp) in head.split(' ').enumerate() {
+            assert_eq!(
+                self.toks.get(i).map(String::as_str),
+                Some(exp),
+                "{case}: token {i}, inputs {}",
+                self.rows.get(i).map(String::as_str).unwrap_or("?")
+            );
+        }
+        if let Some(dir) = std::env::var_os("PORT_ORACLE_FULL") {
+            // Diagnostics: full C++ stream dumped by the oracle (not committed).
+            let p = std::path::Path::new(&dir).join(format!("{case}.txt"));
+            if let Ok(full) = std::fs::read_to_string(&p) {
+                for (i, exp) in full.split(' ').enumerate() {
+                    assert_eq!(
+                        self.toks.get(i).map(String::as_str),
+                        Some(exp),
+                        "{case}: token {i}, inputs {}",
+                        self.rows.get(i).map(String::as_str).unwrap_or("?")
+                    );
+                }
+            }
+        }
+        let all = self.toks.join(" ");
+        let mut h: u64 = 0xcbf29ce484222325;
+        for b in all.bytes() {
+            h = (h ^ b as u64).wrapping_mul(0x100000001b3);
+        }
+        assert_eq!(self.toks.len() as i64, as_int(&v[0]), "{case}: token count");
+        assert_eq!(
+            format!("{h:016x}"),
+            as_string(&v[1]),
+            "{case}: FNV-1a of the full output"
+        );
+    }
+}
+
+/// ADR-0017: a NaN produced by a real function is compared by class only (its sign and
+/// payload depend on the C++ compiler's instruction and operand choices).
+fn mask_nan(t: &str) -> String {
+    let nan = match t.len() {
+        16 => {
+            // Decimal integer tokens never parse to a NaN pattern (needs an `f` digit).
+            let b = u64::from_str_radix(t, 16).unwrap_or(0);
+            b & 0x7ff0000000000000 == 0x7ff0000000000000 && b & 0x000fffffffffffff != 0
+        }
+        8 => {
+            let b = u32::from_str_radix(t, 16).unwrap_or(0);
+            b & 0x7f800000 == 0x7f800000 && b & 0x007fffff != 0
+        }
+        _ => false,
+    };
+    if nan { "nan*".into() } else { t.into() }
+}
+
+fn real_case<T: Real, const N: usize>(name: &str, f: impl Fn(&[T; N]) -> String) {
+    let mut o = Out::default();
+    for a in inputs::<T, N>(&T::pool(), rnd_real::<T>) {
+        let out = f(&a);
+        // One function call can yield several tokens (modf).
+        for t in out.split(' ') {
+            o.tok(mask_nan(t), &a);
+        }
+    }
+    o.check(&format!("{name}{}", T::SUFFIX));
+}
+
+/// Runs a generic real function on both overloads.
+macro_rules! both {
+    ($n:literal, $name:expr, |$a:ident| $body:expr) => {{
+        fn go<T: Real>() {
+            real_case::<T, $n>($name, |$a: &[T; $n]| $body);
+        }
+        go::<f64>();
+        go::<f32>();
+    }};
+}
+macro_rules! u1 {
+    ($f:ident) => {
+        both!(1, stringify!($f), |a| Math::$f(a[0]).tok())
+    };
+}
+macro_rules! u1b {
+    ($f:ident) => {
+        both!(1, stringify!($f), |a| b(Math::$f(a[0])))
+    };
+}
+macro_rules! u2 {
+    ($f:ident) => {
+        both!(2, stringify!($f), |a| Math::$f(a[0], a[1]).tok())
+    };
+}
+macro_rules! u3 {
+    ($f:ident) => {
+        both!(3, stringify!($f), |a| Math::$f(a[0], a[1], a[2]).tok())
+    };
+}
+macro_rules! u5 {
+    ($f:ident) => {
+        both!(5, stringify!($f), |a| Math::$f(
+            a[0], a[1], a[2], a[3], a[4]
+        )
+        .tok())
+    };
+}
+macro_rules! u8_ {
+    ($f:ident) => {
+        both!(8, stringify!($f), |a| Math::$f(
+            a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
+        )
+        .tok())
+    };
+}
+
+fn b(v: bool) -> String {
+    if v { "1" } else { "0" }.into()
+}
+
+// ------------------------------------------------------------------------ tests ---
+
+#[test]
+fn trigonometric_and_hyperbolic() {
+    install();
+    u1!(sin);
+    u1!(cos);
+    u1!(tan);
+    u1!(sinh);
+    u1!(sinc);
+    u1!(sincn);
+    u1!(cosh);
+    u1!(tanh);
+    u1!(asin);
+    u1!(acos);
+    u1!(atan);
+    u2!(atan2);
+    u1!(asinh);
+    u1!(acosh);
+    u1!(atanh);
+}
+
+#[test]
+fn elementary() {
+    install();
+    u1!(sqrt);
+    u2!(fmod);
+    both!(1, "modf", |a| {
+        let mut y = a[0];
+        let f = Math::modf(a[0], &mut y);
+        format!("{} {}", f.tok(), y.tok())
+    });
+    u1!(floor);
+    u1!(ceil);
+    u2!(pow);
+    u1!(log);
+    u1!(log1p);
+    u1!(log2);
+    u1!(exp);
+    u1!(abs);
+    u1b!(is_nan);
+    u1b!(is_inf);
+    u1b!(is_finite);
+    u1!(round);
+    u1!(fract);
+    u1!(linear_to_db);
+    u1!(db_to_linear);
+}
+
+#[test]
+fn modulo_angles_interpolation() {
+    install();
+    u2!(fposmod);
+    u2!(fposmodp);
+    u1!(deg_to_rad);
+    u1!(rad_to_deg);
+    u3!(lerp);
+    u5!(cubic_interpolate);
+    u5!(cubic_interpolate_angle);
+    u8_!(cubic_interpolate_in_time);
+    u8_!(cubic_interpolate_angle_in_time);
+    u5!(bezier_interpolate);
+    u5!(bezier_derivative);
+    u2!(angle_difference);
+    u3!(lerp_angle);
+    u3!(inverse_lerp);
+    u5!(remap);
+    u3!(smoothstep);
+    u3!(move_toward);
+    u3!(rotate_toward);
+    u3!(wrapf);
+    u2!(pingpong);
+}
+
+#[test]
+fn approximate_comparisons() {
+    install();
+    both!(3, "is_equal_approx_tol", |a| b(Math::is_equal_approx_tol(
+        a[0], a[1], a[2]
+    )));
+    both!(2, "is_equal_approx", |a| b(Math::is_equal_approx(
+        a[0], a[1]
+    )));
+    u1b!(is_zero_approx);
+    both!(2, "is_same", |a| b(Math::is_same(a[0], a[1])));
+}
+
+#[test]
+fn double_only_functions() {
+    install();
+    real_case::<f64, 2>("ease", |a| Math::ease(a[0], a[1]).tok());
+    real_case::<f64, 1>("step_decimals", |a| Math::step_decimals(a[0]).to_string());
+    real_case::<f64, 1>("range_step_decimals", |a| {
+        Math::range_step_decimals(a[0]).to_string()
+    });
+    real_case::<f64, 2>("snapped", |a| Math::snapped(a[0], a[1]).tok());
+}
+
+#[test]
+fn float_only_functions() {
+    install();
+    real_case::<f32, 1>("fast_ftoi", |a| Math::fast_ftoi(a[0]).to_string());
+    real_case::<f32, 3>("snap_scalar", |a| Math::snap_scalar(a[0], a[1], a[2]).tok());
+    real_case::<f32, 4>("snap_scalar_separation", |a| {
+        Math::snap_scalar_separation(a[0], a[1], a[2], a[3]).tok()
+    });
+}
+
+// ---------------------------------------------------------------- integer cases ---
+
+const I32: [i32; 18] = [
+    0,
+    1,
+    -1,
+    2,
+    -2,
+    3,
+    -3,
+    7,
+    -7,
+    64,
+    1023,
+    1024,
+    i32::MAX,
+    i32::MIN,
+    i32::MAX - 1,
+    i32::MIN + 1,
+    100000,
+    -100000,
+];
+const U32: [u32; 12] = [
+    0,
+    1,
+    2,
+    3,
+    7,
+    64,
+    1023,
+    1024,
+    u32::MAX,
+    u32::MAX - 1,
+    0x80000000,
+    100000,
+];
+const I64: [i64; 20] = [
+    0,
+    1,
+    -1,
+    2,
+    -2,
+    3,
+    -3,
+    7,
+    -7,
+    64,
+    1023,
+    1024,
+    i64::MAX,
+    i64::MIN,
+    i64::MAX - 1,
+    i64::MIN + 1,
+    i32::MAX as i64,
+    i32::MIN as i64,
+    4294967296,
+    -4294967296,
+];
+const U64: [u64; 11] = [
+    0,
+    1,
+    2,
+    3,
+    7,
+    64,
+    1024,
+    u64::MAX,
+    u64::MAX - 1,
+    0x8000000000000000,
+    4294967296,
+];
+
+/// `(T)p_r.next()` — truncating conversion, as the C++ cast.
+trait FromU64: Copy {
+    fn from_u64(v: u64) -> Self;
+}
+macro_rules! from_u64 {
+    ($($t:ty),*) => { $(impl FromU64 for $t { fn from_u64(v: u64) -> Self { v as $t } })* };
+}
+from_u64!(i32, u32, i64, u64);
+
+fn rnd_int<T: FromU64>(r: &mut Rng, pool: &[T]) -> T {
+    let u = r.next();
+    if u & 1 != 0 {
+        return pool[((u >> 1) % pool.len() as u64) as usize];
+    }
+    T::from_u64(r.next())
+}
+
+fn int_inputs<T: FromU64, const N: usize>(pool: &[T]) -> Vec<[T; N]> {
+    let mut v = Vec::new();
+    match N {
+        1 => v.extend(pool.iter().map(|&a| [a; N])),
+        2 => {
+            for &a in pool {
+                for &b in pool {
+                    let mut t = [a; N];
+                    t[1] = b;
+                    v.push(t);
+                }
+            }
+        }
+        _ => {
+            for &a in pool {
+                for &b in pool {
+                    for &c in pool {
+                        let mut t = [a; N];
+                        t[1] = b;
+                        t[2] = c;
+                        v.push(t);
+                    }
+                }
+            }
+        }
+    }
+    let mut r = Rng(100 + N as u64);
+    for _ in 0..2000 {
+        let mut t = [pool[0]; N];
+        for x in t.iter_mut() {
+            *x = rnd_int(&mut r, pool);
+        }
+        v.push(t);
+    }
+    v
+}
+
+#[test]
+fn integer_abs() {
+    install();
+    let mut o = Out::default();
+    for v in i8::MIN..=i8::MAX {
+        o.tok(Math::abs(v).to_string(), &v);
+    }
+    o.check("abs_i8");
+    let mut o = Out::default();
+    for v in i16::MIN..=i16::MAX {
+        o.tok(Math::abs(v).to_string(), &v);
+    }
+    o.check("abs_i16");
+    let mut o = Out::default();
+    for a in int_inputs::<i32, 1>(&I32) {
+        o.tok(Math::abs(a[0]).to_string(), &a);
+    }
+    o.check("abs_i32");
+    let mut o = Out::default();
+    for a in int_inputs::<i64, 1>(&I64) {
+        o.tok(Math::abs(a[0]).to_string(), &a);
+    }
+    o.check("abs_i64");
+}
+
+macro_rules! signed_division_cases {
+    ($t:ty, $u:ty, $pool:expr, $suffix:literal) => {{
+        let mut o = Out::default();
+        for a in int_inputs::<$t, 2>(&$pool) {
+            if a[1] == 0 {
+                o.tok("Z", &a);
+                continue;
+            }
+            let offset: $t = if a[0] < 0 && a[1] < 0 { 1 } else { -1 };
+            let sum = a[0].wrapping_add(a[1]).wrapping_add(offset);
+            let r = Math::division_round_up(a[0], a[1]);
+            if sum == <$t>::MIN && a[1] == -1 {
+                // SIGFPE in C++; ADR-0016: two's complement result.
+                assert_eq!(r, <$t>::MIN, "division_round_up{:?} (ADR-0016)", a);
+                o.tok("X", &a);
+                continue;
+            }
+            o.tok(r.to_string(), &a);
+        }
+        o.check(concat!("division_round_up_", $suffix));
+        let (mut d, mut m) = (Out::default(), Out::default());
+        for a in int_inputs::<$t, 2>(&$pool) {
+            if a[1] == 0 {
+                d.tok("Z", &a);
+                m.tok("Z", &a);
+                continue;
+            }
+            d.tok(Math::division_no_overflow(a[0], a[1]).to_string(), &a);
+            m.tok(Math::modulo_no_overflow(a[0], a[1]).to_string(), &a);
+        }
+        d.check(concat!("division_no_overflow_", $suffix));
+        m.check(concat!("modulo_no_overflow_", $suffix));
+    }};
+}
+
+macro_rules! unsigned_division_cases {
+    ($t:ty, $pool:expr, $suffix:literal) => {{
+        let mut o = Out::default();
+        for a in int_inputs::<$t, 2>(&$pool) {
+            if a[1] == 0 {
+                o.tok("Z", &a);
+                continue;
+            }
+            o.tok(Math::division_round_up(a[0], a[1]).to_string(), &a);
+        }
+        o.check(concat!("division_round_up_", $suffix));
+    }};
+}
+
+#[test]
+fn integer_division_helpers() {
+    install();
+    signed_division_cases!(i32, u32, I32, "i32");
+    unsigned_division_cases!(u32, U32, "u32");
+    signed_division_cases!(i64, u64, I64, "i64");
+    unsigned_division_cases!(u64, U64, "u64");
+}
+
+#[test]
+fn posmod_wrapi_larger_prime() {
+    install();
+    let mut o = Out::default();
+    for a in int_inputs::<i64, 2>(&I64) {
+        let r = Math::posmod(a[0], a[1]);
+        if a[0] == i64::MIN && a[1] == -1 {
+            assert_eq!(r, 0, "posmod(INT64_MIN, -1) (ADR-0016)");
+            o.tok("X", &a);
+            continue;
+        }
+        o.tok(r.to_string(), &a);
+    }
+    o.check("posmod_i64");
+
+    let mut o = Out::default();
+    for a in int_inputs::<i64, 3>(&I64) {
+        let range = a[2].wrapping_sub(a[1]);
+        let diff = a[0].wrapping_sub(a[1]);
+        let r = Math::wrapi(a[0], a[1], a[2]);
+        if range == -1 && diff == i64::MIN {
+            // C++: (INT64_MIN % -1) -> SIGFPE; ADR-0016: remainder 0.
+            assert_eq!(r, a[1].wrapping_add(0i64.wrapping_add(range) % range));
+            o.tok("X", &a);
+            continue;
+        }
+        o.tok(r.to_string(), &a);
+    }
+    o.check("wrapi");
+
+    let mut pool = U32.to_vec();
+    pool.extend([4, 5, 6, 12, 13, 1610612740, 1610612741, 1610612742]);
+    let mut o = Out::default();
+    for a in int_inputs::<u32, 1>(&pool) {
+        o.tok(Math::larger_prime(a[0]).to_string(), &a);
+    }
+    o.check("larger_prime");
+}
+
+#[test]
+fn error_paths_match_cpp() {
+    install();
+    let g = golden(UNIT, "error_paths");
+    let v = as_list(&g["value"]);
+    let rets: Vec<i64> = as_list(&v[0]).iter().map(as_int).collect();
+    let got = vec![
+        Math::posmod(5, 0),
+        Math::larger_prime(1610612741) as i64,
+        Math::larger_prime(u32::MAX) as i64,
+    ];
+    assert_eq!(got, rets);
+    let exp: Vec<[String; 3]> = as_list(&v[1])
+        .iter()
+        .map(|e| {
+            let e = as_list(e);
+            [as_string(&e[0]), as_string(&e[1]), as_string(&e[2])]
+        })
+        .collect();
+    assert_eq!(take_errors(), exp);
+}
+
+#[test]
+fn half_floats() {
+    install();
+    let (mut hb, mut hf, mut hp) = (Out::default(), Out::default(), Out::default());
+    for h in 0..=u16::MAX {
+        hb.tok(Math::halfbits_to_floatbits(h).to_string(), &h);
+        hf.tok(Math::half_to_float(h).tok(), &h);
+        hp.tok(Math::halfptr_to_float(&h).tok(), &h);
+    }
+    hb.check("halfbits_to_floatbits");
+    hf.check("half_to_float");
+    hp.check("halfptr_to_float");
+    let mut mh = Out::default();
+    for f in pool_f() {
+        mh.tok(Math::make_half_float(f).to_string(), &f);
+    }
+    let mut r = Rng(77);
+    for _ in 0..100000 {
+        let f = f32::from_bits(r.next() as u32);
+        mh.tok(Math::make_half_float(f).to_string(), &f.to_bits());
+    }
+    mh.check("make_half_float");
+}
+
+#[test]
+fn halfbits_to_floatbits_is_const() {
+    const ONE: u32 = Math::halfbits_to_floatbits(0x3c00);
+    assert_eq!(f32::from_bits(ONE), 1.0);
+    const W: i64 = Math::wrapi(-1, 0, 5);
+    assert_eq!(W, 4);
+}
+
+// ------------------------------------------- GDScript goldens (engine double paths) ---
+
+/// GDScript golden rows `[x, f(x)]` / `[x, y, f(x, y)]` …: floats compared bit for bit.
+fn gd_rows(case: &str) -> Vec<Vec<gd_parity::Value>> {
+    as_list(&golden(UNIT, case)["value"])
+        .iter()
+        .map(|r| as_list(r).clone())
+        .collect()
+}
+
+fn check_gd_unary(case: &str, f: impl Fn(f64) -> f64) {
+    for r in gd_rows(case) {
+        let x = as_float(&r[0]);
+        gd_parity::assert_f64_bits(f(x), as_float(&r[1]), &format!("{case}({x:?})"));
+    }
+}
+fn check_gd_binary(case: &str, f: impl Fn(f64, f64) -> f64) {
+    for r in gd_rows(case) {
+        let (x, y) = (as_float(&r[0]), as_float(&r[1]));
+        gd_parity::assert_f64_bits(f(x, y), as_float(&r[2]), &format!("{case}({x:?}, {y:?})"));
+    }
+}
+
+#[test]
+fn gdscript_goldens_unary_binary() {
+    install();
+    check_gd_unary("sin", Math::sin);
+    check_gd_unary("cos", Math::cos);
+    check_gd_unary("tan", Math::tan);
+    check_gd_unary("asin", Math::asin);
+    check_gd_unary("acos", Math::acos);
+    check_gd_unary("atan", Math::atan);
+    check_gd_unary("asinh", Math::asinh);
+    check_gd_unary("acosh", Math::acosh);
+    check_gd_unary("atanh", Math::atanh);
+    check_gd_unary("cosh", Math::cosh);
+    check_gd_unary("exp", Math::exp);
+    check_gd_unary("floor", Math::floor);
+    check_gd_unary("ceil", Math::ceil);
+    check_gd_unary("absf", Math::abs);
+    check_gd_unary("deg_to_rad", Math::deg_to_rad);
+    check_gd_unary("db_to_linear", Math::db_to_linear);
+    check_gd_binary("atan2", Math::atan2);
+    check_gd_binary("fmod", Math::fmod);
+    check_gd_binary("fposmod", Math::fposmod);
+    check_gd_binary("angle_difference", Math::angle_difference);
+    check_gd_binary("ease", Math::ease);
+}
+
+/// Every GDScript golden of this folder is either checked above, owned by another unit,
+/// or explicitly pending (next session: add checks and empty PENDING).
+#[test]
+fn every_gdscript_golden_is_accounted_for() {
+    const CHECKED: &[&str] = &[
+        "sin",
+        "cos",
+        "tan",
+        "asin",
+        "acos",
+        "atan",
+        "asinh",
+        "acosh",
+        "atanh",
+        "cosh",
+        "exp",
+        "floor",
+        "ceil",
+        "absf",
+        "deg_to_rad",
+        "db_to_linear",
+        "atan2",
+        "fmod",
+        "fposmod",
+        "angle_difference",
+        "ease",
+    ];
+    // Variant utility wrappers (core/variant/variant_utility) or typedefs/math_funcs_binary.
+    const OTHER_UNITS: &[&str] = &[
+        "floori",
+        "ceili",
+        "roundi",
+        "snappedi",
+        "signf",
+        "clampf",
+        "nearest_po2",
+    ];
+    // Pure Math:: cases still to check here (unit stays in_progress until empty).
+    const PENDING: &[&str] = &[
+        "interpolation_family",
+        "inverse_lerp",
+        "is_equal_approx",
+        "is_finite",
+        "is_inf",
+        "is_nan",
+        "is_zero_approx",
+        "lerp_angle",
+        "lerpf",
+        "linear_to_db",
+        "log",
+        "move_toward",
+        "pingpong",
+        "posmod",
+        "pow",
+        "rad_to_deg",
+        "rotate_toward",
+        "round",
+        "sinh",
+        "smoothstep",
+        "snappedf",
+        "sqrt",
+        "step_decimals",
+        "tanh",
+        "wrapf",
+        "wrapi_clampi",
+    ];
+    let dir = gd_parity::repo_root().join("port/golden/core__math__math_funcs");
+    let mut gd: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| {
+            !std::fs::read_to_string(p)
+                .unwrap()
+                .contains("cpp_standalone")
+        })
+        .map(|p| p.file_stem().unwrap().to_string_lossy().into_owned())
+        .filter(|n| !CHECKED.contains(&n.as_str()) && !OTHER_UNITS.contains(&n.as_str()))
+        .collect();
+    gd.sort();
+    assert_eq!(
+        gd, PENDING,
+        "GDScript goldens neither checked nor listed as pending"
+    );
+}

@@ -1,0 +1,613 @@
+{
+ "generated": "2026-12-08T13:23:41+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Math::abs(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::abs(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::abs(int16_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::abs(int32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::abs(int64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::abs(int8_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::acos(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::acos(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::acosh(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::acosh(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::angle_difference(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::angle_difference(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::asin(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::asin(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::asinh(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::asinh(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::atan(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::atan(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::atan2(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::atan2(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::atanh(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::atanh(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::bezier_derivative(double, double, double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::bezier_derivative(float, float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::bezier_interpolate(double, double, double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::bezier_interpolate(float, float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::ceil(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::ceil(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cos(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cos(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cosh(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cosh(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate(double, double, double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate(float, float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate_angle(double, double, double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate_angle(float, float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate_angle_in_time(double, double, double, double, double, double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate_angle_in_time(float, float, float, float, float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate_in_time(double, double, double, double, double, double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::cubic_interpolate_in_time(float, float, float, float, float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::db_to_linear(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::db_to_linear(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::deg_to_rad(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::deg_to_rad(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::division_no_overflow(int32_t, int32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::division_no_overflow(int64_t, int64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::division_round_up(int32_t, int32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::division_round_up(int64_t, int64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::division_round_up(uint32_t, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::division_round_up(uint64_t, uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::ease(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::exp(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::exp(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fast_ftoi(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::floor(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::floor(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fmod(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fmod(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fposmod(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fposmod(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fposmodp(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fposmodp(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fract(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::fract(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::half_to_float(const uint16_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::halfbits_to_floatbits(uint16_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::halfptr_to_float(const uint16_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::inverse_lerp(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::inverse_lerp(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_equal_approx(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_equal_approx(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_equal_approx(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_equal_approx(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_finite(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_finite(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_inf(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_inf(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_nan(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_nan(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_same(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_same(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_zero_approx(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::is_zero_approx(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::larger_prime(uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::lerp(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::lerp(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::lerp_angle(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::lerp_angle(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::linear_to_db(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::linear_to_db(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::log(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::log(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::log1p(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::log1p(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::log2(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::log2(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::make_half_float(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::modf(double, double *)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::modf(float, float *)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::modulo_no_overflow(int32_t, int32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::modulo_no_overflow(int64_t, int64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::move_toward(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::move_toward(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::pingpong(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::pingpong(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::posmod(int64_t, int64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::pow(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::pow(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::rad_to_deg(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::rad_to_deg(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::rand()",
+   "kind": "function"
+  },
+  {
+   "id": "Math::rand_from_seed(uint64_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::randd()",
+   "kind": "function"
+  },
+  {
+   "id": "Math::randf()",
+   "kind": "function"
+  },
+  {
+   "id": "Math::randfn(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::random(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::random(float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::random(int, int)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::randomize()",
+   "kind": "function"
+  },
+  {
+   "id": "Math::range_step_decimals(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::remap(double, double, double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::remap(float, float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::rotate_toward(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::rotate_toward(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::round(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::round(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::seed(uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sin(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sin(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sinc(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sinc(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sincn(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sincn(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sinh(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sinh(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::smoothstep(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::smoothstep(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::snap_scalar(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::snap_scalar_separation(float, float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::snapped(double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sqrt(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::sqrt(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::step_decimals(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::tan(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::tan(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::tanh(double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::tanh(float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::wrapf(double, double, double)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::wrapf(float, float, float)",
+   "kind": "function"
+  },
+  {
+   "id": "Math::wrapi(int64_t, int64_t, int64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "default_rand",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "core/math/math_funcs.cpp",
+ "unit": "core/math/math_funcs"
+}

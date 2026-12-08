@@ -1,0 +1,4 @@
+unit = "core/math/math_funcs"
+by = "session_015bucxhHys7vCaDk1x4kkQi"
+date = "2026-12-08T13:23:39+00:00"
+note = "140/151 symboles portés et prouvés (oracle autonome, 141 goldens, flux complets comparés). RESTE : (1) 11 symboles RNG (rand, seed, randomize, randd, randf, randfn, random x3, rand_from_seed, default_rand) -> à porter avec core/math/random_pcg (dépend de Vector, OS, vformat) ; (2) 45 TEST_CASE C++ de tests/core/math/test_math_funcs.h à porter (// @godot-test:) ; (3) goldens GDScript listés dans PENDING du test every_gdscript_golden_is_accounted_for à vérifier."

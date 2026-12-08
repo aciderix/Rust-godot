@@ -22,3 +22,5 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0013 | Symboles C++ sans équivalent Rust (`@godot-na`) — catégories admises | Accepté (étendue par 0014) |
 | 0014 | Macros, métaprogrammation C++, lints de nommage | Accepté |
 | 0015 | Primitives de synchronisation | Accepté |
+| 0016 | Arithmétique entière : comportements indéfinis du C++ (dépassement, `MIN / -1`) | Accepté |
+| 0017 | Signe et charge utile des NaN produits par l'arithmétique | Accepté |
