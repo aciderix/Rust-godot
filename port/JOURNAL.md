@@ -223,3 +223,63 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   4. suite de l'étape 3 du core : `core/os/memory`, `core/os/{safe_binary_mutex, semaphore,
      thread_safe}`, `core/templates/{safe_refcount, self_list, sort_array, span}`,
      `core/input/input_enums`.
+
+## 2026-12-09 — session de revue — critique d'architecture externe (Gemini) vérifiée, aucun code modifié
+- Contexte : l'utilisateur a demandé si une revue de Gemini était juste. Constats vérifiés
+  dans le dépôt ou mesurés avec l'oracle (à réutiliser, ne pas re-dériver) :
+  - **`port.py next` bloque le cycle core** : 5 des 150 unités `todo` du cycle sont prêtes.
+    `ready_units` exige qu'une dépendance d'interface interne au cycle soit `ported` ; or
+    `error_macros` (in_progress, attend `core/os/os`, étape 20) en bloque 22 dont
+    `core/os/memory`, `math_funcs` en bloque 11 dont `core/math/random_pcg`, `ustring`
+    (seulement `ttrc!`) en bloque 21. Compter « in_progress du même cycle » comme disponible
+    débloquerait 12 unités : l'étape 3, `random_pcg`, `hashfuncs`, et à tort `vector3` et
+    `ip_address` (`String` n'existe pas encore). 72/163 unités du cycle ont 153 dépendances
+    d'implémentation vers une étape ultérieure. `claim` ne vérifie pas la disponibilité.
+  - **Noyau objet trop tôt** : `next` propose `core/variant/variant_caster` et
+    `core/object/method_bind_common` (cycle d'interface de 9 unités, ADR-0008) ; `class_db`
+    est à l'étape 6, `variant/array` à l'étape 4 ; le pilote ADR-0008 est prévu avant l'étape 14.
+  - **Variant** : `_mem` = max(sizeof(ObjData), 4·sizeof(real_t)) (`core/variant/variant.h:266`)
+    → 24 octets en single, 40 en double ; aucun type ne passe d'inline au tas selon la
+    précision (`Vector3` inline : `variant.cpp:2431`) ; `Color` est en `float` (16 octets
+    dans les deux). ADR-0008 ne mentionne que 24 octets.
+  - **Packed arrays** (mesuré, oracle 4.8) : `var b = a; b[0] = 99` modifie `a`, de même via
+    un argument de fonction ou une lecture de Dictionary (doc : « always passed by
+    reference ») ; seules les propriétés/méthodes natives renvoient une copie.
+  - **zlib** : Godot embarque zlib 1.3.2 (madler) ; zlib-rs suit zlib-ng, dont les flux
+    compressés diffèrent de zlib → la note de `port/thirdparty.toml` « vise la sortie
+    identique » est probablement fausse (à mesurer).
+  - **ADR-0018** : « toute valeur lisible par un script = niveau 1 » vide presque le niveau 2
+    (`Image.load_jpg_from_buffer`/`load_svg_from_string` + `get_pixel`,
+    `TextServer.font_get_texture_image`).
+  - **`port.py symbols`** : une seule configuration (linuxbsd editor single) ; les fonctions
+    des branches `#if` inactives manquent à la checklist (ex. `Thread` sans threads,
+    `core/os/thread.h:148`) ; 202 unités platform/drivers (≈ 94 k LOC) n'ont pas d'unité de
+    traduction propre dans `compile_commands.json`. Macros (toutes branches) et templates
+    (définitions) sont couverts. Build oracle `precision=double` toujours à faire.
+  - **Tests Rust** : un binaire de test par unité (`tests/<slug>.rs`), chacun lié à toute la
+    crate : à regrouper par crate avant que leur nombre explose.
+  - Déjà couvert (la revue l'ignorait) : ADR-0015, ADR-0018, syntaxe `expr => "texte C++"`
+    (ADR-0012), module `cpp_modules` dans l'oracle précompilé, options exactes de
+    `compile_commands.json` pour l'oracle autonome (`run.py`, `engine_flags`), tri de `next`
+    par couche, pre-commit limité à `cargo fmt --check` (+ `port.py status/check`).
+- À décider par l'utilisateur (rien n'est appliqué) : ADR sur les dépendances aval dans un
+  cycle + règle de `ready_units` ; pilote ADR-0008 avancé et noyau objet retenu dans `next` ;
+  build oracle double + ADR de layout (`#[repr(C)]`, tailles/offsets prouvés en single et
+  double) avant l'étape 5 ; ADR mémoire (`OS.get_static_memory_usage`,
+  `Performance.MEMORY_STATIC` lisibles par script) avant `core/os/memory` ; ADR précisant
+  les niveaux 1/2 ; extraction de symboles multi-configuration ; regroupement des tests ;
+  oracle lié à un moteur `library_type=static_library`.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot ;
+  2. option A : réserver `core/math/random_pcg`, porter `thirdparty/misc/pcg` +
+     `RandomPCG::{seed, rand, randf, randd, randfn, random}` (oracle autonome sans OS), puis
+     les 11 symboles RNG de `math_funcs` (`randomize`/`rand_weighted` attendent OS/Vector) ;
+  3. `port.py verify core/math/math_funcs`, puis `release` ;
+  4. suite de l'étape 3 du core : `core/os/memory`, `core/os/{safe_binary_mutex, semaphore,
+     thread_safe}`, `core/templates/{safe_refcount, self_list, sort_array, span}`,
+     `core/input/input_enums`.
+  Note : `random_pcg` (point 2) et la plupart des unités du point 4 apparaissent « non
+  prêtes » dans `port.py next` (blocage par `math_funcs`/`error_macros` in_progress, entrée
+  du 2026-12-09) ; le plan les prévoit quand même : raison écrite ici (skill `port-unit` §1).
