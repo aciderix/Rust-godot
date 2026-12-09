@@ -212,5 +212,14 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
 - Briefing (`port.py brief`, hook SessionStart) : injecte §1–2 de RULES.md, les notes de
   passation et la prochaine étape, en restant sous ~9 Ko (au-delà, la sortie d'un hook
   n'est pas injectée — seulement un aperçu de 2 Ko).
-- Prochaine étape : inchangée (voir l'entrée « suite 6 » : TEST_CASE de math_funcs, puis
-  option A random_pcg, puis verify/release de math_funcs).
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot ;
+  2. option A : réserver `core/math/random_pcg`, porter `thirdparty/misc/pcg` +
+     `RandomPCG::{seed, rand, randf, randd, randfn, random}` (oracle autonome sans OS), puis
+     les 11 symboles RNG de `math_funcs` (`randomize`/`rand_weighted` attendent OS/Vector) ;
+  3. `port.py verify core/math/math_funcs`, puis `release` ;
+  4. suite de l'étape 3 du core : `core/os/memory`, `core/os/{safe_binary_mutex, semaphore,
+     thread_safe}`, `core/templates/{safe_refcount, self_list, sort_array, span}`,
+     `core/input/input_enums`.
