@@ -1,0 +1,4 @@
+unit = "core/templates/safe_refcount"
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-09T08:48:15+00:00"
+note = "Porter SafeNumeric/SafeFlag/SafeRefCount (oracle autonome C++), prérequis de core/os/memory (compteurs ADR-0020)."
