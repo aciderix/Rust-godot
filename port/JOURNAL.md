@@ -354,3 +354,45 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0019) : l'étape 3 (point 4) est prête. Pour le point 2, `random_pcg` reste
   « non prête » tant que `math_funcs` n'est pas en attente : après le point 1, déclarer
   `@godot-wait: <symbole> -- core/math/random_pcg` sur les 11 symboles RNG de `math_funcs`.
+
+## 2026-12-09 — session de revue (suite 3) — ADR-0020 (statistiques mémoire), ADR-0021 (noyau objet retenu)
+- Fait, à la demande de l'utilisateur (suite de la critique Gemini, points 2 et 3) :
+  - **ADR-0020 — statistiques mémoire.** Mesuré à l'oracle (`--headless --script`) :
+    usage au démarrage stable sur 3 lancements (45 670 155 octets) mais −7 104 octets avec
+    1 thread au lieu de 4 ; `PackedByteArray.resize(1000000)` → +1 000 032, libération
+    −1 000 032. Décision : API, disponibilité (0 sans `debug-features`, `u64::MAX` pour
+    `get_mem_available`), ce qui est compté et l'écart exact de chaque appel direct à
+    `Memory` sont identiques et prouvés ; la valeur absolue et l'écart d'une opération
+    composite ne sont pas comparés ; invariants testés (`test_hash_set` et `test_os` portés
+    tels quels, tests du compteur global seuls dans leur binaire de test). RULES §2 y renvoie.
+  - **ADR-0021 + `port/gates.toml`** : barrière ADR-0008 sur 12 unités (le cycle
+    d'interface de 9 unités, plus `variant/variant`, `object/ref_counted`,
+    `variant/callable`). `next` ne propose plus `variant_caster` ni `method_bind_common`
+    (affichées « retenues ») ; `claim` les refuse sauf `--override-gate` (pilote) ;
+    STATUS.md et le briefing les listent ; `check` valide `gates.toml`. Testé : refus,
+    `--override-gate`, 6 cas invalides, barrière ouverte, TOML illisible, code sur une unité
+    retenue. ADR-0008 (Proposé) : statut précisé ; index, ROADMAP §3, RULES §4, skills
+    `port-unit` et `port-status` mis à jour. `check` OK.
+- Effet : 486 unités prêtes (488 avant, les 2 retenues en moins). Seul effet indirect avant
+  l'étape 14 : `core/profiling/profiling` (en-têtes → `main/performance` → `Object`), qui
+  attendait déjà le noyau objet.
+- Reste de la critique (non demandé pour l'instant) : build oracle `precision=double` ; ADR
+  de disposition mémoire / ABI (`repr(C)`), à faire avec le pilote ADR-0008 ; checklists de
+  symboles multi-configurations (`#ifdef`) ; regroupement des tests.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot ;
+  2. option A : réserver `core/math/random_pcg`, porter `thirdparty/misc/pcg` +
+     `RandomPCG::{seed, rand, randf, randd, randfn, random}` (oracle autonome sans OS), puis
+     les 11 symboles RNG de `math_funcs` (`randomize`/`rand_weighted` attendent OS/Vector) ;
+  3. `port.py verify core/math/math_funcs`, puis `release` ;
+  4. suite de l'étape 3 du core : `core/os/memory`, `core/os/{safe_binary_mutex, semaphore,
+     thread_safe}`, `core/templates/{safe_refcount, self_list, sort_array, span}`,
+     `core/input/input_enums`.
+  Note (ADR-0019) : l'étape 3 (point 4) est prête. Pour le point 2, `random_pcg` reste
+  « non prête » tant que `math_funcs` n'est pas en attente : après le point 1, déclarer
+  `@godot-wait: <symbole> -- core/math/random_pcg` sur les 11 symboles RNG de `math_funcs`.
+  Note (ADR-0020) : `core/os/memory` (point 4) suit l'ADR-0020 : oracle autonome pour les
+  écarts exacts de l'API `Memory`, tests du compteur global dans un binaire de test dédié.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.

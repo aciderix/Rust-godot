@@ -1,0 +1,32 @@
+# Unités retenues jusqu'à une décision (ADR-0021).
+#
+# Une barrière est FERMÉE tant que la ligne « Statut : » de son ADR ne commence pas par
+# « Accepté ». Barrière fermée : `port.py next` ne propose pas ses unités, `port.py claim`
+# les refuse (sauf `--override-gate`, réservé au travail qui fait accepter l'ADR), et
+# STATUS.md / le briefing les affichent comme retenues. L'ADR acceptée, la barrière s'ouvre
+# d'elle-même ; on retire alors son entrée d'ici.
+#
+# Champs : adr (« ADR-NNNN »), reason (une phrase), units (identifiants d'unités).
+
+[[gate]]
+adr = "ADR-0008"
+reason = "modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008"
+units = [
+    # Cycle d'interface de core (9 unités qui ne s'attendent pas entre elles dans `next`).
+    "core/object/object",
+    "core/object/class_db",
+    "core/object/method_bind",
+    "core/object/method_bind_common",
+    "core/variant/variant_internal",
+    "core/variant/variant_caster",
+    "core/variant/binder_common",
+    "core/variant/method_ptrcall",
+    "core/variant/type_info",
+    # Représentation du Variant : « à trancher par le pilote » (ADR-0008).
+    "core/variant/variant",
+    # RefCounted / Ref<T> : nommés par ADR-0008.
+    "core/object/ref_counted",
+    # Callable (16 octets d'ABI) contient un CallableCustom polymorphe derrière un
+    # pointeur mince : même question que pour Object.
+    "core/variant/callable",
+]

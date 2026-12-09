@@ -14,7 +14,7 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0005 | Nommage mécanique C++ → Rust | Accepté |
 | 0006 | Flottants, `real_t`, déterminisme | Accepté |
 | 0007 | Bibliothèques tierces, shaders, glue plateforme | Accepté |
-| 0008 | Modèle objet (Object, RefCounted, ObjectDB, Variant) | Proposé — pilote requis avant core étape 14 |
+| 0008 | Modèle objet (Object, RefCounted, ObjectDB, Variant) | Proposé — pilote requis ; ses unités sont retenues (0021) |
 | 0009 | Écrire et exporter des jeux en Rust | Proposé |
 | 0010 | Compatibilité GDExtension (ABI C) et C# | Accepté |
 | 0011 | Build : Cargo remplace SCons | Accepté |
@@ -26,3 +26,5 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0017 | Signe et charge utile des NaN produits par l'arithmétique | Accepté |
 | 0018 | Bibliothèques tierces : trois niveaux de parité (complète 0007) | Accepté |
 | 0019 | Dépendances vers l'aval dans un cycle : unités « en attente » (`@godot-wait`) | Accepté |
+| 0020 | Statistiques mémoire (`get_mem_usage`, moniteurs `MEMORY_STATIC*`) : invariants, pas valeurs | Accepté |
+| 0021 | Unités retenues jusqu'à une décision (`port/gates.toml`) | Accepté |

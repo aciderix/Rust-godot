@@ -1,7 +1,9 @@
 # ADR-0008 — Modèle objet : Object, RefCounted, ObjectDB, Variant
 
-Statut : **Proposé** — à valider par un pilote avant d'attaquer core étape 14
-(cycle d'interface `object`/`class_db`/`method_bind`/`variant_internal`…).
+Statut : **Proposé** — à valider par un pilote avant d'attaquer le noyau objet
+(cycle d'interface `object`/`class_db`/`method_bind`/`variant_internal`…, plus `variant`,
+`ref_counted`, `callable`) : ces unités sont retenues par `port/gates.toml` tant que
+cette ADR n'est pas acceptée (ADR-0021).
 
 ## Contraintes observées dans le C++
 - `Object` : héritage simple + `GDCLASS`, allocation `memnew`, destruction explicite

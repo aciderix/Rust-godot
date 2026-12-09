@@ -15,6 +15,8 @@ description: Orientation for the Godot→Rust port. Use at the start of any sess
 Statuts (dérivés automatiquement, cf. RULES §4) : `todo → claimed → in_progress → ported → verified`.
 Une unité `in_progress` peut être « en attente » d'unités ultérieures de son cycle, ou
 « à reprendre » quand elles sont portées (ADR-0019, affiché par `next` et `STATUS.md`).
+Une unité listée dans `port/gates.toml` est « retenue » jusqu'à l'acceptation de son ADR
+(ADR-0021 ; aujourd'hui le noyau objet, en attente du pilote ADR-0008).
 Une preuve (`evidence.json`) périmée fait redescendre l'unité : `python3 port/tools/port.py check` le signale.
 
 Pour répondre « où en est-on », citer : % vérifié (LOC), unités actives, phase/jalon courant

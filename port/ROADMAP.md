@@ -100,6 +100,12 @@ Hors cycle (51 k LOC, vagues 0–7, parallélisables dès que leurs dépendances
 données (`string/ucaps`, `string/locales`, `input/default_controller_mappings`), puis
 `register_core_types` en dernier.
 
+Le noyau objet (cycle d'interface des étapes 14–17, plus `variant/variant`,
+`object/ref_counted`, `variant/callable`, et `object/method_bind_common`,
+`variant/variant_caster`, `object/class_db` placés plus haut par leurs en-têtes) est
+**retenu** par `port/gates.toml` tant qu'ADR-0008 n'est pas acceptée (ADR-0021) : il se
+porte après le pilote, quelle que soit sa ligne dans la table.
+
 `python3 port/tools/port.py next` donne à tout instant la liste exacte des unités
 prêtes, triée selon cet ordre.
 
@@ -196,7 +202,7 @@ phases. Chaque bibliothèque : solution Rust choisie par ADR + tests de parité.
 
 | risque | parade |
 |---|---|
-| Modèle objet C++ (pointeurs bruts, `memdelete`, héritage multiple) difficile en Rust | ADR-0008 : noyau `unsafe` audité, invariants documentés, tests de stress ; pilote dédié avant la phase 1 étape 14 |
+| Modèle objet C++ (pointeurs bruts, `memdelete`, héritage multiple) difficile en Rust | ADR-0008 : noyau `unsafe` audité, invariants documentés, tests de stress ; pilote dédié ; unités retenues par `port/gates.toml` jusqu'à son acceptation (ADR-0021) |
 | Flottants non bit-identiques (FMA, ordre, libm) | ADR-0006 ; comparaison bit à bit systématique ; mêmes fonctions libm |
 | Bibliothèques tierces énormes (ICU 392 k, Vulkan headers 363 k, freetype, harfbuzz, mbedtls) | ADR-0007 : crates Rust prouvées équivalentes, sinon portage, jamais d'approximation |
 | Taille (1,47 M LOC + 2,8 M tiers) | pipeline automatisé, unités fines, parallélisme, preuves invalidées automatiquement |

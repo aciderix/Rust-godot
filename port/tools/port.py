@@ -10,7 +10,7 @@ only uses the Python standard library (plus clang for `symbols`).
   python3 port/tools/port.py status           # regenerate port/STATUS.md from facts
   python3 port/tools/port.py next [-n 20]     # units that can be started now
   python3 port/tools/port.py show <unit>      # everything about one unit
-  python3 port/tools/port.py claim <unit> --by <who> [--note ...]
+  python3 port/tools/port.py claim <unit> --by <who> [--note ...] [--force] [--override-gate]
   python3 port/tools/port.py release <unit>
   python3 port/tools/port.py symbols <unit>   # generate the symbol checklist (clang AST)
   python3 port/tools/port.py coverage <unit>  # symbols / C++ tests still missing in Rust
@@ -31,6 +31,8 @@ An in_progress unit is also "waiting" (ADR-0019) when everything it misses is de
 implementation cycle that are not ported yet: it is not finished, but the units of its
 cycle that depend on it may start. When every unit it waited for is ported, it is listed
 "to resume".
+A unit listed in port/gates.toml under an ADR that is not accepted yet is "held back"
+(ADR-0021): it is never proposed as ready and `claim` refuses it without --override-gate.
 See port/RULES.md.
 """
 
@@ -54,6 +56,8 @@ UNITS_DIR = PORT / "units"
 CLAIMS = PORT / "claims"
 RUST = ROOT / "rust"
 STATUS_MD = PORT / "STATUS.md"
+GATES = PORT / "gates.toml"
+DECISIONS = PORT / "decisions"
 
 ENGINE_DIRS = ["core", "servers", "scene", "main", "editor", "modules", "drivers", "platform"]
 TEST_DIRS = ["tests"]
@@ -80,6 +84,8 @@ UNIT_ID = r"[\w.+-]+(?:/[\w.+-]+)+"
 MARK_WAIT = re.compile(r"@godot-wait:\s*(.+?)\s+--\s+(.*)$")
 WAIT_UNITS = re.compile(rf"^({UNIT_ID}(?:\s*,\s*{UNIT_ID})*)(?:\s*(?::|--|\().*)?$")
 STUB_WAIT = re.compile(rf"@godot-stub:\s*({UNIT_ID}(?:\s*,\s*{UNIT_ID})*)\s+--\s")
+# ADR-0021: first word of an ADR's status line ("Statut : **Proposé** — …" -> "Proposé").
+ADR_STATUS = re.compile(r"^Statut\s*:\s*\**\s*(\w+)", re.M)
 
 
 # --------------------------------------------------------------------------- helpers
@@ -887,7 +893,69 @@ def derive(units, tests_index=None):
         if u not in units:
             bad.append(f"@godot-unit marker references unknown unit '{u}' in {sorted(rust[u]['files'] | rust[u]['test_files'])}")
     derive_waiting(units, state, rust, bad)
+    for g in load_gates(units, bad):
+        if not g["open"]:
+            for u in g["units"]:
+                state[u].setdefault("held", []).append(g["adr"])
     return state, bad, rust
+
+
+def adr_file(adr):
+    """The single port/decisions/ADR-NNNN-*.md file of 'ADR-NNNN', or None."""
+    if not isinstance(adr, str) or not re.fullmatch(r"ADR-\d{4}", adr):
+        return None
+    files = sorted(DECISIONS.glob(f"{adr}-*.md"))
+    return files[0] if len(files) == 1 else None
+
+
+def load_gates(units, bad):
+    """ADR-0021. port/gates.toml holds `[[gate]]` tables (`adr`, `reason`, `units`): units
+    held back until a decision. A gate is open once the "Statut :" line of its ADR starts
+    with "Accepté". Problems go to `bad` (errors of `check`). Returns the valid gates, each
+    with `open` and the ADR `file`."""
+    if not GATES.exists():
+        return []
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        sys.exit("port/gates.toml needs Python >= 3.11 (tomllib)")
+    try:
+        data = tomllib.loads(read_text(GATES))
+    except tomllib.TOMLDecodeError as e:
+        bad.append(f"port/gates.toml: invalid TOML ({e}) (ADR-0021)")
+        return []
+    if set(data) - {"gate"}:
+        bad.append(f"port/gates.toml: unknown top-level key(s) {sorted(set(data) - {'gate'})}: only [[gate]] tables (ADR-0021)")
+    gates = data.get("gate", [])
+    if not isinstance(gates, list):
+        bad.append("port/gates.toml: 'gate' must be an array of tables ([[gate]]) (ADR-0021)")
+        return []
+    out = []
+    for i, g in enumerate(gates, 1):
+        where = f"port/gates.toml gate #{i}"
+        if set(g) - {"adr", "reason", "units"}:
+            bad.append(f"{where}: unknown key(s) {sorted(set(g) - {'adr', 'reason', 'units'})} (ADR-0021)")
+        f = adr_file(g.get("adr"))
+        if f is None:
+            bad.append(f"{where}: 'adr' must name one existing port/decisions/ADR-NNNN-*.md, got {g.get('adr')!r} (ADR-0021)")
+            continue
+        adr, reason, us = g["adr"], g.get("reason"), g.get("units")
+        if not isinstance(reason, str) or not reason.strip():
+            bad.append(f"{where} ({adr}): 'reason' is missing (ADR-0021)")
+        if not isinstance(us, list) or not us or not all(isinstance(u, str) for u in us):
+            bad.append(f"{where} ({adr}): 'units' must be a non-empty list of unit ids (ADR-0021)")
+            continue
+        for u in us:
+            if u not in units:
+                bad.append(f"{where} ({adr}): unknown unit '{u}' (ADR-0021)")
+        m = ADR_STATUS.search(read_text(f))
+        status = m.group(1) if m else ""
+        if status not in ("Accepté", "Proposé"):
+            bad.append(f"{where}: status of {rel(f)} is neither 'Accepté' nor 'Proposé' "
+                       "(replaced ADR? point the gate to the ADR in force) (ADR-0021)")
+        out.append({"adr": adr, "reason": reason if isinstance(reason, str) else "",
+                    "units": [u for u in us if u in units], "open": status == "Accepté", "file": rel(f)})
+    return out
 
 
 def derive_waiting(units, state, rust, bad):
@@ -947,7 +1015,7 @@ def wait_note(st) -> str:
 
 # --------------------------------------------------------------------------- commands
 
-def ready_units(units, state):
+def ready_units(units, state, include_held=False):
     """Units that can be started now.
 
     A unit is ready when every dependency of the porting graph (port_deps:
@@ -955,13 +1023,17 @@ def ready_units(units, state):
     dependencies inside the same implementation cycle: there only the
     interface (header) dependencies must be ported — or "waiting" (ADR-0019:
     everything they miss waits for later units of the cycle) — so a cycle is
-    worked through in interface order (`iface_depth`).
+    worked through in interface order (`iface_depth`). A unit held back by a
+    closed gate (port/gates.toml, ADR-0021) is never ready, unless
+    `include_held` (to list what the gates hold back).
     """
     done = {u for u, s in state.items() if s["status"] in ("ported", "verified")}
     waiting = {u for u, s in state.items() if s.get("waiting")}
     out = []
     for u, rec in units.items():
         if state[u]["status"] != "todo" or rec["kind"] in ("build",):
+            continue
+        if state[u].get("held") and not include_held:
             continue
         cyc = rec.get("impl_cycle")
         icyc = set(rec.get("iface_cycle") or [])
@@ -1000,6 +1072,11 @@ def cmd_next(args):
         r = units[u]
         cyc = f" impl-cycle={r['impl_cycle']}(size {r['impl_cycle_size']})" if r.get("impl_cycle") is not None else ""
         print(f"  wave {r['wave']:>2}  {u:60s} {r['loc']:>6} LOC  tests={len(r['cpp_tests'])}{cyc}")
+    held = [u for u in ready_units(units, state, include_held=True) if state[u].get("held")]
+    if held:
+        print("\nHeld back (port/gates.toml, ADR-0021) — their dependencies are ready, but not the decision:")
+        for u in held:
+            print(f"  {u:60s} until {', '.join(state[u]['held'])} is accepted")
     inprog = [u for u, s in state.items() if s["status"] in ("claimed", "in_progress")]
     if inprog:
         print("\nIn progress / claimed:")
@@ -1031,11 +1108,19 @@ def cmd_claim(args):
     claims = load_claims()
     if args.unit in claims and not args.force:
         sys.exit(f"already claimed: {claims[args.unit]}")
+    held = [g["adr"] for g in load_gates(units, []) if not g["open"] and args.unit in g["units"]]
+    if held and not args.override_gate:
+        sys.exit(f"{args.unit} is held back until {', '.join(held)} is accepted (port/gates.toml, ADR-0021). "
+                 "Only the work that gets that ADR accepted (its pilot) claims it, with --override-gate "
+                 "and the reason in port/JOURNAL.md.")
     CLAIMS.mkdir(parents=True, exist_ok=True)
     note = (args.note or "").replace('"', "'")
+    override = f'gate_override = "{", ".join(held)}"\n' if held else ""
     (CLAIMS / f"{slug(args.unit)}.toml").write_text(
-        f'unit = "{args.unit}"\nby = "{args.by}"\ndate = "{now()}"\nnote = "{note}"\n', encoding="utf-8"
+        f'unit = "{args.unit}"\nby = "{args.by}"\ndate = "{now()}"\nnote = "{note}"\n{override}', encoding="utf-8"
     )
+    if held:
+        print(f"held back until {', '.join(held)} is accepted: claim recorded as a gate override (ADR-0021).")
     print(f"claimed {args.unit} by {args.by}. Commit and push the claim file now so other sessions see it.")
 
 
@@ -1407,6 +1492,16 @@ def build_status(units, state):
     A("")
     A(", ".join(f"`{u}`" for u in ver) if ver else "_None yet._")
     A("")
+    gates = load_gates(units, [])
+    if gates:
+        A("## Held back until a decision (`port/gates.toml`, ADR-0021)")
+        A("")
+        A("| ADR | gate | units | reason |")
+        A("|---|---|---|---|")
+        for g in gates:
+            gate = "open: remove the entry" if g["open"] else "closed"
+            A(f"| {g['adr']} | {gate} | {', '.join(f'`{u}`' for u in g['units'])} | {g['reason']} |")
+        A("")
     # next
     ready = ready_units(units, state)
     A(f"## Ready to start now ({len(ready)} units; first 25 by wave)")
@@ -1511,6 +1606,11 @@ def cmd_brief(args):
             print(f"  - {u} [{st['status']}] {st.get('claim', {}).get('by', '')}" + (f" — {note}" if note else ""))
     ready = ready_units(units, state)
     print(f"Ready to start ({len(ready)}): " + ", ".join(ready[:8]) + (" …" if len(ready) > 8 else ""))
+    held = [u for u in units if state[u].get("held")]
+    if held:
+        adrs = sorted({a for u in held for a in state[u]["held"]})
+        print(f"Held back until {', '.join(adrs)} is accepted (port/gates.toml, ADR-0021; never claim them): "
+              + ", ".join(held[:5]) + (f" … ({len(held)} units)" if len(held) > 5 else ""))
     if bad:
         print(f"WARNING: {len(bad)} pipeline violations — run port.py check")
     print("Workflow: skill `port-unit` (.claude/skills/port-unit/SKILL.md)")
@@ -1588,6 +1688,12 @@ def cmd_check(args):
             warnings.append(f"{u}: all symbols covered but placeholders remain: {st['placeholders'][:5]}")
         if st.get("resume"):
             warnings.append(f"{u}: wait lifted for {st['resume'][:5]} — every unit it waited for is ported: resume it (ADR-0019)")
+        if st.get("held") and st["status"] != "todo" and not st.get("claim", {}).get("gate_override"):
+            warnings.append(f"{u} is {st['status']} but held back until {', '.join(st['held'])} is accepted "
+                            "(port/gates.toml, ADR-0021): only that ADR's pilot works on it (claim --override-gate)")
+    for g in load_gates(units, []):
+        if g["open"]:
+            warnings.append(f"gate {g['adr']} is open ({g['file']} is accepted): remove its entry from port/gates.toml (ADR-0021)")
     for w in warnings:
         print("  warning:", w)
     # N/A symbols must exist in the checklist
@@ -1640,7 +1746,9 @@ def main():
     p.add_argument("unit")
     p.add_argument("--by", required=True)
     p.add_argument("--note")
-    p.add_argument("--force", action="store_true")
+    p.add_argument("--force", action="store_true", help="overwrite an existing claim")
+    p.add_argument("--override-gate", action="store_true",
+                   help="claim a unit held back by port/gates.toml (ADR-0021): only for the work that gets its ADR accepted")
     p.set_defaults(fn=cmd_claim)
     p = sub.add_parser("release")
     p.add_argument("unit")

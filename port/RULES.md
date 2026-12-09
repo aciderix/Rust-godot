@@ -54,7 +54,8 @@ Pour chaque unité, le Rust doit produire **les mêmes résultats observables** 
 - `precision=single` **et** `precision=double` (feature `double-precision`).
 
 « **ou mieux** » est autorisé **uniquement** pour ce qui n'est pas observable par un
-projet : performance, mémoire, absence de comportement indéfini. Un crash/UB C++ peut
+projet : performance, mémoire (statistiques mémoire visibles des scripts : ADR-0020),
+absence de comportement indéfini. Un crash/UB C++ peut
 devenir une erreur propre en Rust **si et seulement si** une ADR le documente. Toute
 différence observable — même une « correction de bug » — exige une ADR et doit rester
 compatible avec les projets existants.
@@ -94,6 +95,10 @@ Une unité `in_progress` est dite **en attente** (qualificatif calculé, ADR-001
 tout ce qui lui manque est déclaré `@godot-wait`/`@godot-stub` vers des unités de son
 cycle pas encore portées. Elle n'est pas finie, mais les unités de son cycle qui en
 dépendent peuvent démarrer ; quand ce qu'elle attend est porté, elle est « à reprendre ».
+
+Une unité listée dans `port/gates.toml` sous une ADR pas encore acceptée est **retenue**
+(ADR-0021) : `next` ne la propose pas et `claim` la refuse, sauf `--override-gate`,
+réservé au pilote qui fait accepter cette ADR (aujourd'hui : le noyau objet, ADR-0008).
 
 ## 5. Niveaux de vérification (tous obligatoires selon ce qui s'applique)
 

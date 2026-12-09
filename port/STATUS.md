@@ -42,7 +42,13 @@
 
 `core/core_globals`, `core/error/error_list`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/os/mutex`, `core/os/rw_lock`, `core/string/char_range`, `core/string/char_utils`, `core/templates/bit_field`, `core/templates/pair`, `core/templates/sort_list`, `core/typedefs`
 
-## Ready to start now (488 units; first 25 by wave)
+## Held back until a decision (`port/gates.toml`, ADR-0021)
+
+| ADR | gate | units | reason |
+|---|---|---|---|
+| ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
+
+## Ready to start now (486 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -59,8 +65,6 @@
 | 0 | `core/extension/gdextension_interface_header_generator` | 329 | 0 |
 | 0 | `core/string/locales` | 1867 | 0 |
 | 0 | `core/string/ucaps` | 3102 | 0 |
-| 1 | `core/variant/variant_caster` | 179 | 0 |
-| 1 | `core/object/method_bind_common` | 463 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
 | 1 | `core/templates/self_list` | 199 | 1 |
@@ -71,6 +75,8 @@
 | 1 | `core/os/semaphore` | 134 | 0 |
 | 1 | `core/input/input_enums` | 154 | 0 |
 | 1 | `core/templates/safe_refcount` | 189 | 0 |
+| 1 | `core/os/memory` | 445 | 0 |
+| 2 | `core/templates/tuple` | 107 | 0 |
 
 ## Progress by layer and wave
 

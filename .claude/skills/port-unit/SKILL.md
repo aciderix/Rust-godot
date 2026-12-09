@@ -16,7 +16,9 @@ python3 port/tools/port.py claim <unit> --by "<session-id ou nom>" --note "<inte
 git add port/claims && git commit -m "port: claim <unit>" && git push
 ```
 Prendre d'abord une unité « à reprendre » (`next` les liste en tête), sinon la première
-unité prête de la liste, sauf raison écrite dans le journal.
+unité prête de la liste, sauf raison écrite dans le journal. Une unité **retenue**
+(`port/gates.toml`, ADR-0021 : aujourd'hui le noyau objet, jusqu'au pilote ADR-0008) ne se
+réserve pas : `claim` la refuse, et `--override-gate` est réservé à ce pilote.
 Si l'unité appartient à un cycle (`impl_cycle`) et que son C++ appelle une unité
 ultérieure du cycle pas encore portée, ce qui en dépend ne se porte pas encore : chaque
 symbole ou `TEST_CASE` concerné est déclaré `// @godot-wait: <id> -- <unité>[, …]`
