@@ -15,10 +15,16 @@ python3 port/tools/port.py show <unit>          # fichiers, deps, tests C++, API
 python3 port/tools/port.py claim <unit> --by "<session-id ou nom>" --note "<intention>"
 git add port/claims && git commit -m "port: claim <unit>" && git push
 ```
-Prendre la première unité prête de la liste sauf raison écrite dans le journal.
-Si l'unité appartient à un cycle (`impl_cycle`), ses dépendances internes au cycle qui
-ne sont pas encore portées seront complétées plus tard : l'unité restera `in_progress`
-tant que du code dépendant manque — c'est normal, **ne pas stubber**.
+Prendre d'abord une unité « à reprendre » (`next` les liste en tête), sinon la première
+unité prête de la liste, sauf raison écrite dans le journal.
+Si l'unité appartient à un cycle (`impl_cycle`) et que son C++ appelle une unité
+ultérieure du cycle pas encore portée, ce qui en dépend ne se porte pas encore : chaque
+symbole ou `TEST_CASE` concerné est déclaré `// @godot-wait: <id> -- <unité>[, …]`
+(ADR-0019). L'unité reste `in_progress` ; quand tout ce qui lui manque est ainsi déclaré,
+elle est « en attente » et ses dépendants du cycle peuvent démarrer. La libérer
+(`release`) : la reprise est décrite dans le code. **Ne pas stubber**, sauf pour
+reproduire la branche que le C++ exécute lui-même quand la partie attendue est absente
+(singleton nul…), marquée `// @godot-stub: <unité> -- <explication>`.
 
 ## 2. Comprendre le C++ (exhaustivement)
 - Lire **tous** les fichiers de `files` (`.h`, `.cpp`, `.inc`, `.compat.inc`) et les tests
@@ -45,6 +51,8 @@ python3 port/oracle/run.py --cpp-tests "[<Tag>]*"   # confirme que les tests C++
 - Même algorithme, même ordre d'opérations, mêmes messages d'erreur. Pas d'« amélioration »
   observable (RULES §2). Commenter `SAFETY:` chaque bloc `unsafe`.
 - Dépendance vers une couche plus haute → point d'extension (ADR-0004).
+- Dépendance vers une unité ultérieure du même cycle → `@godot-wait` (ADR-0019) ;
+  `port.py coverage <unit>` montre ce qui attend quoi et si l'unité est « en attente ».
 
 ## 5. Tests
 - `rust/crates/<crate>/tests/<slug>.rs`, en-tête `// @godot-unit: <unit>`.
@@ -70,4 +78,4 @@ Ajouter en tête de section du jour dans `port/JOURNAL.md` :
 `- <unit> : verified|in_progress — <ce qui a été fait>, <blocages>, <prochaine étape>`.
 Commit `port: <unit> <statut>` + push. Si la session s'arrête avant la fin : committer le
 travail en cours (statut `in_progress`), garder la réservation, écrire précisément dans
-le journal où reprendre.
+le journal où reprendre. Exception : une unité « en attente » (ADR-0019) est libérée.

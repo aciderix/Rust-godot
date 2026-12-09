@@ -70,6 +70,10 @@ compatible avec les projets existants.
   ADR est **obligatoire** ; l'outil refuse sinon.
 - Chaque `TEST_CASE` C++ de l'unité est porté dans le fichier de test de l'unité avec
   `// @godot-test: <nom exact du TEST_CASE>` et **tous** ses `SUBCASE`/`CHECK`.
+- Un symbole (ou `TEST_CASE`) qui ne peut pas encore être porté parce que son C++ appelle
+  une unité ultérieure du même cycle : `// @godot-wait: <id> -- <unité>[, …]` ; un stub
+  provisoire nomme aussi ce qu'il attend : `// @godot-stub: <unité> -- <explication>`
+  (ADR-0019). Ni l'un ni l'autre ne compte comme porté.
 - Nommage : ADR-0005 (mécanique, pas de créativité).
 - Les commentaires de doc C++ utiles sont conservés.
 
@@ -85,6 +89,11 @@ compatible avec les projets existants.
 
 Toute modification ultérieure du Rust, de la checklist ou des goldens **invalide
 automatiquement** la preuve : l'unité retombe en `ported` jusqu'au prochain `verify`.
+
+Une unité `in_progress` est dite **en attente** (qualificatif calculé, ADR-0019) quand
+tout ce qui lui manque est déclaré `@godot-wait`/`@godot-stub` vers des unités de son
+cycle pas encore portées. Elle n'est pas finie, mais les unités de son cycle qui en
+dépendent peuvent démarrer ; quand ce qu'elle attend est porté, elle est « à reprendre ».
 
 ## 5. Niveaux de vérification (tous obligatoires selon ce qui s'applique)
 

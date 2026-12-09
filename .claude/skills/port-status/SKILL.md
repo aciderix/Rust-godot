@@ -13,6 +13,8 @@ description: Orientation for the Godot→Rust port. Use at the start of any sess
 6. `port/ROADMAP.md` — cartographie, phases, jalons ; `port/RULES.md` — règles obligatoires.
 
 Statuts (dérivés automatiquement, cf. RULES §4) : `todo → claimed → in_progress → ported → verified`.
+Une unité `in_progress` peut être « en attente » d'unités ultérieures de son cycle, ou
+« à reprendre » quand elles sont portées (ADR-0019, affiché par `next` et `STATUS.md`).
 Une preuve (`evidence.json`) périmée fait redescendre l'unité : `python3 port/tools/port.py check` le signale.
 
 Pour répondre « où en est-on », citer : % vérifié (LOC), unités actives, phase/jalon courant

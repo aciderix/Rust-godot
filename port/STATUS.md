@@ -32,11 +32,11 @@
 
 ## Active work
 
-| unit | status | by | missing symbols | missing C++ tests |
-|---|---|---|---:|---:|
-| `core/error/error_macros` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 4 | 0 |
-| `core/math/math_funcs` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 11 | 45 |
-| `core/string/ustring` | in_progress |  | - | - |
+| unit | status | by | missing symbols | missing C++ tests | wait (ADR-0019) |
+|---|---|---|---:|---:|---|
+| `core/error/error_macros` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 4 | 0 |  |
+| `core/math/math_funcs` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 11 | 45 |  |
+| `core/string/ustring` | in_progress |  | - | - |  |
 
 ## Verified units (12)
 

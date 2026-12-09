@@ -52,7 +52,8 @@ uniquement, includes `#ifdef TOOLS_ENABLED` séparés) :
    - puis servers/rendering (33), drivers/gles3 (14), modules/gdscript (12), jolt (31)…
    Conséquence : **une couche = une crate** pour core, servers, scene, editor (Rust
    interdit les cycles entre crates, pas entre modules d'une crate). À l'intérieur d'un
-   cycle, on avance dans l'ordre du graphe d'**interface** (`iface_depth`).
+   cycle, on avance dans l'ordre du graphe d'**interface** (`iface_depth`) ; ce qu'une
+   unité attend d'une unité ultérieure du cycle est déclaré `@godot-wait` (ADR-0019).
 3. **Inversions de couche** : 195 arêtes où une couche basse appelle une couche haute
    (`port/inventory/layer_inversions.json`). Exemples : `core/io/resource_loader.cpp →
    servers/rendering/rendering_server`, `core/io/resource_format_binary.cpp →

@@ -283,3 +283,47 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note : `random_pcg` (point 2) et la plupart des unités du point 4 apparaissent « non
   prêtes » dans `port.py next` (blocage par `math_funcs`/`error_macros` in_progress, entrée
   du 2026-12-09) ; le plan les prévoit quand même : raison écrite ici (skill `port-unit` §1).
+
+## 2026-12-09 — session de revue (suite) — ADR-0019 : unités « en attente » dans un cycle
+- Fait (décision de l'utilisateur : « Commence » sur le point 1 de la revue) :
+  **ADR-0019** + `port.py` : marqueur `// @godot-wait: <id> -- <unité>[, …] [: raison]` et
+  `// @godot-stub: <unité>[, …] -- <explication>` ; qualificatif calculé « en attente »
+  (tout ce qui manque attend des unités du même cycle pas encore portées) ; dans un cycle,
+  une dépendance d'en-tête en attente compte comme disponible pour `next` ; attente levée
+  → « à reprendre » (en tête de `next`, colonne de `STATUS.md`, avertissement de `check`) ;
+  `check` refuse les attentes invalides (mal formée, id inconnu ou déjà porté, doublon,
+  unité inconnue, elle-même, hors cycle). `coverage` montre ce qui attend quoi.
+  Docs : RULES §3–4, ROADMAP §2, skills `port-unit` §1/§4/§7, `port-review` §9,
+  `port-status`, index des ADR.
+- Tests (copie isolée, rien de commité) : sans marqueur, `next` est inchangé (480 prêtes) ;
+  `error_macros` annotée → 488 prêtes, cycle core 5 → 13 (toute l'étape 3) ; plus les
+  tests de `math_funcs` faits et ses 11 symboles RNG en attente de `core/math/random_pcg`
+  → 490, `random_pcg` et `hashfuncs` prêtes ; scénarios d'erreur tous refusés ; attente
+  levée → « à reprendre » et dépendants de nouveau bloqués.
+- **Non appliqué aux unités réservées** par `session_015bucxhHys7vCaDk1x4kkQi` (inactive,
+  RULES §7 : accord de l'utilisateur requis). Annotations validées pour `error_macros` :
+  `#define WARN_VERBOSE` -- `core/string/print_string` ;
+  `_physics_interpolation_warning(const char *, const char *, int, ObjectID, const char *)`
+  -- `core/os/os, core/config/project_settings, core/object/object_id, core/object/object,
+  core/string/ustring` (partie Node : point d'extension ADR-0004) ;
+  `#define PHYSICS_INTERPOLATION_WARNING` et `#define PHYSICS_INTERPOLATION_NODE_WARNING`
+  -- mêmes unités que `_physics_interpolation_warning` ; stubs `error_macros.rs:235`
+  → `core/os/os, core/object/script_language`, `:266` → `core/os/os`.
+- Reste de la revue (non commencé) : retenir le noyau objet dans `next` (`variant_caster`,
+  `method_bind_common` y figurent encore) en attendant le pilote ADR-0008, etc.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot ;
+  2. option A : réserver `core/math/random_pcg`, porter `thirdparty/misc/pcg` +
+     `RandomPCG::{seed, rand, randf, randd, randfn, random}` (oracle autonome sans OS), puis
+     les 11 symboles RNG de `math_funcs` (`randomize`/`rand_weighted` attendent OS/Vector) ;
+  3. `port.py verify core/math/math_funcs`, puis `release` ;
+  4. suite de l'étape 3 du core : `core/os/memory`, `core/os/{safe_binary_mutex, semaphore,
+     thread_safe}`, `core/templates/{safe_refcount, self_list, sort_array, span}`,
+     `core/input/input_enums`.
+  Note (ADR-0019) : tant que `math_funcs` et `error_macros` ne déclarent pas leurs attentes,
+  `random_pcg` (point 2) et l'étape 3 (point 4) restent « non prêtes » dans `next`. Après le
+  point 1, déclarer `@godot-wait: <symbole> -- core/math/random_pcg` sur les 11 symboles RNG
+  de `math_funcs` ; avant le point 4, poser les annotations d'`error_macros` listées dans
+  l'entrée « ADR-0019 » du 2026-12-09.

@@ -21,6 +21,10 @@ Vérifier et **noter chaque point** (OK / problème + fichier:ligne) :
    `_bind_methods`) et les cas limites. Lister les manques → nouveaux cas d'oracle.
 7. `unsafe` : chaque bloc a un `SAFETY:` correct.
 8. Double précision testée si `real_t` apparaît.
+9. Chaque `@godot-wait` est vrai : le code C++ du symbole appelle bien les unités citées
+   (sinon, le symbole doit être porté maintenant) ; chaque `@godot-stub` reproduit
+   exactement la branche que le C++ exécute quand la partie attendue est absente
+   (ADR-0019).
 
 Sortie : liste des problèmes ; s'il y en a, l'unité ne doit pas rester `verified` :
 corriger (ou ouvrir une entrée « à corriger » dans le journal si ce n'est pas votre unité).
