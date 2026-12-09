@@ -34,7 +34,7 @@
 
 | unit | status | by | missing symbols | missing C++ tests | wait (ADR-0019) |
 |---|---|---|---:|---:|---|
-| `core/error/error_macros` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 4 | 0 |  |
+| `core/error/error_macros` | in_progress |  | 4 | 0 | waiting for core/config/project_settings, core/object/object, core/object/object_id, core/object/script_language, core/os/os, core/string/print_string, core/string/ustring |
 | `core/math/math_funcs` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 11 | 45 |  |
 | `core/string/ustring` | in_progress |  | - | - |  |
 
@@ -42,7 +42,7 @@
 
 `core/core_globals`, `core/error/error_list`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/os/mutex`, `core/os/rw_lock`, `core/string/char_range`, `core/string/char_utils`, `core/templates/bit_field`, `core/templates/pair`, `core/templates/sort_list`, `core/typedefs`
 
-## Ready to start now (480 units; first 25 by wave)
+## Ready to start now (488 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -63,14 +63,14 @@
 | 1 | `core/object/method_bind_common` | 463 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
+| 1 | `core/templates/self_list` | 199 | 1 |
+| 1 | `core/templates/span` | 219 | 1 |
+| 1 | `core/templates/sort_array` | 273 | 1 |
 | 1 | `core/os/thread_safe` | 77 | 0 |
-| 2 | `core/templates/tuple` | 107 | 0 |
-| 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
-| 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
-| 0 | `servers/audio/audio_server_types` | 38 | 0 |
-| 0 | `servers/audio/audio_server_constants` | 40 | 0 |
-| 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
-| 0 | `servers/rendering/rendering_shader_library` | 48 | 0 |
+| 1 | `core/os/safe_binary_mutex` | 116 | 0 |
+| 1 | `core/os/semaphore` | 134 | 0 |
+| 1 | `core/input/input_enums` | 154 | 0 |
+| 1 | `core/templates/safe_refcount` | 189 | 0 |
 
 ## Progress by layer and wave
 

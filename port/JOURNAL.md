@@ -327,3 +327,30 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   point 1, déclarer `@godot-wait: <symbole> -- core/math/random_pcg` sur les 11 symboles RNG
   de `math_funcs` ; avant le point 4, poser les annotations d'`error_macros` listées dans
   l'entrée « ADR-0019 » du 2026-12-09.
+
+## 2026-12-09 — session de revue (suite 2) — `error_macros` en attente (ADR-0019)
+- Fait, **avec l'accord explicite de l'utilisateur** (réservation de
+  `session_015bucxhHys7vCaDk1x4kkQi`, session inactive, RULES §7) : `core/error/error_macros`
+  annotée selon l'ADR-0019 (commentaires seulement, aucun code modifié) — 4 `@godot-wait`
+  (`WARN_VERBOSE` → `print_string` ; `_physics_interpolation_warning` et les deux macros
+  `PHYSICS_INTERPOLATION_*` → `os`, `project_settings`, `object_id`, `object`, `ustring`)
+  et les 2 stubs nomment ce qu'ils attendent (`os`, `script_language`). L'unité est
+  « en attente » ; réservation libérée (ADR-0019 §5). `cargo fmt --check` OK, tests
+  `core__error__error_macros` 10/10, `check` OK.
+- Effet : 488 unités prêtes (480 avant) ; toute l'étape 3 du core est prête
+  (`memory`, `safe_binary_mutex`, `semaphore`, `thread_safe`, `safe_refcount`,
+  `self_list`, `sort_array`, `span`, `input_enums`).
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot ;
+  2. option A : réserver `core/math/random_pcg`, porter `thirdparty/misc/pcg` +
+     `RandomPCG::{seed, rand, randf, randd, randfn, random}` (oracle autonome sans OS), puis
+     les 11 symboles RNG de `math_funcs` (`randomize`/`rand_weighted` attendent OS/Vector) ;
+  3. `port.py verify core/math/math_funcs`, puis `release` ;
+  4. suite de l'étape 3 du core : `core/os/memory`, `core/os/{safe_binary_mutex, semaphore,
+     thread_safe}`, `core/templates/{safe_refcount, self_list, sort_array, span}`,
+     `core/input/input_enums`.
+  Note (ADR-0019) : l'étape 3 (point 4) est prête. Pour le point 2, `random_pcg` reste
+  « non prête » tant que `math_funcs` n'est pas en attente : après le point 1, déclarer
+  `@godot-wait: <symbole> -- core/math/random_pcg` sur les 11 symboles RNG de `math_funcs`.

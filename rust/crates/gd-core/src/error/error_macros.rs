@@ -232,7 +232,7 @@ pub fn _err_print_error(
 
     is_printing_error.set(true);
 
-    // @godot-stub: C++ first tries `OS::get_singleton()->print_error(p_function, p_file, p_line,
+    // @godot-stub: core/os/os, core/object/script_language -- C++ first tries `OS::get_singleton()->print_error(p_function, p_file, p_line,
     // p_error, p_message, p_editor_notify, (Logger::ErrorType)p_type,
     // ScriptServer::capture_script_backtraces(false))`. core/os/os and core/object/script_language
     // are in the core cycle (ROADMAP §3) and not ported yet: no OS singleton can exist before
@@ -263,7 +263,7 @@ pub fn _err_print_error_asap(error: &str, type_: ErrorHandlerType) {
 
     is_printing_error.set(true);
 
-    // @godot-stub: C++ first tries `OS::get_singleton()->printerr("%s: %s\n", type, details)`;
+    // @godot-stub: core/os/os -- C++ first tries `OS::get_singleton()->printerr("%s: %s\n", type, details)`;
     // core/os/os is not ported yet (core cycle): no OS singleton can exist, which is the C++
     // fallback branch below.
     _err_print_fallback(None, None, 0, err_details, type_, false);
@@ -309,6 +309,10 @@ pub fn _err_print_index_error(
 pub fn _err_flush_stdout() {
     let _ = std::io::stdout().flush();
 }
+
+// Needs OS::get_ticks_msec, GLOBAL_GET, ObjectID, ObjectDB and String, later units of the
+// core cycle. Its `Node` part (scene layer) will be an extension point (ADR-0004).
+// @godot-wait: _physics_interpolation_warning(const char *, const char *, int, ObjectID, const char *) -- core/os/os, core/config/project_settings, core/object/object_id, core/object/object, core/string/ustring
 
 /// `#define GENERATE_TRAP() __builtin_trap()` (`__debugbreak()` on MSVC): executes
 /// the same trapping instruction the C++ compilers emit, so the process dies the same
@@ -1040,6 +1044,9 @@ macro_rules! warn_print_once_ed {
     };
 }
 
+// `WARN_VERBOSE` calls `is_print_verbose_enabled()` (core/string/print_string).
+// @godot-wait: #define WARN_VERBOSE -- core/string/print_string
+
 // Print deprecated warning message macros.
 
 // @godot-symbol: #define WARN_DEPRECATED
@@ -1118,3 +1125,8 @@ macro_rules! dev_check_once {
         }
     };
 }
+
+// Both macros call `_physics_interpolation_warning` (waiting above) with an `ObjectID`:
+// they wait for the same units.
+// @godot-wait: #define PHYSICS_INTERPOLATION_NODE_WARNING -- core/os/os, core/config/project_settings, core/object/object_id, core/object/object, core/string/ustring
+// @godot-wait: #define PHYSICS_INTERPOLATION_WARNING -- core/os/os, core/config/project_settings, core/object/object_id, core/object/object, core/string/ustring
