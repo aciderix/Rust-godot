@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/condition_variable",
+  "case": "notify_one_wakes_one",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"2"}]}
+}

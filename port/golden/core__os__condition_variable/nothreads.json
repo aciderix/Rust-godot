@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/condition_variable",
+  "case": "nothreads",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UTHREADS_ENABLED -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"String","v":"wait(MutexLock<BinaryMutex>) returned"},{"t":"String","v":"wait(MutexLock<SafeBinaryMutex<1>>) returned"}]}
+}

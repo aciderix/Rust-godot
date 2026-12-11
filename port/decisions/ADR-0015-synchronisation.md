@@ -58,3 +58,20 @@ standard Rust n'expose ni mutex réentrant ni `lock`/`unlock` bruts.
   `DEV_ENABLED` après un `unlock()` de trop (mesuré par l'oracle).
 - Fin d'un thread qui détient le mutex : la donnée locale est détruite et son
   `MutexLock` libère le mutex, comme le destructeur de `std::unique_lock` (mesuré).
+
+## Complément — `ConditionVariable` (core/os/condition_variable, 2026-12-11)
+- Construite sur `parking_lot_core` (dépendance directe ajoutée ; déjà présente sous
+  `parking_lot`), comme `parking_lot::Condvar`, mais avec les mutex de `core/os/mutex` :
+  `wait` met le thread en file d'attente **puis** libère le mutex (`before_sleep`), et le
+  reprend au réveil. Comme `pthread_cond_wait` : une notification envoyée par le thread
+  qui prend le mutex ensuite n'est jamais perdue, et pas de réveil parasite (mesuré :
+  `notify_one` avec deux threads en attente en réveille exactement un).
+- Deux surcharges C++ → `wait(&MutexLock<PlainMutex>)` et `wait_safe_binary_mutex`
+  (suffixe, ADR-0005) ; toutes deux attendent sur le même type de `std::unique_lock`.
+- Attendre sans tenir le mutex (verrou relâché par `temp_unlock`, ou verrou d'un autre
+  thread) est indéfini en C++ : panique, vérifiée **avant** la mise en file (une panique
+  dans `before_sleep` laisserait une entrée invalide dans la file). Pour cela,
+  `MutexImpl::std_mutex()` (`pub(crate)`) donne accès au `std::mutex`, comme
+  `std::unique_lock::mutex()` le donne en C++.
+- Le champ `condition` compte les threads en attente (chemin rapide de `notify_*` quand il
+  n'y en a aucun, comme `parking_lot::Condvar`) ; son adresse est la clé de la file.

@@ -168,6 +168,14 @@ impl<StdMutexType: StdMutex> MutexImpl<StdMutexType> {
         }
     }
 
+    /// The `std::` mutex itself, for `ConditionVariable` (core/os/condition_variable): in
+    /// C++, `std::condition_variable::wait` reaches it through the `std::unique_lock`.
+    #[cfg(feature = "threads")]
+    #[inline(always)]
+    pub(crate) fn std_mutex(&self) -> &StdMutexType {
+        &self.mutex
+    }
+
     // @godot-symbol: MutexImpl::try_lock() const
     #[inline(always)]
     pub fn try_lock(&self) -> bool {

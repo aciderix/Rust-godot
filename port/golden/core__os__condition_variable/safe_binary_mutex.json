@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/condition_variable",
+  "case": "safe_binary_mutex",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"main: took the mutex while W (count 2) waits"},{"t":"String","v":"main: notified, still holding the mutex"},{"t":"String","v":"W: returned from wait(), its unique_lock holds the mutex: true"},{"t":"String","v":"main: W ended, the mutex is free: true"}]},{"t":"int","v":"1"}]}
+}

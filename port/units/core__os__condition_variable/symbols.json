@@ -1,0 +1,41 @@
+{
+ "generated": "2026-12-11T21:04:52+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define MINGW_STDTHREAD_REDUNDANCY_WARNING",
+   "kind": "macro"
+  },
+  {
+   "id": "#define THREADING_NAMESPACE",
+   "kind": "macro"
+  },
+  {
+   "id": "ConditionVariable",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "ConditionVariable::condition",
+   "kind": "field"
+  },
+  {
+   "id": "ConditionVariable::notify_all() const",
+   "kind": "method"
+  },
+  {
+   "id": "ConditionVariable::notify_one() const",
+   "kind": "method"
+  },
+  {
+   "id": "ConditionVariable::wait(const MutexLock<BinaryMutexT> &) const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "ConditionVariable::wait(const MutexLock<SafeBinaryMutex<Tag>> &) const",
+   "kind": "functiontemplate"
+  }
+ ],
+ "translation_unit": "editor/export/shader_baker/shader_baker_export_plugin.cpp",
+ "unit": "core/os/condition_variable"
+}
