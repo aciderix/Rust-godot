@@ -1,0 +1,41 @@
+{
+ "generated": "2026-12-11T20:52:24+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define THREAD_SAFE_CPP",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _THREAD_SAFE_CLASS_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _THREAD_SAFE_LOCK_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _THREAD_SAFE_METHOD_",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _THREAD_SAFE_UNLOCK_",
+   "kind": "macro"
+  },
+  {
+   "id": "current_thread_safe_for_nodes",
+   "kind": "var"
+  },
+  {
+   "id": "is_current_thread_safe_for_nodes()",
+   "kind": "function"
+  },
+  {
+   "id": "set_current_thread_safe_for_nodes(bool)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/os/thread_safe.cpp",
+ "unit": "core/os/thread_safe"
+}

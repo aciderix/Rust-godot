@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/thread_safe",
+  "case": "nothreads_macros",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UTHREADS_ENABLED -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"before"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"in _THREAD_SAFE_METHOD_"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"in a nested _THREAD_SAFE_METHOD_"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"back from the nested method"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"after _THREAD_SAFE_UNLOCK_"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"after _THREAD_SAFE_LOCK_"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"after the method"},{"t":"bool","v":true}]}]}
+}

@@ -14,6 +14,12 @@ le compilateur C++ ; d'autres ont un comportement qui doit être porté.
    - macro qui déclare des choses ou s'utilise comme instruction (`GLOBAL_LOCK_FUNCTION`,
      `ERR_FAIL_COND`) → `macro_rules!` exporté, nom en snake_case du nom C++
      (`global_lock_function!`, `err_fail_cond!`), cf. ADR-0012.
+   Ajout du 2026-12-11 (`core/os/thread_safe`) : le nom est le nom C++ en minuscules,
+   soulignés compris (`_THREAD_SAFE_METHOD_` → `_thread_safe_method_!`). Une macro qui
+   déclare un **membre de classe** (`_THREAD_SAFE_CLASS_` → `mutable Mutex _thread_safe_;`)
+   prend la définition de la structure et y ajoute le champ (Rust n'accepte pas d'appel de
+   macro parmi les champs) ; une macro de méthode qui utilise ce membre reçoit l'objet
+   (`_thread_safe_method_!(self)`), qu'une macro Rust ne peut pas nommer d'elle-même.
 2. **Macros de plomberie de compilation** → `@godot-na` (catégorie 5 de l'ADR-0013 étendue
    ici) avec l'équivalent Rust cité : indications d'inlining (`_ALWAYS_INLINE_` →
    `#[inline(always)]`, `_FORCE_INLINE_` → `#[inline]`, `_NO_INLINE_` → `#[inline(never)]`),

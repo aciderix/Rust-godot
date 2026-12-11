@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/thread_safe",
+  "case": "flag",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"bool","v":false},{"t":"bool","v":true},{"t":"bool","v":false},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":false}]}
+}
