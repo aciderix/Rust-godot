@@ -541,3 +541,64 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-11 — session de revue (suite 7) — fin de l'étape 3 du core
+- Réservations de l'étape 3 (`4aaaab937`) ; une unité à la fois, chacune libérée dès sa
+  vérification :
+  - core/input/input_enums : verified (`24771ec05`) — 8 énumérations / 97 énumérateurs,
+    générés depuis l'en-tête, en types `#[repr(transparent)]` sur `i32` (une `enum class`
+    C++ peut porter une valeur hors énumérateurs) ; `mouse_button_to_mask` avec le message
+    d'erreur C++. 4 goldens, 4 tests.
+  - core/templates/span : verified (`50195f983`) — 18 goldens (base, `DEV_ENABLED`, et
+    `release` : le contrôle du pointeur nul du constructeur n'existe qu'avec
+    `DEBUG_ENABLED`), 17 tests dont les 2 `TEST_CASE`. Erreurs de `operator[]` et du
+    constructeur écrites à la main pour garder le nom de fonction C++ (ADR-0012).
+  - core/templates/self_list : verified (`6b40a31ee`) — ADR-0005 : classe imbriquée
+    `Outer::Inner` → `Outer_Inner`, mot-clé interdit → suffixe `_` (`self()` → `self_()`).
+    5 goldens, 6 tests, 1 mutation détectée.
+  - core/templates/sort_array : verified (`0525f7651`) — option `Validate` en paramètre
+    const (défaut : `debug-features`), `ERR_BAD_COMPARE` exporté. 7 goldens, 17 tests dont
+    les 10 `TEST_CASE` ; 1 mutation (suivi du pivot) détectée.
+  - core/os/semaphore : verified (`c07d0ace6`) — `parking_lot` (ADR-0015) ; `post(n)`
+    cesse de réveiller dès qu'aucun thread n'attend (mêmes effets ; 46 s → 0,05 s pour
+    `UINT32_MAX`) ; l'avertissement `~Semaphore` (`DEBUG_ENABLED`) est testé par un point
+    d'entrée de test caché (`_test_add_awaiter`), car en Rust sûr un thread en attente
+    empêche la destruction. 5 goldens (avec et sans threads), 5 tests.
+  - core/os/safe_binary_mutex : verified (`681a298f5`) — la donnée par thread de chaque
+    `Tag` (en C++ un membre statique `thread_local` que chaque utilisateur définit) est
+    déclarée par l'utilisateur et passée au constructeur (ADR-0014 §6, nouvelle) ;
+    `MutexLock<SafeBinaryMutex<Tag>>` → `MutexLock_SafeBinaryMutex` (ADR-0005, nouvelle
+    ligne) ; `_get_lock()` prend une fermeture. Le verrou par thread est un
+    `MutexLock<'static, PlainMutex>` grâce à `MutexLock::new_deferred`
+    (`std::unique_lock(m, defer_lock)`, complément de l'ADR-0015) : `core/os/mutex` a donc
+    été modifié et **revérifié** (12 tests, dont 2 nouveaux). Oracle en 3 builds (base,
+    `DEV_ENABLED`, sans threads), 12 goldens : compteur `uint32_t` qui fait le tour sans
+    `DEV_ASSERT`, second objet du même `Tag` qui partage la donnée, thread qui se termine
+    en tenant le mutex (libéré par le destructeur du `unique_lock`), pièges `DEV_ASSERT`
+    (`unlock`, `~SafeBinaryMutex`, signal 4). 10 tests ; 3 mutations détectées.
+  - core/os/thread_safe : verified (`0b36db603`) — `_thread_safe_class_!` (prend la
+    définition de la structure et y ajoute le champ), `_thread_safe_method_!(self)`,
+    `_thread_safe_lock_!(self)`, `_thread_safe_unlock_!(self)` (ajout à l'ADR-0014 §1) ;
+    drapeau `thread_local`. Oracle avec et sans threads (`thread_safe.cpp` et `mutex.cpp`
+    compilés tels quels), 4 goldens, 2 tests ; 2 mutations détectées.
+- fmt, clippy `--all-targets` (défaut, `dev`, sans fonctionnalités, `threads` seul) et
+  tous les tests du workspace : OK. `check` OK. 20 unités vérifiées.
+- À relire par un humain : la donnée par `Tag` passée au constructeur (ADR-0014 §6), le
+  point d'entrée de test de `Semaphore`, les nouveaux nommages (ADR-0005, ADR-0014 §1).
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. étape 4 du core (prête) : `core/os/condition_variable` (attendre sur le
+     `std::unique_lock` d'un `MutexLock<BinaryMutex>` comme sur celui d'un
+     `SafeBinaryMutex` : un seul type, `MutexLock<PlainMutex>`, ADR-0015 ; conditions sur
+     `parking_lot_core`), `core/os/thread`, `core/string/print_string`,
+     `core/templates/{hashfuncs, list, rb_map, rb_set}`, `core/io/delta_encoding`,
+     `core/variant/variant_pools` ;
+  2. `core/variant/array` n'est pas encore prête (dépend de `vector`, `callable`,
+     `dictionary`, `script_language`…) : la prendre quand `next` la propose ;
+     `core/math/random_pcg` : en attente de `core/os/os`, `vector`, `variant`, `ustring`.
+  Note (ADR-0019) : `core/os/memory`, `core/math/math_funcs`, `core/math/random_pcg` et
+  `core/error/error_macros` sont en attente ; quand une unité attendue devient `ported`,
+  `next` et `check` signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
