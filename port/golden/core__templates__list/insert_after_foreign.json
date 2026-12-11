@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/list",
+  "case": "insert_after_foreign",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"insert_after"},{"t":"String","v":"FATAL: Condition \"p_element && (!_data || p_element->data != _data)\" is true."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

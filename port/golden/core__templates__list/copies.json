@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/list",
+  "case": "copies",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"2"},{"t":"int","v":"3"},{"t":"int","v":"4"}]},{"t":"Array","v":[{"t":"int","v":"4"},{"t":"int","v":"3"},{"t":"int","v":"2"},{"t":"int","v":"1"}]},{"t":"int","v":"4"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"Array","v":[]},{"t":"Array","v":[]},{"t":"int","v":"0"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"Array","v":[]},{"t":"Array","v":[]},{"t":"int","v":"0"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"2"},{"t":"int","v":"3"}]},{"t":"Array","v":[{"t":"int","v":"3"},{"t":"int","v":"2"},{"t":"int","v":"1"}]},{"t":"int","v":"3"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"2"},{"t":"int","v":"3"}]},{"t":"Array","v":[{"t":"int","v":"3"},{"t":"int","v":"2"},{"t":"int","v":"1"}]},{"t":"int","v":"3"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"bool","v":true},{"t":"Array","v":[]}]}
+}

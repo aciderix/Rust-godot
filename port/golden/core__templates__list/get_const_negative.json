@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/list",
+  "case": "get_const_negative",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"index_error"},{"t":"String","v":"get"},{"t":"int","v":"-1"},{"t":"int","v":"2"},{"t":"String","v":"p_index"},{"t":"String","v":"size()"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

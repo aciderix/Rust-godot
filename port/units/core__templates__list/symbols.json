@@ -1,0 +1,357 @@
+{
+ "generated": "2026-12-11T21:40:20+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "List",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "List::ConstIterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "List::ConstIterator::ConstIterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::ConstIterator::ConstIterator(const ConstIterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::ConstIterator::ConstIterator(const Element *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::ConstIterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "List::ConstIterator::operator!=(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "List::ConstIterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::ConstIterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "List::ConstIterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "List::ConstIterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::ConstIterator::operator==(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "List::Element::data",
+   "kind": "field"
+  },
+  {
+   "id": "List::Element::erase()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::get()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::get() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::next()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::next() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::next_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "List::Element::operator*()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::operator->()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::prev()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::prev() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::prev_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "List::Element::set(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::transfer_to_back(List<T, A> *)",
+   "kind": "method"
+  },
+  {
+   "id": "List::Element::value",
+   "kind": "field"
+  },
+  {
+   "id": "List::Iterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "List::Iterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "List::Iterator::Iterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::Iterator::Iterator(Element *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::Iterator::Iterator(const Iterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::Iterator::operator ConstIterator() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "List::Iterator::operator!=(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Iterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Iterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Iterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "List::Iterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::Iterator::operator==(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "List::List<T, A>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::List<T, A>(List<T, A> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::List<T, A>(const List<T, A> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::List<T, A>(std::initializer_list<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "List::ValueType",
+   "kind": "typedef"
+  },
+  {
+   "id": "List::_Data",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "List::_Data::erase(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "List::_Data::first",
+   "kind": "field"
+  },
+  {
+   "id": "List::_Data::last",
+   "kind": "field"
+  },
+  {
+   "id": "List::_Data::size_cache",
+   "kind": "field"
+  },
+  {
+   "id": "List::_data",
+   "kind": "field"
+  },
+  {
+   "id": "List::back() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::back() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::begin()",
+   "kind": "method"
+  },
+  {
+   "id": "List::begin() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "List::end()",
+   "kind": "method"
+  },
+  {
+   "id": "List::end() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::erase(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "List::erase(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "List::find(const T_v &) [[clang::lifetimebound]]",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "List::find(const T_v &) const [[clang::lifetimebound]]",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "List::front() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::front() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::get(int) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::get(int) const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::id() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::insert_after(Element *, const T &) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::insert_before(Element *, const T &) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::move_before(Element *, Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "List::move_to_back(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "List::move_to_front(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "List::operator=(List<T, A> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "List::operator=(const List<T, A> &)",
+   "kind": "method"
+  },
+  {
+   "id": "List::pop_back()",
+   "kind": "method"
+  },
+  {
+   "id": "List::pop_front()",
+   "kind": "method"
+  },
+  {
+   "id": "List::push_back(const T &) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::push_front(const T &) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "List::reverse()",
+   "kind": "method"
+  },
+  {
+   "id": "List::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "List::sort()",
+   "kind": "method"
+  },
+  {
+   "id": "List::sort_custom()",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "List::swap(Element *, Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "List::~List<T, A>()",
+   "kind": "destructor"
+  }
+ ],
+ "translation_unit": "servers/rendering/storage/utilities.cpp",
+ "unit": "core/templates/list"
+}

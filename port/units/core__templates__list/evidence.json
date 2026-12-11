@@ -1,0 +1,42 @@
+{
+ "cpp_tests_mapped": [
+  "[List] Clear",
+  "[List] Element erase",
+  "[List] Erase (by element)",
+  "[List] Erase (by value)",
+  "[List] Find",
+  "[List] Insert after",
+  "[List] Insert after null",
+  "[List] Insert before",
+  "[List] Insert before null",
+  "[List] Invert",
+  "[List] List initialization",
+  "[List] Move before",
+  "[List] Move to back",
+  "[List] Move to front",
+  "[List] Push/pop back",
+  "[List] Push/pop front",
+  "[List] Set and get",
+  "[List] Sort",
+  "[List] Swap adjacent back and front (reverse order of elements)",
+  "[List] Swap adjacent front and back",
+  "[List] Swap edges",
+  "[List] Swap first adjacent pair",
+  "[List] Swap first cross pair",
+  "[List] Swap front and back (values check)",
+  "[List] Swap last adjacent pair",
+  "[List] Swap last cross pair",
+  "[List] Swap middle (values check)",
+  "[List] Swap middle adjacent pair",
+  "`), check for check. Their element type is not under test: `List<String>`"
+ ],
+ "date": "2026-12-11T21:46:34+00:00",
+ "failed": 0,
+ "hash": "72a736466d57156ed9308b0a56f9ec892a79e9239382f2acb1d20ed4ebf36344",
+ "passed": 37,
+ "repo_commit": "6e3ed752631fcd27f2b2a781bfb2f1509c6334ce",
+ "test_files": [
+  "rust/crates/gd-core/tests/core__templates__list.rs"
+ ],
+ "unit": "core/templates/list"
+}
