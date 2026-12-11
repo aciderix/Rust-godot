@@ -139,6 +139,30 @@ pub fn assert_f32_bits(actual: f32, expected: f64, ctx: &str) {
     );
 }
 
+/// `lhs == doctest::Approx(value)` of a ported doctest `CHECK`, with doctest's defaults
+/// (thirdparty/doctest/doctest.h:6534-6557, doctest 2.5.3): epsilon
+/// `(double)std::numeric_limits<float>::epsilon() * 100`, scale `1.0`, and
+/// `std::fabs(lhs - value) < epsilon * (scale + std::max<double>(std::fabs(lhs),
+/// std::fabs(value)))`. Both operands are `double` there: a `float` result is widened
+/// first, as `static_cast<double>` does.
+pub fn doctest_approx(lhs: f64, value: f64) -> bool {
+    let epsilon = f32::EPSILON as f64 * 100.0;
+    let scale = 1.0;
+    let (a, b) = (lhs.abs(), value.abs());
+    // `std::max<double>(a, b)`: `(a < b) ? b : a`.
+    let max = if a < b { b } else { a };
+    (lhs - value).abs() < epsilon * (scale + max)
+}
+
+/// `CHECK(lhs == doctest::Approx(value))` (see [`doctest_approx`]).
+#[track_caller]
+pub fn check_approx(lhs: f64, value: f64) {
+    assert!(
+        doctest_approx(lhs, value),
+        "CHECK({lhs:?} == doctest::Approx({value:?})) failed"
+    );
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

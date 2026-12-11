@@ -11,9 +11,12 @@
 //! The GDScript goldens of the same folder (fmod.json, ease.json, …: the engine's
 //! script-visible double paths) are checked too.
 //!
-//! The C++ tree has no doctest TEST_CASE for this unit besides tests/core/math/
-//! test_math_funcs.h, which is covered by the `cpp_doctest_*` tests below.
+//! The doctest TEST_CASEs of tests/core/math/test_math_funcs.cpp are ported as the
+//! `cpp_doctest_*` tests at the end of this file (`// @godot-test:`).
 // @godot-unit: core/math/math_funcs
+// The C++ TEST_CASEs write truncated values of pi (`1.5707963268`): they are kept as written,
+// the reference values of the comparisons.
+#![allow(clippy::approx_constant)]
 
 use gd_core::error::error_macros::{ErrorHandlerList, ErrorHandlerType, add_error_handler};
 use gd_core::math::Math;
@@ -1030,4 +1033,326 @@ fn every_gdscript_golden_is_accounted_for() {
         gd, PENDING,
         "GDScript goldens neither checked nor listed as pending"
     );
+}
+
+// ------------------------------- C++ TEST_CASEs (tests/core/math/test_math_funcs.cpp) ---
+//
+// One #[test] per TEST_CASE, with every CHECK and static_assert in order (a static_assert
+// is checked at run time here). A TEST_CASE_TEMPLATE runs for each of its types. Casts and
+// literals follow the C++ conversions: `(T)x` is `c::<T>(x)` (`MathReal::_c`, the C++
+// conversion), a `(T)` value combined with a `double` such as `Math::TAU` is a `double`
+// (so an `f64` here), and `doctest::Approx` is `gd_parity::doctest_approx`.
+
+use gd_core::math::math_funcs::{DivisionInt, MathAbs};
+use gd_core::typedefs::{CLAMP, MAX, MIN, SIGN};
+use gd_parity::check_approx;
+use std::fmt::Debug;
+
+/// The `T` of the `float` / `double` TEST_CASE_TEMPLATEs, widened to `double` the way
+/// doctest compares it.
+trait TT: MathReal + PartialOrd {
+    fn f(self) -> f64;
+}
+impl TT for f32 {
+    fn f(self) -> f64 {
+        self as f64
+    }
+}
+impl TT for f64 {
+    fn f(self) -> f64 {
+        self
+    }
+}
+
+/// `(T)v`.
+fn c<T: MathReal>(v: f64) -> T {
+    T::_c(v)
+}
+
+/// `CHECK(x == doctest::Approx((T)v))`.
+#[track_caller]
+fn ap<T: TT>(x: T, v: f64) {
+    check_approx(x.f(), c::<T>(v).f());
+}
+
+// @godot-test: [Math] C++ macros
+#[test]
+fn cpp_doctest_cpp_macros() {
+    assert_eq!(MIN(-2, 2), -2);
+    assert_eq!(MIN(600, 2), 2);
+
+    assert_eq!(MAX(-2, 2), 2);
+    assert_eq!(MAX(600, 2), 600);
+
+    assert_eq!(CLAMP(600, -2, 2), 2);
+    assert_eq!(CLAMP(620, 600, 650), 620);
+    // `max` is lower than `min`.
+    assert_eq!(CLAMP(620, 600, 50), 50);
+
+    assert_eq!(Math::abs(-5), 5);
+    assert_eq!(Math::abs(0), 0);
+    assert_eq!(Math::abs(5), 5);
+
+    // `SIGN(int)` is an `int`, compared with a `double` literal.
+    assert_eq!(SIGN(-5) as f64, -1.0);
+    assert_eq!(SIGN(0) as f64, 0.0);
+    assert_eq!(SIGN(5) as f64, 1.0);
+    // Check that SIGN(Math::NaN) returns 0.0.
+    assert_eq!(SIGN(Math::NaN), 0.0);
+}
+
+// @godot-test: [Math] Power of two functions
+#[test]
+fn cpp_doctest_power_of_two_functions() {
+    // The `(uint32_t)` arguments select the `uint32_t` overloads (`_u32`, ADR-0005).
+    assert_eq!(Math::next_power_of_2_u32(0), 0);
+    assert_eq!(Math::next_power_of_2_u32(1), 1);
+    assert_eq!(Math::next_power_of_2_u32(16), 16);
+    assert_eq!(Math::next_power_of_2_u32(17), 32);
+    assert_eq!(Math::next_power_of_2_u32(65535), 65536);
+
+    assert_eq!(Math::previous_power_of_2_u32(0), 0);
+    assert_eq!(Math::previous_power_of_2_u32(1), 1);
+    assert_eq!(Math::previous_power_of_2_u32(16), 16);
+    assert_eq!(Math::previous_power_of_2_u32(17), 16);
+    assert_eq!(Math::previous_power_of_2_u32(65535), 32768);
+
+    assert_eq!(Math::closest_power_of_2_u32(0), 0);
+    assert_eq!(Math::closest_power_of_2_u32(1), 1);
+    assert_eq!(Math::closest_power_of_2_u32(16), 16);
+    assert_eq!(Math::closest_power_of_2_u32(17), 16);
+    assert_eq!(Math::closest_power_of_2_u32(65535), 65536);
+
+    assert_eq!(Math::get_shift_from_power_of_2_u32(0), -1);
+    assert_eq!(Math::get_shift_from_power_of_2_u32(1), 0);
+    assert_eq!(Math::get_shift_from_power_of_2_u32(16), 4);
+    assert_eq!(Math::get_shift_from_power_of_2_u32(17), -1);
+    assert_eq!(Math::get_shift_from_power_of_2_u32(65535), -1);
+
+    assert_eq!(Math::nearest_shift_u32(0), 0);
+    assert_eq!(Math::nearest_shift_u32(1), 1);
+    assert_eq!(Math::nearest_shift_u32(16), 5);
+    assert_eq!(Math::nearest_shift_u32(17), 5);
+    assert_eq!(Math::nearest_shift_u32(65535), 16);
+}
+
+/// The `T` of `TEST_CASE_TEMPLATE("[Math] abs", T, int, float, double)`.
+trait AbsT: MathAbs + PartialEq + Debug {
+    /// `(T)v`: `(int)v` truncates toward zero.
+    fn cast(v: f64) -> Self;
+}
+impl AbsT for i32 {
+    fn cast(v: f64) -> i32 {
+        v as i32
+    }
+}
+impl AbsT for f32 {
+    fn cast(v: f64) -> f32 {
+        v as f32
+    }
+}
+impl AbsT for f64 {
+    fn cast(v: f64) -> f64 {
+        v
+    }
+}
+
+fn abs_case<T: AbsT>() {
+    assert_eq!(Math::abs(T::cast(-1.0)), T::cast(1.0));
+    assert_eq!(Math::abs(T::cast(0.0)), T::cast(0.0));
+    assert_eq!(Math::abs(T::cast(1.0)), T::cast(1.0));
+    assert_eq!(Math::abs(T::cast(0.1)), T::cast(0.1));
+}
+
+// @godot-test: [Math] abs
+#[test]
+fn cpp_doctest_abs() {
+    abs_case::<i32>();
+    abs_case::<f32>();
+    abs_case::<f64>();
+}
+
+fn round_floor_ceil_case<T: TT>() {
+    assert_eq!(Math::round(c::<T>(1.5)), c::<T>(2.0));
+    assert_eq!(Math::round(c::<T>(1.6)), c::<T>(2.0));
+    assert_eq!(Math::round(c::<T>(-1.5)), c::<T>(-2.0));
+    assert_eq!(Math::round(c::<T>(-1.1)), c::<T>(-1.0));
+
+    assert_eq!(Math::floor(c::<T>(1.5)), c::<T>(1.0));
+    assert_eq!(Math::floor(c::<T>(-1.5)), c::<T>(-2.0));
+
+    assert_eq!(Math::ceil(c::<T>(1.5)), c::<T>(2.0));
+    assert_eq!(Math::ceil(c::<T>(-1.9)), c::<T>(-1.0));
+}
+
+// @godot-test: [Math] round/floor/ceil
+#[test]
+fn cpp_doctest_round_floor_ceil() {
+    round_floor_ceil_case::<f32>();
+    round_floor_ceil_case::<f64>();
+}
+
+fn division_round_up_unsigned_case<T: DivisionInt + PartialEq + Debug + From<u8>>() {
+    let t = T::from;
+    assert_eq!(Math::division_round_up(t(0), t(64)), t(0));
+    assert_eq!(Math::division_round_up(t(1), t(64)), t(1));
+    assert_eq!(Math::division_round_up(t(63), t(64)), t(1));
+    assert_eq!(Math::division_round_up(t(64), t(64)), t(1));
+    assert_eq!(Math::division_round_up(t(65), t(64)), t(2));
+    assert_eq!(Math::division_round_up(t(65), t(1)), t(65));
+}
+
+// @godot-test: [Math] integer division round up unsigned
+#[test]
+fn cpp_doctest_integer_division_round_up_unsigned() {
+    division_round_up_unsigned_case::<u32>();
+    division_round_up_unsigned_case::<u64>();
+}
+
+fn division_round_up_signed_case<T: DivisionInt + PartialEq + Debug + From<i8>>() {
+    let t = T::from;
+    assert_eq!(Math::division_round_up(t(0), t(64)), t(0));
+    assert_eq!(Math::division_round_up(t(1), t(64)), t(1));
+    assert_eq!(Math::division_round_up(t(63), t(64)), t(1));
+    assert_eq!(Math::division_round_up(t(64), t(64)), t(1));
+    assert_eq!(Math::division_round_up(t(65), t(64)), t(2));
+    assert_eq!(Math::division_round_up(t(65), t(1)), t(65));
+    assert_eq!(Math::division_round_up(t(-1), t(64)), t(0));
+    assert_eq!(Math::division_round_up(t(-1), t(-1)), t(1));
+    assert_eq!(Math::division_round_up(t(-1), t(1)), t(-1));
+    assert_eq!(Math::division_round_up(t(-1), t(-2)), t(1));
+    assert_eq!(Math::division_round_up(t(-4), t(-2)), t(2));
+}
+
+// @godot-test: [Math] integer division round up signed
+#[test]
+fn cpp_doctest_integer_division_round_up_signed() {
+    division_round_up_signed_case::<i32>();
+    division_round_up_signed_case::<i64>();
+}
+
+fn sin_cos_tan_case<T: TT>() {
+    ap(Math::sin(c::<T>(-0.1)), -0.0998334166);
+    ap(Math::sin(c::<T>(0.1)), 0.0998334166);
+    ap(Math::sin(c::<T>(0.5)), 0.4794255386);
+    ap(Math::sin(c::<T>(1.0)), 0.8414709848);
+    ap(Math::sin(c::<T>(1.5)), 0.9974949866);
+    ap(Math::sin(c::<T>(450.0)), -0.683283725);
+
+    ap(Math::cos(c::<T>(-0.1)), 0.99500416530);
+    ap(Math::cos(c::<T>(0.1)), 0.9950041653);
+    ap(Math::cos(c::<T>(0.5)), 0.8775825619);
+    ap(Math::cos(c::<T>(1.0)), 0.5403023059);
+    ap(Math::cos(c::<T>(1.5)), 0.0707372017);
+    ap(Math::cos(c::<T>(450.0)), -0.7301529642);
+
+    ap(Math::tan(c::<T>(-0.1)), -0.1003346721);
+    ap(Math::tan(c::<T>(0.1)), 0.1003346721);
+    ap(Math::tan(c::<T>(0.5)), 0.5463024898);
+    ap(Math::tan(c::<T>(1.0)), 1.5574077247);
+    ap(Math::tan(c::<T>(1.5)), 14.1014199472);
+    ap(Math::tan(c::<T>(450.0)), 0.9358090134);
+}
+
+// @godot-test: [Math] sin/cos/tan
+#[test]
+fn cpp_doctest_sin_cos_tan() {
+    sin_cos_tan_case::<f32>();
+    sin_cos_tan_case::<f64>();
+}
+
+fn sinh_cosh_tanh_case<T: TT>() {
+    ap(Math::sinh(c::<T>(-0.1)), -0.10016675);
+    ap(Math::sinh(c::<T>(0.1)), 0.10016675);
+    ap(Math::sinh(c::<T>(0.5)), 0.5210953055);
+    ap(Math::sinh(c::<T>(1.0)), 1.1752011936);
+    ap(Math::sinh(c::<T>(1.5)), 2.1292794551);
+
+    ap(Math::cosh(c::<T>(-0.1)), 1.0050041681);
+    ap(Math::cosh(c::<T>(0.1)), 1.0050041681);
+    ap(Math::cosh(c::<T>(0.5)), 1.1276259652);
+    ap(Math::cosh(c::<T>(1.0)), 1.5430806348);
+    ap(Math::cosh(c::<T>(1.5)), 2.3524096152);
+
+    ap(Math::tanh(c::<T>(-0.1)), -0.0996679946);
+    ap(Math::tanh(c::<T>(0.1)), 0.0996679946);
+    ap(Math::tanh(c::<T>(0.5)), 0.4621171573);
+    ap(Math::tanh(c::<T>(1.0)), 0.761594156);
+    ap(Math::tanh(c::<T>(1.5)), 0.9051482536);
+    ap(Math::tanh(c::<T>(450.0)), 1.0);
+}
+
+// @godot-test: [Math] sinh/cosh/tanh
+#[test]
+fn cpp_doctest_sinh_cosh_tanh() {
+    sinh_cosh_tanh_case::<f32>();
+    sinh_cosh_tanh_case::<f64>();
+}
+
+fn asin_acos_atan_case<T: TT>() {
+    ap(Math::asin(c::<T>(-0.1)), -0.1001674212);
+    ap(Math::asin(c::<T>(0.1)), 0.1001674212);
+    ap(Math::asin(c::<T>(0.5)), 0.5235987756);
+    ap(Math::asin(c::<T>(1.0)), 1.5707963268);
+    ap(Math::asin(c::<T>(2.0)), 1.5707963268);
+    ap(Math::asin(c::<T>(-2.0)), -1.5707963268);
+
+    ap(Math::acos(c::<T>(-0.1)), 1.670963748);
+    ap(Math::acos(c::<T>(0.1)), 1.4706289056);
+    ap(Math::acos(c::<T>(0.5)), 1.0471975512);
+    ap(Math::acos(c::<T>(1.0)), 0.0);
+    ap(Math::acos(c::<T>(2.0)), 0.0);
+    ap(Math::acos(c::<T>(-2.0)), Math::PI);
+
+    ap(Math::atan(c::<T>(-0.1)), -0.0996686525);
+    ap(Math::atan(c::<T>(0.1)), 0.0996686525);
+    ap(Math::atan(c::<T>(0.5)), 0.463647609);
+    ap(Math::atan(c::<T>(1.0)), 0.7853981634);
+    ap(Math::atan(c::<T>(1.5)), 0.9827937232);
+    ap(Math::atan(c::<T>(450.0)), 1.5685741082);
+}
+
+// @godot-test: [Math] asin/acos/atan
+#[test]
+fn cpp_doctest_asin_acos_atan() {
+    asin_acos_atan_case::<f32>();
+    asin_acos_atan_case::<f64>();
+}
+
+fn asinh_acosh_atanh_case<T: TT>() {
+    ap(Math::asinh(c::<T>(-2.0)), -1.4436354751);
+    ap(Math::asinh(c::<T>(-0.1)), -0.0998340788);
+    ap(Math::asinh(c::<T>(0.1)), 0.0998340788);
+    ap(Math::asinh(c::<T>(0.5)), 0.4812118250);
+    ap(Math::asinh(c::<T>(1.0)), 0.8813735870);
+    ap(Math::asinh(c::<T>(2.0)), 1.4436354751);
+
+    ap(Math::acosh(c::<T>(-2.0)), 0.0);
+    ap(Math::acosh(c::<T>(-0.1)), 0.0);
+    ap(Math::acosh(c::<T>(0.1)), 0.0);
+    ap(Math::acosh(c::<T>(0.5)), 0.0);
+    ap(Math::acosh(c::<T>(1.0)), 0.0);
+    ap(Math::acosh(c::<T>(2.0)), 1.3169578969);
+    ap(Math::acosh(c::<T>(450.0)), 6.8023935287);
+
+    assert!(Math::is_inf(Math::atanh(c::<T>(-2.0))));
+    assert!(Math::atanh(c::<T>(-2.0)) < c::<T>(0.0));
+    assert!(Math::is_inf(Math::atanh(c::<T>(-1.0))));
+    assert!(Math::atanh(c::<T>(-1.0)) < c::<T>(0.0));
+    ap(Math::atanh(c::<T>(-0.1)), -0.1003353477);
+    ap(Math::atanh(c::<T>(0.1)), 0.1003353477);
+    ap(Math::atanh(c::<T>(0.5)), 0.5493061443);
+    assert!(Math::is_inf(Math::atanh(c::<T>(1.0))));
+    assert!(Math::atanh(c::<T>(1.0)) > c::<T>(0.0));
+    assert!(Math::is_inf(Math::atanh(c::<T>(1.5))));
+    assert!(Math::atanh(c::<T>(1.5)) > c::<T>(0.0));
+    assert!(Math::is_inf(Math::atanh(c::<T>(450.0))));
+    assert!(Math::atanh(c::<T>(450.0)) > c::<T>(0.0));
+}
+
+// @godot-test: [Math] asinh/acosh/atanh
+#[test]
+fn cpp_doctest_asinh_acosh_atanh() {
+    asinh_acosh_atanh_case::<f32>();
+    asinh_acosh_atanh_case::<f64>();
 }
