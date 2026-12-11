@@ -1,4 +1,4 @@
 unit = "core/math/math_funcs"
-by = "session_015bucxhHys7vCaDk1x4kkQi"
-date = "2026-12-08T13:23:39+00:00"
-note = "140/151 symboles portés et prouvés (oracle autonome C++ + tous les goldens GDScript du moteur). RESTE, dans cet ordre : (1) porter les 45 TEST_CASE C++ de tests/core/math/test_math_funcs.h (// @godot-test:), par lots commités ; (2) RNG, OPTION A décidée par l'utilisateur : porter maintenant core/math/random_pcg sans ses dépendances (thirdparty/misc/pcg + RandomPCG seed/rand/randf/randd/randfn/random), puis les 11 symboles RNG de math_funcs ; seuls RandomPCG::randomize (OS) et rand_weighted (Vector, vformat) attendent le cycle core."
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-11T16:11:35+00:00"
+note = "Reprise le 2026-12-11 avec l'accord de l'utilisateur (l'autre session, session_015bucxhHys7vCaDk1x4kkQi, n'a plus de quota ; aucun travail non envoyé sur d'autres branches). 140/151 symboles portés et prouvés (oracle autonome C++ + tous les goldens GDScript du moteur). RESTE, dans cet ordre : (1) porter les 45 TEST_CASE C++ de tests/core/math/test_math_funcs.h (// @godot-test:), par lots commités ; (2) RNG, OPTION A décidée par l'utilisateur : porter core/math/random_pcg sans ses dépendances (thirdparty/misc/pcg + RandomPCG seed/rand/randf/randd/randfn/random), puis les 11 symboles RNG de math_funcs ; seuls RandomPCG::randomize (OS) et rand_weighted (Vector, vformat) attendent le cycle core."
