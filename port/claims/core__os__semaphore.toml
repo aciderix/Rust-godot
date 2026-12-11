@@ -1,0 +1,4 @@
+unit = "core/os/semaphore"
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-11T16:31:36+00:00"
+note = "Étape 3 du core (fin), avec la reprise du travail de l'autre session demandée par l'utilisateur ; portage une unité à la fois, libérée dès qu'elle est vérifiée."

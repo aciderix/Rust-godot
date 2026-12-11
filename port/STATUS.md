@@ -11,8 +11,8 @@
 
 | status | units | LOC |
 |---|---:|---:|
-| todo | 2640 | 1,453,581 |
-| claimed | 0 | 0 |
+| todo | 2633 | 1,452,409 |
+| claimed | 7 | 1,172 |
 | in_progress | 5 | 8,226 |
 | ported | 0 | 0 |
 | verified | 13 | 5,372 |
@@ -35,10 +35,17 @@
 | unit | status | by | missing symbols | missing C++ tests | wait (ADR-0019) |
 |---|---|---|---:|---:|---|
 | `core/error/error_macros` | in_progress |  | 4 | 0 | waiting for core/config/project_settings, core/object/object, core/object/object_id, core/object/script_language, core/os/os, core/string/print_string, core/string/ustring |
+| `core/input/input_enums` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 | `core/math/math_funcs` | in_progress |  | 1 | 0 | waiting for core/math/random_pcg |
 | `core/math/random_pcg` | in_progress |  | 2 | 0 | waiting for core/os/os, core/string/ustring, core/templates/vector, core/variant/variant |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
+| `core/os/safe_binary_mutex` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/os/semaphore` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/os/thread_safe` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 | `core/string/ustring` | in_progress |  | - | - |  |
+| `core/templates/self_list` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/templates/sort_array` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/templates/span` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 
 ## Verified units (13)
 
@@ -50,7 +57,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (490 units; first 25 by wave)
+## Ready to start now (483 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -69,16 +76,16 @@
 | 0 | `core/string/ucaps` | 3102 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
-| 1 | `core/templates/self_list` | 199 | 1 |
-| 1 | `core/templates/span` | 219 | 1 |
-| 1 | `core/templates/sort_array` | 273 | 1 |
-| 1 | `core/os/thread_safe` | 77 | 0 |
-| 1 | `core/os/safe_binary_mutex` | 116 | 0 |
-| 1 | `core/os/semaphore` | 134 | 0 |
-| 1 | `core/input/input_enums` | 154 | 0 |
 | 1 | `core/templates/list` | 632 | 1 |
 | 1 | `core/variant/variant_pools` | 148 | 0 |
 | 1 | `core/os/thread` | 263 | 0 |
+| 1 | `core/templates/hashfuncs` | 491 | 0 |
+| 1 | `core/templates/rb_set` | 635 | 0 |
+| 1 | `core/templates/rb_map` | 715 | 0 |
+| 2 | `core/templates/tuple` | 107 | 0 |
+| 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
+| 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
+| 0 | `servers/audio/audio_server_types` | 38 | 0 |
 
 ## Progress by layer and wave
 
