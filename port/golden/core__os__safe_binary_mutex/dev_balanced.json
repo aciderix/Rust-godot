@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/safe_binary_mutex",
+  "case": "dev_balanced",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[]}
+}

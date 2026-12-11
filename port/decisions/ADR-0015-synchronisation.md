@@ -42,3 +42,19 @@ standard Rust n'expose ni mutex réentrant ni `lock`/`unlock` bruts.
   (le détecter exigerait un registre par thread des lectures en cours).
 - `write_lock`/`write_unlock` prennent `&self` (le C++ les déclare non-`const` : simple
   constance, sans effet observable ; en Rust le partage entre threads passe par `&`).
+
+## Complément — `SafeBinaryMutex` (core/os/safe_binary_mutex, 2026-12-11)
+- `std::unique_lock(m, std::defer_lock)` → `MutexLock::new_deferred` : le `MutexLock` Rust
+  est le modèle de `std::unique_lock`. Le verrou par thread de `SafeBinaryMutex`
+  (`TLSData::lock`) est donc un `MutexLock<'static, PlainMutex>`, le même type que celui
+  que donne `MutexLock<BinaryMutex>::_get_lock()` : `ConditionVariable::wait` et
+  `WorkerThreadPool::_thread_enter_unlock_allowance_zone` recevront un seul type.
+- `std::mutex` du `SafeBinaryMutex` → `MutexImpl<PlainMutex>` (le `std::mutex` dans
+  l'enveloppe à laquelle un `MutexLock` se lie ; même représentation).
+- La donnée par `Tag` (`static thread_local`) : ADR-0014 §6. Comme en C++, toutes les
+  opérations passent par elle (compteur, verrou lié à l'objet d'origine), quel que soit
+  l'objet du même `Tag` sur lequel on les appelle.
+- Compteur `uint32_t` : arithmétique modulo 2^32 (`wrapping_*`), comme le C++ sans
+  `DEV_ENABLED` après un `unlock()` de trop (mesuré par l'oracle).
+- Fin d'un thread qui détient le mutex : la donnée locale est détruite et son
+  `MutexLock` libère le mutex, comme le destructeur de `std::unique_lock` (mesuré).

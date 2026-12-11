@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/safe_binary_mutex",
+  "case": "nothreads",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UTHREADS_ENABLED -DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"returned"}]},{"t":"int","v":"-1"}]}
+}

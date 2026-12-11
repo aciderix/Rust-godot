@@ -18,6 +18,7 @@ retrouve un symbole sans chercher.
 | surcharges C++ | suffixe décrivant le type distinctif : `snapped`, `snapped_f` … le lien est fait par `@godot-symbol` avec la signature exacte |
 | opérateurs | traits `std::ops` quand la sémantique est identique, sinon méthode nommée ; annotés `@godot-symbol: Vector2::operator+(const Vector2 &) const` |
 | classe imbriquée `Outer::Inner` (ajout du 2026-12-11) | `Outer_Inner` dans le module de `Outer` : `SelfList<T>::List` → `SelfList_List<T>`, `List::Iterator` → `SelfList_List_Iterator<T>` |
+| spécialisation partielle `A<B<T>>` (ajout du 2026-12-11) — Rust ne spécialise pas un type générique | type distinct `A_B<T>` dans le module de `B` : `MutexLock<SafeBinaryMutex<Tag>>` → `MutexLock_SafeBinaryMutex<'a, Tag>` |
 | identifiant qui est un mot-clé Rust | identifiant brut `r#ref` ; s'il est interdit (`self`, `super`, `crate`, `Self`) : suffixe `_` (`self()` → `self_()`) |
 
 Les noms visibles par les scripts (ClassDB, GDScript, GDExtension, docs) sont des

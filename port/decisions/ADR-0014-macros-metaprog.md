@@ -35,6 +35,21 @@ le compilateur C++ ; d'autres ont un comportement qui doit être porté.
    `_global_mutex`) ; les lints `non_snake_case`, `non_upper_case_globals` et
    `non_camel_case_types` sont donc autorisés au niveau du workspace.
 
+6. **Membre statique d'un template de classe défini par chaque utilisateur** (ajout du
+   2026-12-11). Le C++ déclare `static thread_local TLSData tls_data;` dans le template et
+   chaque utilisateur le définit pour sa spécialisation
+   (`template <> thread_local SafeBinaryMutex<T>::TLSData SafeBinaryMutex<T>::tls_data(obj);`).
+   Rust n'a pas de `static` générique, et une crate aval (`gd-mod-gdscript`) ne peut pas
+   implémenter un trait de `gd-core` pour un type de `gd-core` (règle des orphelins) : le
+   paramètre `const Tag: i32` est gardé, l'utilisateur déclare lui-même le `static` /
+   `thread_local!` (initialisé comme en C++) et en passe la référence `&'static` au
+   constructeur ; le membre devient un champ référence (`SafeBinaryMutex::new(&TLS)`).
+   Tous les objets construits avec la même donnée la partagent, comme tous les objets d'un
+   même `Tag` en C++. Une fonction qui renvoie une référence vers une donnée locale au thread
+   (`_get_lock()`) prend une fermeture qui la reçoit (modèle `LocalKey::with`) : une
+   référence ne peut pas sortir de son accès en Rust sûr, et l'usage reste sur le thread
+   courant comme en C++.
+
 ## Extension de l'ADR-0013
 Catégorie 5 : « macro ou attribut de plomberie de compilation sans comportement
 observable, remplacé par la construction Rust citée (liste ci-dessus) ».

@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/safe_binary_mutex",
+  "case": "threads",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"B: does not own before lock()"},{"t":"String","v":"A: unlock (count 1)"},{"t":"String","v":"A: unlock (count 0)"},{"t":"String","v":"B: locked"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"after join"},{"t":"bool","v":false},{"t":"bool","v":true}]}]},{"t":"Array","v":[]}]}
+}

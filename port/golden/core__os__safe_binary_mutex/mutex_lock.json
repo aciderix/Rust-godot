@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/safe_binary_mutex",
+  "case": "mutex_lock",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"MutexLock"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"temp_unlock"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"temp_relock"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"nested MutexLock"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"nested MutexLock destroyed"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"MutexLock destroyed"},{"t":"bool","v":false},{"t":"bool","v":true}]}]},{"t":"Array","v":[]}]}
+}

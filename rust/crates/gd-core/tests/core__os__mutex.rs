@@ -155,3 +155,41 @@ fn temp_unlock_twice_panics() {
     l.temp_unlock();
     l.temp_unlock();
 }
+
+/// `MutexLock::new_deferred` (`std::unique_lock(m, std::defer_lock)`, used by
+/// `SafeBinaryMutex`): bound without locking; `temp_relock()` locks; dropping unlocks only
+/// when it holds the mutex.
+#[test]
+fn deferred_mutex_lock_starts_unlocked() {
+    let m = Arc::new(BinaryMutex::new());
+    {
+        let l = MutexLock::new_deferred(&*m);
+        assert!(!l.owns_lock());
+        assert!(
+            other_thread_try_lock(&m, try_then_unlock_binary),
+            "not locked"
+        );
+        l.temp_relock();
+        assert!(l.owns_lock());
+        assert!(!other_thread_try_lock(&m, try_then_unlock_binary), "locked");
+    }
+    assert!(
+        other_thread_try_lock(&m, try_then_unlock_binary),
+        "unlocked on drop"
+    );
+    {
+        let _l = MutexLock::new_deferred(&*m);
+    }
+    assert!(
+        other_thread_try_lock(&m, try_then_unlock_binary),
+        "never locked"
+    );
+}
+
+#[test]
+#[should_panic(expected = "temp_unlock() while not locked")]
+fn deferred_mutex_lock_unlock_panics() {
+    let m = BinaryMutex::new();
+    let l = MutexLock::new_deferred(&m);
+    l.temp_unlock();
+}

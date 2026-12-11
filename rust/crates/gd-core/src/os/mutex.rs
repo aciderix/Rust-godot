@@ -212,6 +212,18 @@ impl<'a, StdMutexType: StdMutex> MutexLock<'a, StdMutexType> {
         }
     }
 
+    /// `std::unique_lock(mutex, std::defer_lock)`: bound to `mutex` without locking it
+    /// (`temp_relock()` locks it). Not a constructor of the Godot `MutexLock`: it models the
+    /// deferred `std::unique_lock` that `SafeBinaryMutex` keeps per thread
+    /// (`core/os/safe_binary_mutex`, ADR-0015).
+    pub const fn new_deferred(mutex: &'a MutexImpl<StdMutexType>) -> Self {
+        MutexLock {
+            lock: mutex,
+            #[cfg(feature = "threads")]
+            owns: core::cell::Cell::new(false),
+        }
+    }
+
     /// `std::unique_lock::lock()`; relocking an owned lock terminates in C++ (ADR-0015).
     // @godot-symbol: MutexLock::temp_relock() const
     #[inline(always)]

@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/safe_binary_mutex",
+  "case": "destroy",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"destroyed with count 0"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"destroyed with count 1 (no DEV_ASSERT)"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"unlock"},{"t":"bool","v":false},{"t":"bool","v":true}]}]},{"t":"Array","v":[]}]}
+}

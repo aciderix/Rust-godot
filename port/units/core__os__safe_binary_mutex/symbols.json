@@ -1,0 +1,85 @@
+{
+ "generated": "2026-12-11T20:26:48+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "MutexLock<SafeBinaryMutex<Tag>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "MutexLock<SafeBinaryMutex<Tag>>::MutexLock<SafeBinaryMutex<Tag> >(const SafeBinaryMutex<Tag> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "MutexLock<SafeBinaryMutex<Tag>>::mutex",
+   "kind": "field"
+  },
+  {
+   "id": "MutexLock<SafeBinaryMutex<Tag>>::temp_relock() const",
+   "kind": "method"
+  },
+  {
+   "id": "MutexLock<SafeBinaryMutex<Tag>>::temp_unlock() const",
+   "kind": "method"
+  },
+  {
+   "id": "MutexLock<SafeBinaryMutex<Tag>>::~MutexLock<SafeBinaryMutex<Tag> >()",
+   "kind": "destructor"
+  },
+  {
+   "id": "SafeBinaryMutex",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "SafeBinaryMutex::SafeBinaryMutex<Tag>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "SafeBinaryMutex::StdMutexType",
+   "kind": "typealias"
+  },
+  {
+   "id": "SafeBinaryMutex::TLSData",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "SafeBinaryMutex::TLSData::TLSData(SafeBinaryMutex<Tag> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SafeBinaryMutex::TLSData::count",
+   "kind": "field"
+  },
+  {
+   "id": "SafeBinaryMutex::TLSData::lock",
+   "kind": "field"
+  },
+  {
+   "id": "SafeBinaryMutex::_get_lock() const",
+   "kind": "method"
+  },
+  {
+   "id": "SafeBinaryMutex::lock() const",
+   "kind": "method"
+  },
+  {
+   "id": "SafeBinaryMutex::mutex",
+   "kind": "field"
+  },
+  {
+   "id": "SafeBinaryMutex::tls_data",
+   "kind": "var"
+  },
+  {
+   "id": "SafeBinaryMutex::unlock() const",
+   "kind": "method"
+  },
+  {
+   "id": "SafeBinaryMutex::~SafeBinaryMutex<Tag>()",
+   "kind": "destructor"
+  }
+ ],
+ "translation_unit": "modules/gdscript/gdscript_cache.cpp",
+ "unit": "core/os/safe_binary_mutex"
+}

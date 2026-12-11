@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/safe_binary_mutex",
+  "case": "dev_mutex_lock_temp_unlock",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"unlock"},{"t":"String","v":"FATAL: DEV_ASSERT failed  \"tls_data.count\" is false."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

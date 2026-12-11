@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/safe_binary_mutex",
+  "case": "underflow",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"unlock without lock (count wraps to UINT32_MAX)"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"lock (count wraps to 0: not locked)"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"lock (count 1)"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"unlock (count 0)"},{"t":"bool","v":false},{"t":"bool","v":true}]}]},{"t":"Array","v":[]}]}
+}
