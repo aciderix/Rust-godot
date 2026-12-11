@@ -1043,6 +1043,7 @@ fn every_gdscript_golden_is_accounted_for() {
 // conversion), a `(T)` value combined with a `double` such as `Math::TAU` is a `double`
 // (so an `f64` here), and `doctest::Approx` is `gd_parity::doctest_approx`.
 
+use gd_core::math::math_defs::CMP_EPSILON;
 use gd_core::math::math_funcs::{DivisionInt, MathAbs};
 use gd_core::typedefs::{CLAMP, MAX, MIN, SIGN};
 use gd_parity::check_approx;
@@ -1355,4 +1356,256 @@ fn asinh_acosh_atanh_case<T: TT>() {
 fn cpp_doctest_asinh_acosh_atanh() {
     asinh_acosh_atanh_case::<f32>();
     asinh_acosh_atanh_case::<f64>();
+}
+
+fn sinc_sincn_atan2_case<T: TT>() {
+    ap(Math::sinc(c::<T>(-0.1)), 0.9983341665);
+    ap(Math::sinc(c::<T>(0.1)), 0.9983341665);
+    ap(Math::sinc(c::<T>(0.5)), 0.9588510772);
+    ap(Math::sinc(c::<T>(1.0)), 0.8414709848);
+    ap(Math::sinc(c::<T>(1.5)), 0.6649966577);
+    ap(Math::sinc(c::<T>(450.0)), -0.0015184083);
+
+    ap(Math::sincn(c::<T>(-0.1)), 0.9836316431);
+    ap(Math::sincn(c::<T>(0.1)), 0.9836316431);
+    ap(Math::sincn(c::<T>(0.5)), 0.6366197724);
+    ap(Math::sincn(c::<T>(1.0)), 0.0);
+    ap(Math::sincn(c::<T>(1.5)), -0.2122065908);
+    ap(Math::sincn(c::<T>(450.0)), 0.0);
+
+    ap(Math::atan2(c::<T>(-0.1), c::<T>(0.5)), -0.1973955598);
+    ap(Math::atan2(c::<T>(0.1), c::<T>(-0.5)), 2.9441970937);
+    ap(Math::atan2(c::<T>(0.5), c::<T>(1.5)), 0.3217505544);
+    ap(Math::atan2(c::<T>(1.0), c::<T>(2.5)), 0.3805063771);
+    ap(Math::atan2(c::<T>(1.5), c::<T>(1.0)), 0.9827937232);
+    ap(Math::atan2(c::<T>(450.0), c::<T>(1.0)), 1.5685741082);
+}
+
+// @godot-test: [Math] sinc/sincn/atan2
+#[test]
+fn cpp_doctest_sinc_sincn_atan2() {
+    sinc_sincn_atan2_case::<f32>();
+    sinc_sincn_atan2_case::<f64>();
+}
+
+fn pow_log_log2_exp_sqrt_case<T: TT>() {
+    ap(Math::pow(c::<T>(-0.1), c::<T>(2.0)), 0.01);
+    ap(Math::pow(c::<T>(0.1), c::<T>(2.5)), 0.0031622777);
+    ap(Math::pow(c::<T>(0.5), c::<T>(0.5)), 0.7071067812);
+    ap(Math::pow(c::<T>(1.0), c::<T>(1.0)), 1.0);
+    ap(Math::pow(c::<T>(1.5), c::<T>(-1.0)), 0.6666666667);
+    ap(Math::pow(c::<T>(450.0), c::<T>(-2.0)), 0.0000049383);
+    ap(Math::pow(c::<T>(450.0), c::<T>(0.0)), 1.0);
+
+    assert!(Math::is_nan(Math::log(c::<T>(-0.1))));
+    ap(Math::log(c::<T>(0.1)), -2.302585093);
+    ap(Math::log(c::<T>(0.5)), -0.6931471806);
+    ap(Math::log(c::<T>(1.0)), 0.0);
+    ap(Math::log(c::<T>(1.5)), 0.4054651081);
+    ap(Math::log(c::<T>(450.0)), 6.1092475828);
+
+    assert!(Math::is_nan(Math::log2(c::<T>(-0.1))));
+    ap(Math::log2(c::<T>(0.1)), -3.3219280949);
+    ap(Math::log2(c::<T>(0.5)), -1.0);
+    ap(Math::log2(c::<T>(1.0)), 0.0);
+    ap(Math::log2(c::<T>(1.5)), 0.5849625007);
+    ap(Math::log2(c::<T>(450.0)), 8.8137811912);
+
+    ap(Math::exp(c::<T>(-0.1)), 0.904837418);
+    ap(Math::exp(c::<T>(0.1)), 1.1051709181);
+    ap(Math::exp(c::<T>(0.5)), 1.6487212707);
+    ap(Math::exp(c::<T>(1.0)), 2.7182818285);
+    ap(Math::exp(c::<T>(1.5)), 4.4816890703);
+
+    assert!(Math::is_nan(Math::sqrt(c::<T>(-0.1))));
+    ap(Math::sqrt(c::<T>(0.1)), 0.316228);
+    ap(Math::sqrt(c::<T>(0.5)), 0.707107);
+    ap(Math::sqrt(c::<T>(1.0)), 1.0);
+    ap(Math::sqrt(c::<T>(1.5)), 1.224745);
+}
+
+// @godot-test: [Math] pow/log/log2/exp/sqrt
+#[test]
+fn cpp_doctest_pow_log_log2_exp_sqrt() {
+    pow_log_log2_exp_sqrt_case::<f32>();
+    pow_log_log2_exp_sqrt_case::<f64>();
+}
+
+fn is_nan_is_inf_is_finite_case<T: TT>() {
+    assert!(!Math::is_nan(c::<T>(0.0)));
+    assert!(!Math::is_nan(c::<T>(CMP_EPSILON)));
+    assert!(!Math::is_nan(c::<T>(Math::INF)));
+    assert!(!Math::is_nan(c::<T>(-Math::INF)));
+    assert!(Math::is_nan(c::<T>(Math::NaN)));
+
+    assert!(!Math::is_inf(c::<T>(0.0)));
+    assert!(!Math::is_inf(c::<T>(CMP_EPSILON)));
+    assert!(Math::is_inf(c::<T>(Math::INF)));
+    assert!(Math::is_inf(c::<T>(-Math::INF)));
+    assert!(!Math::is_inf(c::<T>(Math::NaN)));
+
+    assert!(Math::is_finite(c::<T>(0.0)));
+    assert!(Math::is_finite(c::<T>(CMP_EPSILON)));
+    assert!(!Math::is_finite(c::<T>(Math::INF)));
+    assert!(!Math::is_finite(c::<T>(-Math::INF)));
+    assert!(!Math::is_finite(c::<T>(Math::NaN)));
+}
+
+// @godot-test: [Math] is_nan/is_inf/is_finite
+#[test]
+fn cpp_doctest_is_nan_is_inf_is_finite() {
+    is_nan_is_inf_is_finite_case::<f32>();
+    is_nan_is_inf_is_finite_case::<f64>();
+}
+
+fn linear_to_db_case<T: TT>() {
+    ap(Math::linear_to_db(c::<T>(1.0)), 0.0);
+    ap(Math::linear_to_db(c::<T>(20.0)), 26.0206);
+    assert!(Math::is_inf(Math::linear_to_db(c::<T>(0.0))));
+    assert!(Math::is_nan(Math::linear_to_db(c::<T>(-20.0))));
+}
+
+// @godot-test: [Math] linear_to_db
+#[test]
+fn cpp_doctest_linear_to_db() {
+    linear_to_db_case::<f32>();
+    linear_to_db_case::<f64>();
+}
+
+fn db_to_linear_case<T: TT>() {
+    ap(Math::db_to_linear(c::<T>(0.0)), 1.0);
+    ap(Math::db_to_linear(c::<T>(1.0)), 1.122018);
+    ap(Math::db_to_linear(c::<T>(20.0)), 10.0);
+    ap(Math::db_to_linear(c::<T>(-20.0)), 0.1);
+}
+
+// @godot-test: [Math] db_to_linear
+#[test]
+fn cpp_doctest_db_to_linear() {
+    db_to_linear_case::<f32>();
+    db_to_linear_case::<f64>();
+}
+
+/// `Math::step_decimals((T)v)`: there is only a `double` overload, so a `float` argument is
+/// widened.
+fn step_decimals_of<T: TT>(v: f64) -> i32 {
+    Math::step_decimals(c::<T>(v).f())
+}
+
+fn step_decimals_case<T: TT>() {
+    assert_eq!(step_decimals_of::<T>(-0.5), 1);
+    assert_eq!(step_decimals_of::<T>(0.0), 0);
+    assert_eq!(step_decimals_of::<T>(1.0), 0);
+    assert_eq!(step_decimals_of::<T>(0.1), 1);
+    assert_eq!(step_decimals_of::<T>(0.01), 2);
+    assert_eq!(step_decimals_of::<T>(0.001), 3);
+    assert_eq!(step_decimals_of::<T>(0.0001), 4);
+    assert_eq!(step_decimals_of::<T>(0.00001), 5);
+    assert_eq!(step_decimals_of::<T>(0.000001), 6);
+    assert_eq!(step_decimals_of::<T>(0.0000001), 7);
+    assert_eq!(step_decimals_of::<T>(0.00000001), 8);
+    assert_eq!(step_decimals_of::<T>(0.000000001), 9);
+    // Too many decimals to handle.
+    assert_eq!(step_decimals_of::<T>(0.0000000001), 0);
+}
+
+// @godot-test: [Math] step_decimals
+#[test]
+fn cpp_doctest_step_decimals() {
+    step_decimals_case::<f32>();
+    step_decimals_case::<f64>();
+}
+
+/// `Math::range_step_decimals((T)v)` (a `double` overload only).
+fn range_step_decimals_of<T: TT>(v: f64) -> i32 {
+    Math::range_step_decimals(c::<T>(v).f())
+}
+
+fn range_step_decimals_case<T: TT>() {
+    assert_eq!(range_step_decimals_of::<T>(0.000000001), 9);
+    // Too many decimals to handle.
+    assert_eq!(range_step_decimals_of::<T>(0.0000000001), 0);
+    // Should be treated as a step of 0 for use by the editor.
+    assert_eq!(range_step_decimals_of::<T>(0.0), 16);
+    assert_eq!(range_step_decimals_of::<T>(-0.5), 16);
+}
+
+// @godot-test: [Math] range_step_decimals
+#[test]
+fn cpp_doctest_range_step_decimals() {
+    range_step_decimals_case::<f32>();
+    range_step_decimals_case::<f64>();
+}
+
+fn is_equal_approx_case<T: TT>() {
+    let eps = c::<T>(CMP_EPSILON);
+    assert!(Math::is_equal_approx(c::<T>(2.0), c::<T>(2.0)));
+    assert!(Math::is_equal_approx(c::<T>(2.0), c::<T>(2.0) + eps));
+    assert!(!Math::is_equal_approx(c::<T>(2.0), c::<T>(2.0) + eps + eps));
+
+    assert!(Math::is_equal_approx(c::<T>(-2.0), c::<T>(-2.0)));
+    assert!(Math::is_equal_approx(c::<T>(-2.0), c::<T>(-2.0) - eps));
+    assert!(!Math::is_equal_approx(
+        c::<T>(-2.0),
+        c::<T>(-2.0) - eps - eps
+    ));
+}
+
+// @godot-test: [Math] is_equal_approx
+#[test]
+fn cpp_doctest_is_equal_approx() {
+    is_equal_approx_case::<f32>();
+    is_equal_approx_case::<f64>();
+}
+
+fn is_zero_approx_case<T: TT>() {
+    // `(T)CMP_EPSILON / 2`: the `int` 2 converts to `T`.
+    let eps = c::<T>(CMP_EPSILON);
+    let half = eps / c::<T>(2.0);
+    assert!(Math::is_zero_approx(c::<T>(0.0)));
+    assert!(Math::is_zero_approx(c::<T>(0.0) + half));
+    assert!(!Math::is_zero_approx(c::<T>(0.0) + eps));
+
+    assert!(Math::is_zero_approx(c::<T>(-0.0)));
+    assert!(Math::is_zero_approx(c::<T>(-0.0) - half));
+    assert!(!Math::is_zero_approx(c::<T>(-0.0) - c::<T>(-CMP_EPSILON)));
+}
+
+// @godot-test: [Math] is_zero_approx
+#[test]
+fn cpp_doctest_is_zero_approx() {
+    is_zero_approx_case::<f32>();
+    is_zero_approx_case::<f64>();
+}
+
+/// `static_assert(Math::is_equal_approx(x, (T)v))`.
+#[track_caller]
+fn eq_approx<T: TT>(x: T, v: f64) {
+    assert!(
+        Math::is_equal_approx(x, c::<T>(v)),
+        "Math::is_equal_approx({x:?}, (T){v:?})"
+    );
+}
+
+fn lerp_case<T: TT>() {
+    let (two, five) = (c::<T>(2.0), c::<T>(5.0));
+    eq_approx(Math::lerp(two, five, c::<T>(-0.1)), 1.7);
+    eq_approx(Math::lerp(two, five, c::<T>(0.0)), 2.0);
+    eq_approx(Math::lerp(two, five, c::<T>(0.1)), 2.3);
+    eq_approx(Math::lerp(two, five, c::<T>(1.0)), 5.0);
+    eq_approx(Math::lerp(two, five, c::<T>(2.0)), 8.0);
+
+    let (mtwo, mfive) = (c::<T>(-2.0), c::<T>(-5.0));
+    eq_approx(Math::lerp(mtwo, mfive, c::<T>(-0.1)), -1.7);
+    eq_approx(Math::lerp(mtwo, mfive, c::<T>(0.0)), -2.0);
+    eq_approx(Math::lerp(mtwo, mfive, c::<T>(0.1)), -2.3);
+    eq_approx(Math::lerp(mtwo, mfive, c::<T>(1.0)), -5.0);
+    eq_approx(Math::lerp(mtwo, mfive, c::<T>(2.0)), -8.0);
+}
+
+// @godot-test: [Math] lerp
+#[test]
+fn cpp_doctest_lerp() {
+    lerp_case::<f32>();
+    lerp_case::<f64>();
 }
