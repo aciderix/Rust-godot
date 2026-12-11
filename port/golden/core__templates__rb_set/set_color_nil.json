@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/rb_set",
+  "case": "set_color_nil",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"1"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"_set_color"},{"t":"String","v":"Condition \"p_node == _data._nil && p_color == RED\" is true."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]}]}]}
+}

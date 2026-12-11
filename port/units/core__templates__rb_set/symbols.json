@@ -1,0 +1,369 @@
+{
+ "generated": "2026-12-11T21:24:20+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "RBSet",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "RBSet::Color",
+   "kind": "enum"
+  },
+  {
+   "id": "RBSet::Color::BLACK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "RBSet::Color::RED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "RBSet::ConstIterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBSet::ConstIterator::ConstIterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::ConstIterator::ConstIterator(const ConstIterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::ConstIterator::ConstIterator(const Element *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::ConstIterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::ConstIterator::operator bool() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "RBSet::ConstIterator::operator!=(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::ConstIterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::ConstIterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::ConstIterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::ConstIterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::ConstIterator::operator==(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Element",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBSet::Element::_next",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Element::_prev",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Element::color",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Element::get()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Element::get() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Element::left",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Element::next()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Element::next() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Element::parent",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Element::prev()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Element::prev() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Element::right",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Element::value",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Iterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBSet::Iterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::Iterator::Iterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::Iterator::Iterator(Element *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::Iterator::Iterator(const Iterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::Iterator::operator bool() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "RBSet::Iterator::operator!=(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Iterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Iterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Iterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Iterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::Iterator::operator==(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::RBSet<T, C, A>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::RBSet<T, C, A>(RBSet<T, C, A> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::RBSet<T, C, A>(const RBSet<T, C, A> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::RBSet<T, C, A>(std::initializer_list<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::ValueType",
+   "kind": "typedef"
+  },
+  {
+   "id": "RBSet::_Data",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBSet::_Data::_Data()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBSet::_Data::_create_root()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_Data::_free_root()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_Data::_nil",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::_Data::_root",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::_Data::size_cache",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::_Data::~_Data()",
+   "kind": "destructor"
+  },
+  {
+   "id": "RBSet::_calculate_depth(Element *, int &, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_cleanup_tree(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_copy_from(const RBSet<T, C, A> &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_data",
+   "kind": "field"
+  },
+  {
+   "id": "RBSet::_erase(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_erase_fix_rb(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_find(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_insert(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_insert_rb_fix(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_lower_bound(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_predecessor(Element *) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_rotate_left(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_rotate_right(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_set_color(Element *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::_successor(Element *) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::back() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::begin()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::begin() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::calculate_depth() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::end()",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::end() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::erase(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::erase(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::find(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::find(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::front() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::has(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::insert(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::lower_bound(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::operator=(RBSet<T, C, A> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::operator=(const RBSet<T, C, A> &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBSet::~RBSet<T, C, A>()",
+   "kind": "destructor"
+  }
+ ],
+ "translation_unit": "scene/main/resource_preloader.cpp",
+ "unit": "core/templates/rb_set"
+}

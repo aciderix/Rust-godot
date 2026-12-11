@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/rb_set",
+  "case": "iterators",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"2"},{"t":"int","v":"4"},{"t":"int","v":"3"},{"t":"bool","v":false},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":false},{"t":"int","v":"2"},{"t":"int","v":"1"},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":false},{"t":"int","v":"4"},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"int","v":"4"},{"t":"bool","v":false},{"t":"int","v":"2"},{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"2"},{"t":"int","v":"4"},{"t":"int","v":"5"}]},{"t":"Array","v":[{"t":"int","v":"5"},{"t":"int","v":"4"},{"t":"int","v":"2"},{"t":"int","v":"1"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"4"},{"t":"int","v":"1"}]},{"t":"Array","v":[{"t":"int","v":"2"},{"t":"int","v":"1"}]},{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"0"}]},{"t":"String","v":"nil"},{"t":"String","v":"nil"},{"t":"String","v":"nil"},{"t":"Array","v":[{"t":"int","v":"5"},{"t":"int","v":"1"}]},{"t":"String","v":"nil"},{"t":"String","v":"nil"}]}]},{"t":"Array","v":[]}]}
+}
