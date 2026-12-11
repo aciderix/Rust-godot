@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/span",
+  "case": "from_array",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"int[6]"},{"t":"int","v":"6"}]},{"t":"Array","v":[{"t":"String","v":"uint32_t{1, 2, 0}"},{"t":"int","v":"3"}]},{"t":"Array","v":[{"t":"String","v":"uint8_t{1, 0}"},{"t":"int","v":"2"}]},{"t":"Array","v":[{"t":"String","v":"char \"abc\""},{"t":"int","v":"3"}]},{"t":"Array","v":[{"t":"String","v":"char \"\""},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"char{'a', 'b'}"},{"t":"int","v":"2"}]},{"t":"Array","v":[{"t":"String","v":"char{'a', 0}"},{"t":"int","v":"1"}]},{"t":"Array","v":[{"t":"String","v":"char{'a', 0, 0}"},{"t":"int","v":"2"}]},{"t":"Array","v":[{"t":"String","v":"char{0}"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"char16_t u\"ab\""},{"t":"int","v":"2"}]},{"t":"Array","v":[{"t":"String","v":"char32_t U\"122345\""},{"t":"int","v":"6"}]},{"t":"Array","v":[{"t":"String","v":"char32_t U\"\""},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"wchar_t L\"ab\""},{"t":"int","v":"2"}]}]}
+}

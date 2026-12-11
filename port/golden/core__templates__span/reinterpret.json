@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/span",
+  "case": "reinterpret",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"2"},{"t":"int","v":"3"},{"t":"int","v":"4"},{"t":"int","v":"5"},{"t":"int","v":"6"},{"t":"int","v":"7"},{"t":"int","v":"8"},{"t":"int","v":"9"},{"t":"int","v":"10"},{"t":"int","v":"11"},{"t":"int","v":"12"}]},{"t":"Array","v":[{"t":"int","v":"513"},{"t":"int","v":"1027"},{"t":"int","v":"1541"},{"t":"int","v":"2055"},{"t":"int","v":"2569"},{"t":"int","v":"3083"}]},{"t":"int","v":"1"},{"t":"int","v":"578437695752307201"},{"t":"Array","v":[]}]}
+}

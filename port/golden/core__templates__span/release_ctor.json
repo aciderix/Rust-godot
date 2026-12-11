@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/span",
+  "case": "release_ctor",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UDEBUG_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"Span()"},{"t":"bool","v":true},{"t":"int","v":"0"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"Span(nullptr, 5)"},{"t":"bool","v":true},{"t":"int","v":"5"},{"t":"bool","v":false},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"Span(nullptr, 0)"},{"t":"bool","v":true},{"t":"int","v":"0"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"Span(&one, 1)"},{"t":"bool","v":true},{"t":"int","v":"1"},{"t":"bool","v":false},{"t":"Array","v":[]}]}]}
+}

@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/span",
+  "case": "index_out_of_bounds",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"operator[]"},{"t":"String","v":"FATAL: Condition \"p_idx >= _len\" is true."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/span",
+  "case": "layout",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"int","v":"16"},{"t":"int","v":"8"}]}
+}

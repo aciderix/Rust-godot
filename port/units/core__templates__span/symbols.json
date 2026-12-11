@@ -1,0 +1,117 @@
+{
+ "generated": "2026-12-11T16:34:48+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Span",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "Span::Span<T>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "Span::Span<T>(const T (&)[N])",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Span::Span<T>(const T *, uint64_t)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Span::_len",
+   "kind": "field"
+  },
+  {
+   "id": "Span::_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "Span::begin() const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::bisect(const T &, bool, Comparator) const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Span::count(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::end() const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::find(const T &, uint64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::find_sequence(const Span<T1> &, uint64_t) const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Span::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::is_string",
+   "kind": "var"
+  },
+  {
+   "id": "Span::max() const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::operator[](uint64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::ptr() const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::reinterpret() const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Span::rfind(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::rfind(const T &, uint64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Span::rfind_sequence(const Span<T1> &) const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Span::rfind_sequence(const Span<T1> &, uint64_t) const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Span::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "are_spans_equal(const LHS *, const RHS *, size_t)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "is_zero_constructible<Span<T>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "operator!=(const Span<LHS> &, const Span<RHS> &)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "operator==(const Span<LHS> &, const Span<RHS> &)",
+   "kind": "functiontemplate"
+  }
+ ],
+ "translation_unit": "core/io/delta_encoding.cpp",
+ "unit": "core/templates/span"
+}

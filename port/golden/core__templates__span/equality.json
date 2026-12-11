@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/span",
+  "case": "equality",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"int == int"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"int[3] == int[2]"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"int == int64"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"uint8 255 == int8 -1"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"int -1 == int8 -1"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"float 0 == double -0"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"double NaN == double NaN"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"float 0.5 == double 0.5"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"float 0.1 == double 0.1"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"empty == empty"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"char32 U\"abc\" == uint8 \"abc\""},{"t":"bool","v":true},{"t":"bool","v":false}]}]}
+}

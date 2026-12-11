@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/span",
+  "case": "dev_rfind_sequence",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"rfind_sequence"},{"t":"String","v":"FATAL: DEV_ASSERT failed  \"p_from + p_span.size() <= size()\" is false."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

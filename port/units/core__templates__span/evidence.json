@@ -1,0 +1,15 @@
+{
+ "cpp_tests_mapped": [
+  "[Span] Constexpr Validators",
+  "[Span] Floating-point equality"
+ ],
+ "date": "2026-12-11T16:42:54+00:00",
+ "failed": 0,
+ "hash": "269e66c00751d61e85eed3b505f0f17a553f2d7f8427543f8e888450dfbb6fb1",
+ "passed": 17,
+ "repo_commit": "24771ec0525fd6f4107b4fe94c4237bf66d521c9",
+ "test_files": [
+  "rust/crates/gd-core/tests/core__templates__span.rs"
+ ],
+ "unit": "core/templates/span"
+}
