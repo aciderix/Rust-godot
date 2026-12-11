@@ -1927,3 +1927,180 @@ fn cpp_doctest_larger_prime() {
     CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
     assert_eq!(r, 0);
 }
+
+fn fmod_case<T: TT>() {
+    ap(Math::fmod(c::<T>(-2.0), c::<T>(0.3)), -0.2);
+    ap(Math::fmod(c::<T>(0.0), c::<T>(0.3)), 0.0);
+    ap(Math::fmod(c::<T>(2.0), c::<T>(0.3)), 0.2);
+
+    ap(Math::fmod(c::<T>(-2.0), c::<T>(-0.3)), -0.2);
+    ap(Math::fmod(c::<T>(0.0), c::<T>(-0.3)), 0.0);
+    ap(Math::fmod(c::<T>(2.0), c::<T>(-0.3)), 0.2);
+}
+
+// @godot-test: [Math] fmod
+#[test]
+fn cpp_doctest_fmod() {
+    fmod_case::<f32>();
+    fmod_case::<f64>();
+}
+
+fn fposmod_case<T: TT>() {
+    ap(Math::fposmod(c::<T>(-2.0), c::<T>(0.3)), 0.1);
+    ap(Math::fposmod(c::<T>(0.0), c::<T>(0.3)), 0.0);
+    ap(Math::fposmod(c::<T>(2.0), c::<T>(0.3)), 0.2);
+
+    ap(Math::fposmod(c::<T>(-2.0), c::<T>(-0.3)), -0.2);
+    ap(Math::fposmod(c::<T>(0.0), c::<T>(-0.3)), 0.0);
+    ap(Math::fposmod(c::<T>(2.0), c::<T>(-0.3)), -0.1);
+}
+
+// @godot-test: [Math] fposmod
+#[test]
+fn cpp_doctest_fposmod() {
+    fposmod_case::<f32>();
+    fposmod_case::<f64>();
+}
+
+fn fposmodp_case<T: TT>() {
+    ap(Math::fposmodp(c::<T>(-2.0), c::<T>(0.3)), 0.1);
+    ap(Math::fposmodp(c::<T>(0.0), c::<T>(0.3)), 0.0);
+    ap(Math::fposmodp(c::<T>(2.0), c::<T>(0.3)), 0.2);
+
+    ap(Math::fposmodp(c::<T>(-2.0), c::<T>(-0.3)), -0.5);
+    ap(Math::fposmodp(c::<T>(0.0), c::<T>(-0.3)), 0.0);
+    ap(Math::fposmodp(c::<T>(2.0), c::<T>(-0.3)), 0.2);
+}
+
+// @godot-test: [Math] fposmodp
+#[test]
+fn cpp_doctest_fposmodp() {
+    fposmodp_case::<f32>();
+    fposmodp_case::<f64>();
+}
+
+// @godot-test: [Math] posmod
+#[test]
+fn cpp_doctest_posmod() {
+    assert_eq!(Math::posmod(-20, 3), 1);
+    assert_eq!(Math::posmod(0, 3), 0);
+    assert_eq!(Math::posmod(20, 3), 2);
+    assert_eq!(Math::posmod(-20, -3), -2);
+    assert_eq!(Math::posmod(0, -3), 0);
+    assert_eq!(Math::posmod(20, -3), -1);
+}
+
+// @godot-test: [Math] wrapi
+#[test]
+fn cpp_doctest_wrapi() {
+    // `static_assert`s in C++: `wrapi` is `constexpr` there and a `const fn` here.
+    const W: [i64; 4] = [
+        Math::wrapi(-30, -20, 160),
+        Math::wrapi(30, -20, 160),
+        Math::wrapi(300, -20, 160),
+        Math::wrapi(300_000_000_000, -20, 160),
+    ];
+    assert_eq!(W, [150, 30, 120, 120]);
+}
+
+fn wrapf_case<T: TT>() {
+    ap(
+        Math::wrapf(c::<T>(-30.0), c::<T>(-20.0), c::<T>(160.0)),
+        150.0,
+    );
+    ap(Math::wrapf(c::<T>(30.0), c::<T>(-2.0), c::<T>(160.0)), 30.0);
+    ap(
+        Math::wrapf(c::<T>(300.0), c::<T>(-20.0), c::<T>(160.0)),
+        120.0,
+    );
+
+    // `double` literals: the `double` overload, for both types.
+    check_approx(Math::wrapf(300_000_000_000.0, -20.0, 160.0), tw::<T>(120.0));
+    // float's precision is too low for 300'000'000'000.0, so we reduce it by a factor of
+    // 1000. (`(float)` arguments: the `float` overload, for both types.)
+    check_approx(
+        Math::wrapf(15_000_000.0f32, -20.0f32, 160.0f32) as f64,
+        tw::<T>(60.0),
+    );
+}
+
+// @godot-test: [Math] wrapf
+#[test]
+fn cpp_doctest_wrapf() {
+    wrapf_case::<f32>();
+    wrapf_case::<f64>();
+}
+
+fn fract_case<T: TT>() {
+    ap(Math::fract(c::<T>(1.0)), 0.0);
+    ap(Math::fract(c::<T>(77.8)), 0.8);
+    ap(Math::fract(c::<T>(-10.1)), 0.9);
+}
+
+// @godot-test: [Math] fract
+#[test]
+fn cpp_doctest_fract() {
+    fract_case::<f32>();
+    fract_case::<f64>();
+}
+
+fn pingpong_case<T: TT>() {
+    ap(Math::pingpong(c::<T>(0.0), c::<T>(0.0)), 0.0);
+    ap(Math::pingpong(c::<T>(1.0), c::<T>(1.0)), 1.0);
+    ap(Math::pingpong(c::<T>(0.5), c::<T>(2.0)), 0.5);
+    ap(Math::pingpong(c::<T>(3.5), c::<T>(2.0)), 0.5);
+    ap(Math::pingpong(c::<T>(11.5), c::<T>(2.0)), 0.5);
+    ap(Math::pingpong(c::<T>(-2.5), c::<T>(2.0)), 1.5);
+}
+
+// @godot-test: [Math] pingpong
+#[test]
+fn cpp_doctest_pingpong() {
+    pingpong_case::<f32>();
+    pingpong_case::<f64>();
+}
+
+fn deg_to_rad_rad_to_deg_case<T: TT>() {
+    eq_approx(Math::deg_to_rad(c::<T>(180.0)), Math::PI);
+    eq_approx(Math::deg_to_rad(c::<T>(-27.0)), -0.471239);
+
+    eq_approx(Math::rad_to_deg(c::<T>(Math::PI)), 180.0);
+    eq_approx(Math::rad_to_deg(c::<T>(-1.5)), -85.94366927);
+}
+
+// @godot-test: [Math] deg_to_rad/rad_to_deg
+#[test]
+fn cpp_doctest_deg_to_rad_rad_to_deg() {
+    deg_to_rad_rad_to_deg_case::<f32>();
+    deg_to_rad_rad_to_deg_case::<f64>();
+}
+
+fn cubic_interpolate_case<T: TT>() {
+    let ci = |from: f64, to: f64, pre: f64, post: f64, weight: f64| {
+        Math::cubic_interpolate(
+            c::<T>(from),
+            c::<T>(to),
+            c::<T>(pre),
+            c::<T>(post),
+            c::<T>(weight),
+        )
+    };
+    eq_approx(ci(0.2, 0.8, 0.0, 1.0, 0.0), 0.2);
+    eq_approx(ci(0.2, 0.8, 0.0, 1.0, 0.25), 0.33125);
+    eq_approx(ci(0.2, 0.8, 0.0, 1.0, 0.5), 0.5);
+    eq_approx(ci(0.2, 0.8, 0.0, 1.0, 0.75), 0.66875);
+    eq_approx(ci(0.2, 0.8, 0.0, 1.0, 1.0), 0.8);
+
+    eq_approx(ci(20.2, 30.1, -100.0, 32.0, -50.0), -6662732.3);
+    eq_approx(ci(20.2, 30.1, -100.0, 32.0, -5.0), -9356.3);
+    eq_approx(ci(20.2, 30.1, -100.0, 32.0, 0.0), 20.2);
+    eq_approx(ci(20.2, 30.1, -100.0, 32.0, 1.0), 30.1);
+    eq_approx(ci(20.2, 30.1, -100.0, 32.0, 4.0), 1853.2);
+}
+
+// @godot-test: [Math] cubic_interpolate
+#[test]
+fn cpp_doctest_cubic_interpolate() {
+    cubic_interpolate_case::<f32>();
+    cubic_interpolate_case::<f64>();
+}
