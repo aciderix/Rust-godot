@@ -1216,3 +1216,18 @@ pub fn snap_scalar_separation(offset: f32, step: f32, target: f32, separation: f
     }
     target
 }
+
+// Random numbers (math_funcs.cpp:36-58 and 172-182, math_funcs.h:705-719): the
+// `static RandomPCG default_rand` and its wrappers call core/math/random_pcg, a later
+// unit of the core cycle (ADR-0019); ported once RandomPCG is (option A, ADR-0022).
+// @godot-wait: default_rand -- core/math/random_pcg
+// @godot-wait: Math::rand_from_seed(uint64_t *) -- core/math/random_pcg
+// @godot-wait: Math::seed(uint64_t) -- core/math/random_pcg
+// @godot-wait: Math::randomize() -- core/math/random_pcg
+// @godot-wait: Math::rand() -- core/math/random_pcg
+// @godot-wait: Math::randd() -- core/math/random_pcg
+// @godot-wait: Math::randf() -- core/math/random_pcg
+// @godot-wait: Math::randfn(double, double) -- core/math/random_pcg
+// @godot-wait: Math::random(double, double) -- core/math/random_pcg
+// @godot-wait: Math::random(float, float) -- core/math/random_pcg
+// @godot-wait: Math::random(int, int) -- core/math/random_pcg

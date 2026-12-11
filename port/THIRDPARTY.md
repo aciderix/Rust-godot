@@ -39,7 +39,7 @@
 | cvtt | 14,498 | modules/cvtt | undecided | todo | portage |  |
 | graphite | 14,478 |  | undecided | todo | portage (utilisé par harfbuzz) |  |
 | brotli | 14,195 | core/io | undecided | todo | brotli / brotli-decompressor (portage Rust de google/brotli) — Godot n'utilise que la décompression |  |
-| misc | 14,025 | core/io, core/math, core/string, drivers/unix … | undecided | todo | fichiers isolés : un par un (portage) |  |
+| misc | 14,025 | core/io, core/math, core/string, drivers/unix … | port | todo | fichiers isolés : un par un (portage) ; pcg : décidé (ADR-0022) | ADR-0022 (pcg) |
 | meshoptimizer | 13,693 | modules/meshoptimizer | undecided | todo | meshopt (FFI) puis portage |  |
 | d3d12ma | 11,888 | drivers/d3d12 | undecided | todo | portage ou gpu-allocator (à prouver) |  |
 | vhacd | 11,068 | modules/vhacd | undecided | todo | portage |  |

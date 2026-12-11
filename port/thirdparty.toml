@@ -262,10 +262,10 @@ candidate = "portage (petit) ou crate zip — format et métadonnées à l'ident
 adr = ""
 
 [misc]
-strategy = "undecided"
+strategy = "port"
 status = "todo"
-candidate = "fichiers isolés : un par un (portage)"
-adr = ""
+candidate = "fichiers isolés : un par un (portage) ; pcg : décidé (ADR-0022)"
+adr = "ADR-0022 (pcg)"
 
 [msdfgen]
 strategy = "undecided"
