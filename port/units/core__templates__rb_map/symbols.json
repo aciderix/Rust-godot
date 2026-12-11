@@ -1,0 +1,429 @@
+{
+ "generated": "2026-12-11T21:33:56+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "RBMap",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "RBMap::Color",
+   "kind": "enum"
+  },
+  {
+   "id": "RBMap::Color::BLACK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "RBMap::Color::RED",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "RBMap::ConstIterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBMap::ConstIterator::ConstIterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::ConstIterator::ConstIterator(const ConstIterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::ConstIterator::ConstIterator(const Element *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::ConstIterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator bool() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator!=(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator=(const ConstIterator &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::ConstIterator::operator==(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBMap::Element::Element(const KeyValue<K, V> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::Element::_data",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Element::_next",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Element::_prev",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Element::color",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Element::get()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::get() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::key() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::key_value()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::key_value() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::left",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Element::next()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::next() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::parent",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Element::prev()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::prev() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::right",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Element::value()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Element::value() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Iterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBMap::Iterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::Iterator::Iterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::Iterator::Iterator(Element *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::Iterator::Iterator(const Iterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::Iterator::operator bool() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "RBMap::Iterator::operator!=(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Iterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Iterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Iterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Iterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Iterator::operator=(const Iterator &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::Iterator::operator==(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::RBMap<K, V, C, A>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::RBMap<K, V, C, A>(RBMap<K, V, C, A> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::RBMap<K, V, C, A>(const RBMap<K, V, C, A> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::RBMap<K, V, C, A>(std::initializer_list<KeyValue<K, V>>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::ValueType",
+   "kind": "typedef"
+  },
+  {
+   "id": "RBMap::_Data",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RBMap::_Data::_Data()",
+   "kind": "constructor"
+  },
+  {
+   "id": "RBMap::_Data::_create_root()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_Data::_free_root()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_Data::_nil",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::_Data::_root",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::_Data::size_cache",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::_Data::~_Data()",
+   "kind": "destructor"
+  },
+  {
+   "id": "RBMap::_calculate_depth(Element *, int &, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_cleanup_tree(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_copy_from(const RBMap<K, V, C, A> &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_data",
+   "kind": "field"
+  },
+  {
+   "id": "RBMap::_erase(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_erase_fix_rb(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_find(const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_find_closest(const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_insert(const K &, const V &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_insert_rb_fix(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_lower_bound(const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_predecessor(Element *) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_rotate_left(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_rotate_right(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_set_color(Element *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::_successor(Element *) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::back() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::begin()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::begin() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::calculate_depth() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::end()",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::end() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::erase(Element *)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::erase(const K &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::find(const K &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::find(const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::find_closest(const K &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::find_closest(const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::front() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::has(const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::insert(const K &, const V &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::lower_bound(const K &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::lower_bound(const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::operator=(RBMap<K, V, C, A> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::operator=(const RBMap<K, V, C, A> &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::operator[](const K &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::operator[](const K &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::remove(const Iterator &)",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "RBMap::~RBMap<K, V, C, A>()",
+   "kind": "destructor"
+  }
+ ],
+ "translation_unit": "platform/android/api/jni_singleton.cpp",
+ "unit": "core/templates/rb_map"
+}

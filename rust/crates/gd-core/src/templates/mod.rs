@@ -3,6 +3,7 @@
 pub mod bit_field;
 pub mod hashfuncs;
 pub mod pair;
+pub mod rb_map;
 pub mod rb_set;
 pub mod safe_refcount;
 pub mod self_list;

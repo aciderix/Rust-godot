@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/rb_map",
+  "case": "const_subscript_empty",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"operator[]"},{"t":"String","v":"FATAL: Condition \"!_data._root\" is true."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}
