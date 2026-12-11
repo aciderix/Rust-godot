@@ -37,6 +37,17 @@ le compilateur C++ ; d'autres ont un comportement qui doit être porté.
    tableau est `.len()`.
 4. **Traits de types utilisés par le code** (ex. `is_zero_constructible`) → portés en traits
    Rust (implémentations explicites par type, pas de spécialisation implicite).
+   Ajout du 2026-12-11 (`core/templates/hashfuncs`) : un template primaire avec
+   spécialisations (`HashMapHasherDefaultImpl<T>`, `HashMapComparatorDefault<T>`) devient un
+   trait implémenté explicitement par chaque type ; les spécialisations partielles
+   sélectionnées par SFINAE (types énumérés, types qui ont `hash()` / `is_same()`) et le
+   template primaire générique (`==`) deviennent des macros qui écrivent l'implémentation
+   pour les types listés (`hash_map_hasher_default_enum!`, `hash_map_hasher_default_self!`,
+   `hash_map_comparator_default_eq!`, `hash_map_comparator_default_self!`), appelées par
+   l'unité qui porte le type. Les détecteurs SFINAE (`has_hash_method`…) n'ont alors plus
+   de rôle : `@godot-na` (§3). Les types caractère C++ hachent comme leur entier
+   (`char16_t` = `u16`, `char32_t` = `u32`, `wchar_t` = `i32` sous Linux/macOS, `u16` sous
+   Windows) ; une clé chaîne C (`const char *`) est un `&CStr`.
 5. **Nommage** : le nommage mécanique de l'ADR-0005 garde les noms C++ (`MIN`, `SIGN`,
    `_global_mutex`) ; les lints `non_snake_case`, `non_upper_case_globals` et
    `non_camel_case_types` sont donc autorisés au niveau du workspace.

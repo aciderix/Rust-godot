@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/hashfuncs",
+  "case": "hash_hasher",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"int32_t -1"},{"t":"int","v":"4294967295"}]},{"t":"Array","v":[{"t":"String","v":"uint32_t deadbeef"},{"t":"int","v":"3735928559"}]},{"t":"Array","v":[{"t":"String","v":"int64_t -2"},{"t":"int","v":"18446744073709551614"}]},{"t":"Array","v":[{"t":"String","v":"uint64_t deadbeefcafebabe"},{"t":"int","v":"16045690984503098046"}]}]}
+}

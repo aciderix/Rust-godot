@@ -1,0 +1,333 @@
+{
+ "generated": "2026-12-11T21:11:55+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define HASH_MURMUR3_SEED",
+   "kind": "macro"
+  },
+  {
+   "id": "HASH_TABLE_SIZE_MAX",
+   "kind": "var"
+  },
+  {
+   "id": "HashHasher",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "HashHasher::hash(const int32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashHasher::hash(const int64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashHasher::hash(const uint32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashHasher::hash(const uint64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapComparatorDefault",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "HashMapComparatorDefault::compare(const T &, const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapComparatorDefault<T, std::enable_if_t<has_is_same_method_v<T>>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "HashMapComparatorDefault<T, std::enable_if_t<has_is_same_method_v<T>>>::compare(const T &, const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapComparatorDefault<double>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapComparatorDefault<double>::compare(const double &, const double &)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapComparatorDefault<float>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapComparatorDefault<float>::compare(const float &, const float &)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefault",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "HashMapHasherDefault::hash(const T &)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<Pair<F, S>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<Pair<F, S>>::hash(const Pair<F, S> &)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<T *>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<T *>::hash(const T *)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<T, std::enable_if_t<has_hash_method_v<T>>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<T, std::enable_if_t<has_hash_method_v<T>>>::hash(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<T, std::enable_if_t<std::is_enum_v<T>>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<T, std::enable_if_t<std::is_enum_v<T>>>::hash(T)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<char *>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<char *>::hash(const char *)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<char16_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<char16_t>::hash(const char16_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<char32_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<char32_t>::hash(const char32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<const char *>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<double>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<double>::hash(const double)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<float>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<float>::hash(const float)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int16_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int16_t>::hash(const int16_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int32_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int32_t>::hash(const int32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int64_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int64_t>::hash(const int64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int8_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<int8_t>::hash(const int8_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint16_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint16_t>::hash(const uint16_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint32_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint32_t>::hash(const uint32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint64_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint64_t>::hash(const uint64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint8_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<uint8_t>::hash(const uint8_t)",
+   "kind": "method"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<wchar_t>",
+   "kind": "specialization"
+  },
+  {
+   "id": "HashMapHasherDefaultImpl<wchar_t>::hash(const wchar_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Pair",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "fastmod(const uint32_t, const uint64_t, const uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "has_hash_method",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "has_hash_method<T, std::enable_if_t<std::is_same_v<decltype(std::declval<const T>().hash()), uint32_t>>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "has_hash_method_v",
+   "kind": "var"
+  },
+  {
+   "id": "has_is_same_method",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "has_is_same_method<T, std::enable_if_t<std::is_same_v<decltype(std::declval<const T>().is_same(std::declval<const T>())), bool>>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "has_is_same_method_v",
+   "kind": "var"
+  },
+  {
+   "id": "hash64_murmur3_64(uint64_t, uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_djb2(const char *)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_djb2_buffer(const uint8_t *, int, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_djb2_one_32(uint32_t, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_djb2_one_64(uint64_t, uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_djb2_one_float(double, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_djb2_one_float_64(double, uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_fmix32(uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_murmur3_buffer(const void *, int, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_murmur3_one_32(uint32_t, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_murmur3_one_64(uint64_t, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_murmur3_one_double(double, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_murmur3_one_float(float, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_murmur3_one_real(real_t, uint32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_one_uint64(const uint64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_rotl32(uint32_t, int8_t)",
+   "kind": "function"
+  },
+  {
+   "id": "hash_table_size_primes",
+   "kind": "var"
+  },
+  {
+   "id": "hash_table_size_primes_inv",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "core/templates/hashfuncs.cpp",
+ "unit": "core/templates/hashfuncs"
+}

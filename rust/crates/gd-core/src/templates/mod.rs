@@ -1,6 +1,7 @@
 //! Port of `core/templates/`.
 
 pub mod bit_field;
+pub mod hashfuncs;
 pub mod pair;
 pub mod safe_refcount;
 pub mod self_list;
