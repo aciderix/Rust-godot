@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/semaphore",
+  "case": "destroy_with_awaiter",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"~Semaphore"},{"t":"String","v":"A Semaphore object is being destroyed while one or more threads are still waiting on it.\nPlease call post() on it as necessary to prevent such a situation and so ensure correct cleanup."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"1"}]}]},{"t":"int","v":"-1"}]}
+}

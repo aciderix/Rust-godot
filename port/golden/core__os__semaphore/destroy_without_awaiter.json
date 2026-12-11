@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/semaphore",
+  "case": "destroy_without_awaiter",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[]}
+}

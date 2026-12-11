@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/semaphore",
+  "case": "nothreads",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UTHREADS_ENABLED",
+  "value": {"t":"Array","v":[{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":true}]}
+}

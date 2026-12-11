@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/semaphore",
+  "case": "counting",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"try_wait (initially locked)"},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"post(); try_wait"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"try_wait"},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"post(3); try_wait"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"try_wait"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"try_wait"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"try_wait"},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"post(0); try_wait"},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"post(UINT32_MAX); post(2); try_wait (the count wraps to 1)"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"try_wait"},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"post(2); wait(); try_wait"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"try_wait"},{"t":"bool","v":false}]}]},{"t":"Array","v":[]}]}
+}

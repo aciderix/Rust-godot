@@ -1,0 +1,53 @@
+{
+ "generated": "2026-12-11T16:51:56+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define MINGW_STDTHREAD_REDUNDANCY_WARNING",
+   "kind": "macro"
+  },
+  {
+   "id": "#define THREADING_NAMESPACE",
+   "kind": "macro"
+  },
+  {
+   "id": "Semaphore",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "Semaphore::awaiters",
+   "kind": "field"
+  },
+  {
+   "id": "Semaphore::condition",
+   "kind": "field"
+  },
+  {
+   "id": "Semaphore::count",
+   "kind": "field"
+  },
+  {
+   "id": "Semaphore::mutex",
+   "kind": "field"
+  },
+  {
+   "id": "Semaphore::post(uint32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Semaphore::try_wait() const",
+   "kind": "method"
+  },
+  {
+   "id": "Semaphore::wait() const",
+   "kind": "method"
+  },
+  {
+   "id": "Semaphore::~Semaphore() noexcept",
+   "kind": "destructor"
+  }
+ ],
+ "translation_unit": "core/io/ip.cpp",
+ "unit": "core/os/semaphore"
+}
