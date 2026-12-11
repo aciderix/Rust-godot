@@ -1,0 +1,4 @@
+unit = "core/templates/rb_map"
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-11T21:04:08+00:00"
+note = "Étape 4 du core ; portage une unité à la fois, libérée dès qu'elle est vérifiée."
