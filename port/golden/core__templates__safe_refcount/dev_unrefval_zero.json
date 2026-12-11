@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/safe_refcount",
+  "case": "dev_unrefval_zero",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"_check_unref_safety"},{"t":"String","v":"FATAL: Condition \"count.get() == 0\" is true."},{"t":"String","v":"Trying to unreference a SafeRefCount which is already zero is wrong and a symptom of it being misused.\nUpon a SafeRefCount reaching zero any object whose lifetime is tied to it, as well as the ref count itself, must be destroyed.\nMoreover, to guarantee that, no multiple threads should be racing to do the final unreferencing to zero."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

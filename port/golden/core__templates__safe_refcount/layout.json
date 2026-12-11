@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/safe_refcount",
+  "case": "layout",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"SafeNumeric<uint8_t>"},{"t":"int","v":"1"},{"t":"int","v":"1"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<int16_t>"},{"t":"int","v":"2"},{"t":"int","v":"2"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<uint32_t>"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<int>"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<uint64_t>"},{"t":"int","v":"8"},{"t":"int","v":"8"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<size_t>"},{"t":"int","v":"8"},{"t":"int","v":"8"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<float>"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<double>"},{"t":"int","v":"8"},{"t":"int","v":"8"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeNumeric<OracleEnum>"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeFlag"},{"t":"int","v":"1"},{"t":"int","v":"1"},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"SafeRefCount"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"bool","v":true}]}]}
+}

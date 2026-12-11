@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/safe_refcount",
+  "case": "dev_unref_ok",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"bool","v":false},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"Array","v":[]}]}
+}

@@ -396,3 +396,48 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : `core/os/memory` (point 4) suit l'ADR-0020 : oracle autonome pour les
   écarts exacts de l'API `Memory`, tests du compteur global dans un binaire de test dédié.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-11 — session de revue (suite 4) — `core/templates/safe_refcount` vérifiée
+- Ordre : `safe_refcount` passe avant `core/os/memory`, car `memory.cpp` utilise
+  `SafeNumeric<uint64_t>` pour ses compteurs (ADR-0020). Réservations prises ensemble
+  (`be8aa50c1`).
+- core/templates/safe_refcount : verified — `SafeNumeric<T>`, `SafeFlag`, `SafeRefCount`,
+  les deux macros `*_TYPE_PUN_GUARANTEES` ; 37/37 symboles, aucun `TEST_CASE` C++.
+  - Oracle autonome `port/oracle/standalone/core__templates__safe_refcount{,.dev}.cpp`,
+    18 goldens : chaque opération pour u8…i64/size_t aux bornes MIN/MAX, `float`/`double`
+    (-0, NaN, inf, dénormaux ; bits exacts), une énumération, `SafeFlag`, `SafeRefCount`
+    (débordements compris), tailles et alignements ; variante `DEV_ENABLED` :
+    `_check_unref_safety` (mêmes enregistrements d'erreur, arrêt par SIGILL comme le C++,
+    testé dans un processus enfant).
+  - Disponibilité des méthodes par type identique au C++17 du moteur (`-std=gnu++17`) :
+    entiers = tout ; flottants = constructeur, `set`, `get`, `exchange_if_greater`,
+    `conditional_increment` ; énumérations = constructeur, `set`, `get`,
+    `exchange_if_greater`. Arithmétique des résultats en `wrapping` (ADR-0016). Constructeur
+    `const` (compteurs `static` de `memory`).
+  - Tests vérifiés par mutation : 3 erreurs volontaires toutes détectées (dont `>` au lieu
+    de `>=` dans `exchange_if_greater`, visible seulement avec 0.0 / -0.0).
+  - Auto-relecture `port-review` : aucun écart de comportement ; 2 renforcements
+    (`#[repr(transparent)]` sur `SafeRefCount` ; contrat `PartialOrd` documenté pour les
+    énumérations, ordre par valeur comme le C++, vérifié). Une relecture par une autre
+    session reste bienvenue.
+  - fmt, clippy (défaut et `dev`), `cargo test` (défaut, `dev`, `double-precision`),
+    `verify`, `check` OK ; réservation libérée.
+- core/os/memory : réservée par cette session, portage en cours (voir la note de passation).
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot ;
+  2. option A : réserver `core/math/random_pcg`, porter `thirdparty/misc/pcg` +
+     `RandomPCG::{seed, rand, randf, randd, randfn, random}` (oracle autonome sans OS), puis
+     les 11 symboles RNG de `math_funcs` (`randomize`/`rand_weighted` attendent OS/Vector) ;
+  3. `port.py verify core/math/math_funcs`, puis `release` ;
+  4. suite de l'étape 3 du core : `core/os/memory` (en cours), puis
+     `core/os/{safe_binary_mutex, semaphore, thread_safe}`,
+     `core/templates/{self_list, sort_array, span}`, `core/input/input_enums`
+     (`core/templates/safe_refcount` : faite).
+  Note (ADR-0019) : l'étape 3 (point 4) est prête. Pour le point 2, `random_pcg` reste
+  « non prête » tant que `math_funcs` n'est pas en attente : après le point 1, déclarer
+  `@godot-wait: <symbole> -- core/math/random_pcg` sur les 11 symboles RNG de `math_funcs`.
+  Note (ADR-0020) : `core/os/memory` (point 4) suit l'ADR-0020 : oracle autonome pour les
+  écarts exacts de l'API `Memory`, tests du compteur global dans un binaire de test dédié.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.

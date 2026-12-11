@@ -7,21 +7,21 @@
 - Inventory: **2658 units**, **1,467,179 LOC** (non-blank, excl. thirdparty), 173 components, 1385 C++ TEST_CASEs, 703 GDScript script tests, 1112 documented classes (25,277 API items)
 - Thirdparty: 69 libraries, 2,799,690 LOC (see `port/THIRDPARTY.md`)
 
-## Overall: 0.35% verified (by LOC)
+## Overall: 0.37% verified (by LOC)
 
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2641 | 1,453,787 |
-| claimed | 2 | 634 |
+| claimed | 1 | 445 |
 | in_progress | 3 | 7,575 |
 | ported | 0 | 0 |
-| verified | 12 | 5,183 |
+| verified | 13 | 5,372 |
 
 ## By layer
 
 | layer | units | LOC | verified LOC | progress |
 |---|---:|---:|---:|---|
-| core | 270 | 151,143 | 5,183 | `█░░░░░░░░░░░░░░░░░░░` 3.4% |
+| core | 270 | 151,143 | 5,372 | `█░░░░░░░░░░░░░░░░░░░` 3.6% |
 | servers | 361 | 175,855 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | scene | 370 | 277,741 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | modules | 580 | 256,192 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
@@ -38,11 +38,10 @@
 | `core/math/math_funcs` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 11 | 45 |  |
 | `core/os/memory` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 | `core/string/ustring` | in_progress |  | - | - |  |
-| `core/templates/safe_refcount` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 
-## Verified units (12)
+## Verified units (13)
 
-`core/core_globals`, `core/error/error_list`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/os/mutex`, `core/os/rw_lock`, `core/string/char_range`, `core/string/char_utils`, `core/templates/bit_field`, `core/templates/pair`, `core/templates/sort_list`, `core/typedefs`
+`core/core_globals`, `core/error/error_list`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/os/mutex`, `core/os/rw_lock`, `core/string/char_range`, `core/string/char_utils`, `core/templates/bit_field`, `core/templates/pair`, `core/templates/safe_refcount`, `core/templates/sort_list`, `core/typedefs`
 
 ## Held back until a decision (`port/gates.toml`, ADR-0021)
 
@@ -50,7 +49,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (484 units; first 25 by wave)
+## Ready to start now (485 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -76,9 +75,9 @@
 | 1 | `core/os/safe_binary_mutex` | 116 | 0 |
 | 1 | `core/os/semaphore` | 134 | 0 |
 | 1 | `core/input/input_enums` | 154 | 0 |
+| 1 | `core/os/thread` | 263 | 0 |
 | 2 | `core/templates/tuple` | 107 | 0 |
 | 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
-| 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
 
 ## Progress by layer and wave
 
@@ -88,7 +87,7 @@ Wave = topological level in the porting graph (0 = no dependency). Work goes lay
 | layer | wave | units | LOC | verified |
 |---|---:|---:|---:|---:|
 | core | 0 | 36 | 7,629 | 0.5% |
-| core | 1 | 163 | 100,179 | 1.4% |
+| core | 1 | 163 | 100,179 | 1.6% |
 | core | 2 | 49 | 29,058 | 12.8% |
 | core | 3 | 12 | 10,834 | 0.0% |
 | core | 4 | 6 | 2,001 | 0.0% |

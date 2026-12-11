@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/safe_refcount",
+  "case": "flag",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"default"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"set_if_clear"},{"t":"bool","v":true},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"set_if_clear"},{"t":"bool","v":false},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"clear_if_set"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"clear_if_set"},{"t":"bool","v":false},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"set"},{"t":"bool","v":true},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"set"},{"t":"bool","v":true},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"clear"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"clear"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"set_to_true"},{"t":"bool","v":true},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"set_to_true"},{"t":"bool","v":true},{"t":"bool","v":true}]},{"t":"Array","v":[{"t":"String","v":"set_to_false"},{"t":"bool","v":true},{"t":"bool","v":false}]},{"t":"Array","v":[{"t":"String","v":"set_to_false"},{"t":"bool","v":true},{"t":"bool","v":false}]}]}
+}

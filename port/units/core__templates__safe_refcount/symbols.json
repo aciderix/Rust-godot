@@ -1,0 +1,157 @@
+{
+ "generated": "2026-12-09T08:48:32+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define SAFE_FLAG_TYPE_PUN_GUARANTEES",
+   "kind": "macro"
+  },
+  {
+   "id": "#define SAFE_NUMERIC_TYPE_PUN_GUARANTEES",
+   "kind": "macro"
+  },
+  {
+   "id": "SafeFlag",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "SafeFlag::SafeFlag(bool)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SafeFlag::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeFlag::clear_if_set()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeFlag::flag",
+   "kind": "field"
+  },
+  {
+   "id": "SafeFlag::is_set() const",
+   "kind": "method"
+  },
+  {
+   "id": "SafeFlag::set()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeFlag::set_if_clear()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeFlag::set_to(bool)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "SafeNumeric::SafeNumeric<T>(T)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SafeNumeric::add(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::bit_and(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::bit_or(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::bit_xor(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::conditional_increment()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::decrement()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::exchange_if_greater(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::get() const",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::increment()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::postadd(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::postdecrement()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::postincrement()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::postsub(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::set(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::sub(T)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeNumeric::value",
+   "kind": "field"
+  },
+  {
+   "id": "SafeRefCount",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "SafeRefCount::count",
+   "kind": "field"
+  },
+  {
+   "id": "SafeRefCount::get() const",
+   "kind": "method"
+  },
+  {
+   "id": "SafeRefCount::init(uint32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "SafeRefCount::ref()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeRefCount::refval()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeRefCount::unref()",
+   "kind": "method"
+  },
+  {
+   "id": "SafeRefCount::unrefval()",
+   "kind": "method"
+  }
+ ],
+ "translation_unit": "servers/audio/audio_driver_dummy.cpp",
+ "unit": "core/templates/safe_refcount"
+}
