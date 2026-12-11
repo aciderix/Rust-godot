@@ -495,3 +495,49 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-11 — session de revue (suite 6) — `math_funcs` repris : tests C++ et aléatoire ; `random_pcg`
+- Reprise de `core/math/math_funcs` avec l'accord de l'utilisateur (l'autre session,
+  `session_015bucxhHys7vCaDk1x4kkQi`, n'a plus de quota ; aucun travail non envoyé sur une
+  autre branche). Réservation reprise (`--force`, `ebc6037df`) puis libérée.
+- core/math/math_funcs : in_progress, **en attente** de `core/math/random_pcg` —
+  - les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.cpp` (le journal disait `.h`)
+    sont portés en 5 lots commités (`cpp_doctest_*`, `// @godot-test:`), avec chaque CHECK
+    et `static_assert`, les conversions C++ (`(T)x * Math::TAU` est un `double`, etc.) et
+    `doctest::Approx` à l'identique (`gd_parity::doctest_approx` / `check_approx` : epsilon
+    `FLT_EPSILON * 100`, échelle 1). Base confirmée sur l'oracle (83 tests `[Math]` C++
+    au vert) ; 2 mutations de `math_funcs.rs` détectées ;
+  - les symboles aléatoires sont portés (`default_rand` initialisé à la compilation et
+    protégé par un verrou : mêmes valeurs en usage séquentiel, plus de course de données ;
+    `rand_from_seed`, `seed`, `rand`, `randd`, `randf`, `randfn`, `random` / `random_f` /
+    `random_i`) et prouvés par la variante d'oracle `core__math__math_funcs.rng.cpp`
+    (3 goldens ; les 141 goldens existants régénérés à l'octet près). Seul
+    `Math::randomize()` attend `random_pcg` (lui-même en attente de `core/os/os`).
+- ADR-0022 : `thirdparty/misc/pcg` porté en Rust au niveau 1 (identité stricte), dans
+  `gd-core/src/thirdparty/misc/pcg.rs`, rattaché à l'unité `random_pcg` ;
+  `port/thirdparty.toml` (`misc` : stratégie `port`) et index des ADR mis à jour.
+- core/math/random_pcg : in_progress, **en attente** de `core/os/os` (`randomize`) et de
+  `core/templates/vector`, `core/variant/variant`, `core/string/ustring` (`rand_weighted`,
+  qui prend un `Vector<float>` et formate ses erreurs avec `vformat`) — 22/24 symboles,
+  `Vector` (déclaration anticipée) en `@godot-na` (ADR-0013). Oracle autonome :
+  `random_pcg.cpp` et `pcg.cpp` compilés tels quels, `-ffunction-sections -Wl,--gc-sections`
+  écarte `randomize` et `rand_weighted` (et donc OS, Vector, vformat) ; 14 goldens (les
+  vecteurs de test officiels de PCG32 sont retrouvés). 15 tests ; ordre des deux tirages de
+  `randd` mesuré (celui de gauche d'abord) ; `randfn(float)` mêle `float` et `double`
+  comme le C++ ; 3 mutations détectées. Réservation libérée.
+- fmt, clippy (défaut, `dev`, sans `debug-features`, `double-precision`) et tous les tests :
+  OK. `check` OK.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. fin de l'étape 3 du core : `core/os/{safe_binary_mutex, semaphore, thread_safe}`,
+     `core/templates/{self_list, sort_array, span}`, `core/input/input_enums` ;
+  2. étape 4 : `core/os/{condition_variable, thread}`, `core/string/print_string`,
+     `core/templates/{hashfuncs, list, rb_map, rb_set}`, `core/io/delta_encoding`,
+     `core/variant/{array, variant_pools}` (`core/math/random_pcg` : en attente de
+     `core/os/os`, `vector`, `variant`, `ustring`).
+  Note (ADR-0019) : `core/os/memory`, `core/math/math_funcs`, `core/math/random_pcg` et
+  `core/error/error_macros` sont en attente ; quand une unité attendue devient `ported`,
+  `next` et `check` signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.

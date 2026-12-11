@@ -1,4 +1,0 @@
-unit = "core/math/random_pcg"
-by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
-date = "2026-12-11T16:23:48+00:00"
-note = "Option A (ADR-0022) : thirdparty/misc/pcg + RandomPCG sauf randomize (attend core/os/os) et rand_weighted (attend Vector/vformat) ; oracle autonome compilant random_pcg.cpp et pcg.cpp tels quels (-ffunction-sections -Wl,--gc-sections). Puis les symboles RNG de math_funcs (Math::randomize attendra random_pcg)."

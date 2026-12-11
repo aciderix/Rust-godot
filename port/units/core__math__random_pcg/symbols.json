@@ -1,0 +1,105 @@
+{
+ "generated": "2026-12-11T16:24:01+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define CLZ32",
+   "kind": "macro"
+  },
+  {
+   "id": "RandomPCG",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RandomPCG::DEFAULT_INC",
+   "kind": "var"
+  },
+  {
+   "id": "RandomPCG::DEFAULT_SEED",
+   "kind": "var"
+  },
+  {
+   "id": "RandomPCG::RandomPCG(uint64_t, uint64_t)",
+   "kind": "constructor"
+  },
+  {
+   "id": "RandomPCG::current_inc",
+   "kind": "field"
+  },
+  {
+   "id": "RandomPCG::current_seed",
+   "kind": "field"
+  },
+  {
+   "id": "RandomPCG::get_seed()",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::get_state() const",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::pcg",
+   "kind": "field"
+  },
+  {
+   "id": "RandomPCG::rand()",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::rand(uint32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::rand_weighted(const Vector<float> &)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::randd()",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::randf()",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::randfn(double, double)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::randfn(float, float)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::random(double, double)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::random(float, float)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::random(int, int)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::randomize()",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::seed(uint64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "RandomPCG::set_state(uint64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector",
+   "kind": "classtemplate"
+  }
+ ],
+ "translation_unit": "core/math/random_pcg.cpp",
+ "unit": "core/math/random_pcg"
+}

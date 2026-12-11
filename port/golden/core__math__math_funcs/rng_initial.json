@@ -1,0 +1,9 @@
+{
+  "unit": "core/math/math_funcs",
+  "case": "rng_initial",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"3161026589"},{"t":"int","v":"2668139190"},{"t":"int","v":"4134715227"},{"t":"int","v":"4204663500"},{"t":"int","v":"1099556929"},{"t":"int","v":"3154986942"},{"t":"int","v":"1519752278"},{"t":"int","v":"1353875733"}]}
+}

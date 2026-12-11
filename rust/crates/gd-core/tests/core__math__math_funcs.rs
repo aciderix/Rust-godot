@@ -1,5 +1,5 @@
-//! Parity tests for unit core/math/math_funcs (scalar part; the RNG functions belong with
-//! core/math/random_pcg).
+//! Parity tests for unit core/math/math_funcs (the random number functions are checked by
+//! `random_numbers_match_cpp`, with the goldens of the oracle variant `.rng.cpp`).
 //!
 //! Goldens: port/golden/core__math__math_funcs/*_{f64,f32,i8,…}.json and friends, from the
 //! standalone C++ oracle port/oracle/standalone/core__math__math_funcs.cpp. Inputs are
@@ -2240,4 +2240,107 @@ fn cpp_doctest_division_no_overflow_modulo_no_overflow() {
     let den: i64 = std::hint::black_box(-1);
     assert_eq!(Math::division_no_overflow(num, den), i64::MIN);
     assert_eq!(Math::modulo_no_overflow(num, den), 0);
+}
+
+// ------------------------------------------- random numbers (`static RandomPCG default_rand`) ---
+
+/// Goldens `rng_initial`, `rng_seeded` and `rand_from_seed`, from the oracle variant
+/// port/oracle/standalone/core__math__math_funcs.rng.cpp (math_funcs.cpp, random_pcg.cpp and
+/// pcg.cpp compiled unchanged). `default_rand` is global: this is the only test of this
+/// binary that uses it, and it checks the initial sequence first, like the oracle.
+#[test]
+fn random_numbers_match_cpp() {
+    use gd_parity::as_u64;
+    let list = |case: &str| as_list(&golden(UNIT, case)["value"]).clone();
+
+    // The initial generator (DEFAULT_SEED, DEFAULT_INC).
+    let exp: Vec<u64> = list("rng_initial").iter().map(as_u64).collect();
+    assert_eq!(exp.len(), 8);
+    let got: Vec<u64> = (0..8).map(|_| Math::rand() as u64).collect();
+    assert_eq!(got, exp, "initial default_rand");
+
+    let seeded = list("rng_seeded");
+    assert_eq!(seeded.len(), 3);
+    for (row, s) in seeded.iter().zip([0u64, 42, u64::MAX]) {
+        let r = as_list(row);
+        assert_eq!(as_u64(&r[0]), s);
+        let n = |i: usize, len: usize| {
+            let v = as_list(&r[i]).clone();
+            assert_eq!(v.len(), len, "seed {s}: list {i}");
+            v
+        };
+
+        Math::seed(s);
+        let got: Vec<u64> = (0..8).map(|_| Math::rand() as u64).collect();
+        let exp: Vec<u64> = n(1, 8).iter().map(as_u64).collect();
+        assert_eq!(got, exp, "seed {s}: rand");
+
+        Math::seed(s);
+        for (k, e) in n(2, 8).iter().enumerate() {
+            assert_eq!(
+                Math::randd().to_bits(),
+                as_float(e).to_bits(),
+                "seed {s}: randd #{k}"
+            );
+        }
+
+        Math::seed(s);
+        for (k, e) in n(3, 8).iter().enumerate() {
+            assert_eq!(
+                Math::randf().to_bits() as u64,
+                as_u64(e),
+                "seed {s}: randf #{k}"
+            );
+        }
+
+        Math::seed(s);
+        for (k, e) in n(4, 12).iter().enumerate() {
+            let v = if k < 8 {
+                Math::randfn(0.0, 1.0)
+            } else {
+                Math::randfn(5.0, 2.0)
+            };
+            assert_eq!(v.to_bits(), as_float(e).to_bits(), "seed {s}: randfn #{k}");
+        }
+
+        Math::seed(s);
+        for (k, e) in n(5, 8).iter().enumerate() {
+            let v = Math::random(-1.0, 1.0);
+            assert_eq!(v.to_bits(), as_float(e).to_bits(), "seed {s}: random #{k}");
+        }
+
+        Math::seed(s);
+        for (k, e) in n(6, 8).iter().enumerate() {
+            let v = Math::random_f(-1.0, 1.0);
+            assert_eq!(
+                v.to_bits() as u64,
+                as_u64(e),
+                "seed {s}: random(float) #{k}"
+            );
+        }
+
+        Math::seed(s);
+        for (k, e) in n(7, 12).iter().enumerate() {
+            let v = if k < 8 {
+                Math::random_i(-5, 5)
+            } else {
+                Math::random_i(i32::MIN, i32::MAX)
+            };
+            assert_eq!(v as i64, as_int(e), "seed {s}: random(int) #{k}");
+        }
+    }
+
+    let rows = list("rand_from_seed");
+    assert_eq!(rows.len(), 5);
+    for row in &rows {
+        let r = as_list(row);
+        let mut v = as_u64(&r[0]);
+        let pairs = as_list(&r[1]);
+        assert_eq!(pairs.len(), 3);
+        for p in pairs {
+            let p = as_list(p);
+            let x = Math::rand_from_seed(&mut v);
+            assert_eq!((x as u64, v), (as_u64(&p[0]), as_u64(&p[1])));
+        }
+    }
 }

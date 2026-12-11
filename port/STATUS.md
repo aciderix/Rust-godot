@@ -12,8 +12,8 @@
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2640 | 1,453,581 |
-| claimed | 1 | 206 |
-| in_progress | 4 | 8,020 |
+| claimed | 0 | 0 |
+| in_progress | 5 | 8,226 |
 | ported | 0 | 0 |
 | verified | 13 | 5,372 |
 
@@ -35,8 +35,8 @@
 | unit | status | by | missing symbols | missing C++ tests | wait (ADR-0019) |
 |---|---|---|---:|---:|---|
 | `core/error/error_macros` | in_progress |  | 4 | 0 | waiting for core/config/project_settings, core/object/object, core/object/object_id, core/object/script_language, core/os/os, core/string/print_string, core/string/ustring |
-| `core/math/math_funcs` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 11 | 0 | waiting for core/math/random_pcg |
-| `core/math/random_pcg` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/math/math_funcs` | in_progress |  | 1 | 0 | waiting for core/math/random_pcg |
+| `core/math/random_pcg` | in_progress |  | 2 | 0 | waiting for core/os/os, core/string/ustring, core/templates/vector, core/variant/variant |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/ustring` | in_progress |  | - | - |  |
 

@@ -17,6 +17,7 @@
 
 use crate::math::math_defs::CMP_EPSILON;
 use crate::math::math_defs::Math::{INF, PI, TAU};
+use crate::math::random_pcg::RandomPCG;
 use crate::typedefs::{CLAMP, SIGN, SignValue, likely, unlikely};
 use core::fmt::Debug;
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Rem, Sub, SubAssign};
@@ -1217,17 +1218,74 @@ pub fn snap_scalar_separation(offset: f32, step: f32, target: f32, separation: f
     target
 }
 
-// Random numbers (math_funcs.cpp:36-58 and 172-182, math_funcs.h:705-719): the
-// `static RandomPCG default_rand` and its wrappers call core/math/random_pcg, a later
-// unit of the core cycle (ADR-0019); ported once RandomPCG is (option A, ADR-0022).
-// @godot-wait: default_rand -- core/math/random_pcg
-// @godot-wait: Math::rand_from_seed(uint64_t *) -- core/math/random_pcg
-// @godot-wait: Math::seed(uint64_t) -- core/math/random_pcg
+// --- random numbers (math_funcs.cpp:36-58 and 172-182, math_funcs.h:705-719) ---
+
+/// `static RandomPCG default_rand;`: the generator of the `Math::rand*` functions,
+/// constant-initialized (`DEFAULT_SEED`, `DEFAULT_INC`). The C++ object is used without
+/// synchronization (concurrent calls race on it); a lock serializes them here, which gives
+/// the same values for any sequential use and no data race (RULES §2, « ou mieux »).
+// @godot-symbol: default_rand
+static default_rand: parking_lot::Mutex<RandomPCG> = parking_lot::const_mutex(RandomPCG::new(
+    RandomPCG::DEFAULT_SEED,
+    RandomPCG::DEFAULT_INC,
+));
+
+/// `uint32_t rand_from_seed(uint64_t *p_seed)`: one `rand()` of a generator seeded with
+/// `*seed`, then `*seed = rng.get_seed()` — the seed it started from, so `*seed` keeps its
+/// value, as in C++.
+// @godot-symbol: Math::rand_from_seed(uint64_t *)
+pub fn rand_from_seed(seed: &mut u64) -> u32 {
+    let mut rng = RandomPCG::new(*seed, RandomPCG::DEFAULT_INC);
+    let r = rng.rand();
+    *seed = rng.get_seed();
+    r
+}
+
+// @godot-symbol: Math::seed(uint64_t)
+pub fn seed(value: u64) {
+    default_rand.lock().seed(value);
+}
+
+// `default_rand.randomize()`: RandomPCG::randomize waits for core/os/os.
 // @godot-wait: Math::randomize() -- core/math/random_pcg
-// @godot-wait: Math::rand() -- core/math/random_pcg
-// @godot-wait: Math::randd() -- core/math/random_pcg
-// @godot-wait: Math::randf() -- core/math/random_pcg
-// @godot-wait: Math::randfn(double, double) -- core/math/random_pcg
-// @godot-wait: Math::random(double, double) -- core/math/random_pcg
-// @godot-wait: Math::random(float, float) -- core/math/random_pcg
-// @godot-wait: Math::random(int, int) -- core/math/random_pcg
+
+// @godot-symbol: Math::rand()
+pub fn rand() -> u32 {
+    default_rand.lock().rand()
+}
+
+/// `(double)rand() / (double)UINT32_MAX`.
+// @godot-symbol: Math::randd()
+#[inline(always)]
+pub fn randd() -> f64 {
+    rand() as f64 / u32::MAX as f64
+}
+
+/// `(float)rand() / (float)UINT32_MAX` (`(float)UINT32_MAX` rounds to 2^32).
+// @godot-symbol: Math::randf()
+#[inline(always)]
+pub fn randf() -> f32 {
+    rand() as f32 / u32::MAX as f32
+}
+
+// @godot-symbol: Math::randfn(double, double)
+pub fn randfn(mean: f64, deviation: f64) -> f64 {
+    default_rand.lock().randfn(mean, deviation)
+}
+
+/// `random(double, double)`; the `float` and `int` overloads are `random_f` and
+/// `random_i` (ADR-0005).
+// @godot-symbol: Math::random(double, double)
+pub fn random(from: f64, to: f64) -> f64 {
+    default_rand.lock().random(from, to)
+}
+
+// @godot-symbol: Math::random(float, float)
+pub fn random_f(from: f32, to: f32) -> f32 {
+    default_rand.lock().random_f(from, to)
+}
+
+// @godot-symbol: Math::random(int, int)
+pub fn random_i(from: i32, to: i32) -> i32 {
+    default_rand.lock().random_i(from, to)
+}

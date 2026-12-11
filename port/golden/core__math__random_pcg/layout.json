@@ -1,0 +1,9 @@
+{
+  "unit": "core/math/random_pcg",
+  "case": "layout",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"16"},{"t":"int","v":"8"}]},{"t":"Array","v":[{"t":"int","v":"32"},{"t":"int","v":"8"}]}]}
+}

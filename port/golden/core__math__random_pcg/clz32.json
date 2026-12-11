@@ -1,0 +1,9 @@
+{
+  "unit": "core/math/random_pcg",
+  "case": "clz32",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"31"}]},{"t":"Array","v":[{"t":"int","v":"2"},{"t":"int","v":"30"}]},{"t":"Array","v":[{"t":"int","v":"3"},{"t":"int","v":"30"}]},{"t":"Array","v":[{"t":"int","v":"255"},{"t":"int","v":"24"}]},{"t":"Array","v":[{"t":"int","v":"256"},{"t":"int","v":"23"}]},{"t":"Array","v":[{"t":"int","v":"65535"},{"t":"int","v":"16"}]},{"t":"Array","v":[{"t":"int","v":"65536"},{"t":"int","v":"15"}]},{"t":"Array","v":[{"t":"int","v":"2147483647"},{"t":"int","v":"1"}]},{"t":"Array","v":[{"t":"int","v":"2147483648"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"int","v":"4294967295"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"int","v":"74565"},{"t":"int","v":"15"}]}]}
+}
