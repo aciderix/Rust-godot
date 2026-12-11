@@ -1,0 +1,14 @@
+{
+ "cpp_tests_mapped": [
+  "[SelfList] Sort"
+ ],
+ "date": "2026-12-11T16:47:42+00:00",
+ "failed": 0,
+ "hash": "a5f7737a1d021f99b22e1f7926d9e2af8e6744d97cceb3fd9f0d43a7dc64500a",
+ "passed": 6,
+ "repo_commit": "50195f983882becb845139944ffa483401f59835",
+ "test_files": [
+  "rust/crates/gd-core/tests/core__templates__self_list.rs"
+ ],
+ "unit": "core/templates/self_list"
+}

@@ -17,6 +17,8 @@ retrouve un symbole sans chercher.
 | paramètres `p_x`, `r_out` | `x`, `out` (préfixes retirés) |
 | surcharges C++ | suffixe décrivant le type distinctif : `snapped`, `snapped_f` … le lien est fait par `@godot-symbol` avec la signature exacte |
 | opérateurs | traits `std::ops` quand la sémantique est identique, sinon méthode nommée ; annotés `@godot-symbol: Vector2::operator+(const Vector2 &) const` |
+| classe imbriquée `Outer::Inner` (ajout du 2026-12-11) | `Outer_Inner` dans le module de `Outer` : `SelfList<T>::List` → `SelfList_List<T>`, `List::Iterator` → `SelfList_List_Iterator<T>` |
+| identifiant qui est un mot-clé Rust | identifiant brut `r#ref` ; s'il est interdit (`self`, `super`, `crate`, `Self`) : suffixe `_` (`self()` → `self_()`) |
 
 Les noms visibles par les scripts (ClassDB, GDScript, GDExtension, docs) sont des
 **données** enregistrées avec les chaînes exactes du C++ : ils ne dépendent jamais du

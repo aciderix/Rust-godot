@@ -1,0 +1,241 @@
+{
+ "generated": "2026-12-11T16:43:19+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "SelfList",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "SelfList::List",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "SelfList::List::ConstIterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::ConstIterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::ConstIterator(const ConstIterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::ConstIterator(const SelfList<T> *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::operator!=(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::ConstIterator::operator==(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::Iterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "SelfList::List::Iterator::E",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::List::Iterator::Iterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "SelfList::List::Iterator::Iterator(SelfList<T> *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SelfList::List::Iterator::Iterator(const Iterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SelfList::List::Iterator::operator ConstIterator() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "SelfList::List::Iterator::operator!=(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::Iterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::Iterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::Iterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::Iterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::Iterator::operator==(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::_first",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::List::_last",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::List::add(SelfList<T> *)",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::add_last(SelfList<T> *)",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::begin()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::begin() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::end()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::end() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::first()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::first() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::operator=(const List &)",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::remove(SelfList<T> *)",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::sort()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::List::sort_custom()",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "SelfList::List::~List()",
+   "kind": "destructor"
+  },
+  {
+   "id": "SelfList::SelfList<T>(T *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "SelfList::_next",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::_next_ref",
+   "kind": "var"
+  },
+  {
+   "id": "SelfList::_prev",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::_prev_ref",
+   "kind": "var"
+  },
+  {
+   "id": "SelfList::_root",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::_self",
+   "kind": "field"
+  },
+  {
+   "id": "SelfList::_self_ref",
+   "kind": "var"
+  },
+  {
+   "id": "SelfList::in_list() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::next()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::next() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::operator=(const SelfList<T> &)",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::prev()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::prev() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::remove_from_list()",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::self() const",
+   "kind": "method"
+  },
+  {
+   "id": "SelfList::~SelfList<T>()",
+   "kind": "destructor"
+  }
+ ],
+ "translation_unit": "modules/navigation_2d/nav_obstacle_2d.cpp",
+ "unit": "core/templates/self_list"
+}

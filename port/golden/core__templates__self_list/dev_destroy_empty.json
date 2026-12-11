@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/self_list",
+  "case": "dev_destroy_empty",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[]}
+}
