@@ -1,0 +1,8 @@
+{
+  "unit": "core/input/input_enums",
+  "case": "layout",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"InputEventType"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"HatDir"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"HatMask"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"JoyAxis"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"JoyButton"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"MIDIMessage"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"MouseButton"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"MouseButtonMask"},{"t":"int","v":"4"},{"t":"int","v":"4"},{"t":"int","v":"0"}]}]}
+}

@@ -1,0 +1,441 @@
+{
+ "generated": "2026-12-11T16:31:56+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "HatDir",
+   "kind": "enum"
+  },
+  {
+   "id": "HatDir::DOWN",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatDir::LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatDir::MAX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatDir::RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatDir::UP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatMask",
+   "kind": "enum"
+  },
+  {
+   "id": "HatMask::CENTER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatMask::DOWN",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatMask::LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatMask::RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "HatMask::UP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType",
+   "kind": "enum"
+  },
+  {
+   "id": "InputEventType::ACTION",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::INVALID",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::JOY_BUTTON",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::JOY_MOTION",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::KEY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::MAGNIFY_GESTURE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::MAX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::MIDI",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::MOUSE_BUTTON",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::MOUSE_MOTION",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::PAN_GESTURE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::SCREEN_DRAG",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::SCREEN_TOUCH",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "InputEventType::SHORTCUT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis",
+   "kind": "enum"
+  },
+  {
+   "id": "JoyAxis::INVALID",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::LEFT_X",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::LEFT_Y",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::MAX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::RIGHT_X",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::RIGHT_Y",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::SDL_MAX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::TRIGGER_LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyAxis::TRIGGER_RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton",
+   "kind": "enum"
+  },
+  {
+   "id": "JoyButton::A",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::B",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::BACK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::DPAD_DOWN",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::DPAD_LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::DPAD_RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::DPAD_UP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::GUIDE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::INVALID",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::LEFT_SHOULDER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::LEFT_STICK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::MAX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::MISC1",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::MISC2",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::MISC3",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::MISC4",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::MISC5",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::MISC6",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::PADDLE1",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::PADDLE2",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::PADDLE3",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::PADDLE4",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::RIGHT_SHOULDER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::RIGHT_STICK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::SDL_MAX",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::START",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::TOUCHPAD",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::X",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "JoyButton::Y",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage",
+   "kind": "enum"
+  },
+  {
+   "id": "MIDIMessage::ACTIVE_SENSING",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::AFTERTOUCH",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::CHANNEL_PRESSURE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::CONTINUE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::CONTROL_CHANGE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::NONE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::NOTE_OFF",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::NOTE_ON",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::PITCH_BEND",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::PROGRAM_CHANGE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::QUARTER_FRAME",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::SONG_POSITION_POINTER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::SONG_SELECT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::START",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::STOP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::SYSTEM_EXCLUSIVE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::SYSTEM_RESET",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::TIMING_CLOCK",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MIDIMessage::TUNE_REQUEST",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton",
+   "kind": "enum"
+  },
+  {
+   "id": "MouseButton::LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::MB_XBUTTON1",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::MB_XBUTTON2",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::MIDDLE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::NONE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::WHEEL_DOWN",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::WHEEL_LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::WHEEL_RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButton::WHEEL_UP",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButtonMask",
+   "kind": "enum"
+  },
+  {
+   "id": "MouseButtonMask::LEFT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButtonMask::MB_XBUTTON1",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButtonMask::MB_XBUTTON2",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButtonMask::MIDDLE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButtonMask::NONE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "MouseButtonMask::RIGHT",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "mouse_button_to_mask(MouseButton)",
+   "kind": "function"
+  },
+  {
+   "id": "operator|(MouseButtonMask, MouseButtonMask)",
+   "kind": "function"
+  },
+  {
+   "id": "operator|=(MouseButtonMask &, MouseButtonMask)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/os/midi_driver.cpp",
+ "unit": "core/input/input_enums"
+}
