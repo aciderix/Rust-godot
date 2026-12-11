@@ -1609,3 +1609,321 @@ fn cpp_doctest_lerp() {
     lerp_case::<f32>();
     lerp_case::<f64>();
 }
+
+fn inverse_lerp_case<T: TT>() {
+    let (two, five) = (c::<T>(2.0), c::<T>(5.0));
+    eq_approx(Math::inverse_lerp(two, five, c::<T>(1.7)), -0.1);
+    eq_approx(Math::inverse_lerp(two, five, c::<T>(2.0)), 0.0);
+    eq_approx(Math::inverse_lerp(two, five, c::<T>(2.3)), 0.1);
+    eq_approx(Math::inverse_lerp(two, five, c::<T>(5.0)), 1.0);
+    eq_approx(Math::inverse_lerp(two, five, c::<T>(8.0)), 2.0);
+
+    let (mtwo, mfive) = (c::<T>(-2.0), c::<T>(-5.0));
+    eq_approx(Math::inverse_lerp(mtwo, mfive, c::<T>(-1.7)), -0.1);
+    eq_approx(Math::inverse_lerp(mtwo, mfive, c::<T>(-2.0)), 0.0);
+    eq_approx(Math::inverse_lerp(mtwo, mfive, c::<T>(-2.3)), 0.1);
+    eq_approx(Math::inverse_lerp(mtwo, mfive, c::<T>(-5.0)), 1.0);
+    eq_approx(Math::inverse_lerp(mtwo, mfive, c::<T>(-8.0)), 2.0);
+}
+
+// @godot-test: [Math] inverse_lerp
+#[test]
+fn cpp_doctest_inverse_lerp() {
+    inverse_lerp_case::<f32>();
+    inverse_lerp_case::<f64>();
+}
+
+fn remap_case<T: TT>() {
+    let r = |v: f64, istart: f64, istop: f64, ostart: f64, ostop: f64| {
+        Math::remap(
+            c::<T>(v),
+            c::<T>(istart),
+            c::<T>(istop),
+            c::<T>(ostart),
+            c::<T>(ostop),
+        )
+    };
+    eq_approx(r(50.0, 100.0, 200.0, 0.0, 1000.0), -500.0);
+    eq_approx(r(100.0, 100.0, 200.0, 0.0, 1000.0), 0.0);
+    eq_approx(r(200.0, 100.0, 200.0, 0.0, 1000.0), 1000.0);
+    eq_approx(r(250.0, 100.0, 200.0, 0.0, 1000.0), 1500.0);
+
+    eq_approx(r(-50.0, -100.0, -200.0, 0.0, 1000.0), -500.0);
+    eq_approx(r(-100.0, -100.0, -200.0, 0.0, 1000.0), 0.0);
+    eq_approx(r(-200.0, -100.0, -200.0, 0.0, 1000.0), 1000.0);
+    eq_approx(r(-250.0, -100.0, -200.0, 0.0, 1000.0), 1500.0);
+
+    eq_approx(r(-50.0, -100.0, -200.0, 0.0, -1000.0), 500.0);
+    eq_approx(r(-100.0, -100.0, -200.0, 0.0, -1000.0), 0.0);
+    eq_approx(r(-200.0, -100.0, -200.0, 0.0, -1000.0), -1000.0);
+    eq_approx(r(-250.0, -100.0, -200.0, 0.0, -1000.0), -1500.0);
+
+    // Note: undefined behavior can happen when `p_istart == p_istop`. We don't bother
+    // testing this as it will vary between hardware and compilers properly implementing
+    // IEEE 754.
+}
+
+// @godot-test: [Math] remap
+#[test]
+fn cpp_doctest_remap() {
+    remap_case::<f32>();
+    remap_case::<f64>();
+}
+
+fn angle_difference_case<T: TT>() {
+    // Loops around, should return 0.0.
+    ap(Math::angle_difference(c::<T>(0.0), c::<T>(Math::TAU)), 0.0);
+    ap(
+        Math::angle_difference(c::<T>(Math::PI), c::<T>(-Math::PI)),
+        0.0,
+    );
+    ap(
+        Math::angle_difference(c::<T>(0.0), c::<T>(Math::TAU) * c::<T>(4.0)),
+        0.0,
+    );
+
+    // Rotation is clockwise, so it should return -PI.
+    ap(
+        Math::angle_difference(c::<T>(0.0), c::<T>(Math::PI)),
+        -Math::PI,
+    );
+    ap(
+        Math::angle_difference(c::<T>(0.0), c::<T>(-Math::PI)),
+        Math::PI,
+    );
+    ap(
+        Math::angle_difference(c::<T>(Math::PI), c::<T>(0.0)),
+        Math::PI,
+    );
+    ap(
+        Math::angle_difference(c::<T>(-Math::PI), c::<T>(0.0)),
+        -Math::PI,
+    );
+
+    ap(Math::angle_difference(c::<T>(0.0), c::<T>(3.0)), 3.0);
+    ap(Math::angle_difference(c::<T>(1.0), c::<T>(-2.0)), -3.0);
+    ap(Math::angle_difference(c::<T>(-1.0), c::<T>(2.0)), 3.0);
+    ap(Math::angle_difference(c::<T>(-2.0), c::<T>(-4.5)), -2.5);
+    ap(Math::angle_difference(c::<T>(100.0), c::<T>(102.5)), 2.5);
+}
+
+// @godot-test: [Math] angle_difference
+#[test]
+fn cpp_doctest_angle_difference() {
+    angle_difference_case::<f32>();
+    angle_difference_case::<f64>();
+}
+
+/// `(T)v` widened to `double`: `(T)v * Math::TAU` is a `double` expression.
+fn tw<T: TT>(v: f64) -> f64 {
+    c::<T>(v).f()
+}
+
+fn lerp_angle_case<T: TT>() {
+    // `(T)x * Math::TAU` is a `double`: the `double` overload runs for both types.
+    let tau = Math::TAU;
+    // Counter-clockwise rotation.
+    check_approx(
+        Math::lerp_angle(tw::<T>(0.24) * tau, 0.75 * tau, 0.5),
+        tw::<T>(-0.005) * tau,
+    );
+    // Counter-clockwise rotation.
+    check_approx(
+        Math::lerp_angle(tw::<T>(0.25) * tau, 0.75 * tau, 0.5),
+        tw::<T>(0.0),
+    );
+    // Clockwise rotation.
+    check_approx(
+        Math::lerp_angle(tw::<T>(0.26) * tau, 0.75 * tau, 0.5),
+        tw::<T>(0.505) * tau,
+    );
+
+    check_approx(
+        Math::lerp_angle(tw::<T>(-0.25) * tau, 1.25 * tau, 0.5),
+        tw::<T>(-0.5) * tau,
+    );
+    check_approx(
+        Math::lerp_angle(tw::<T>(0.72) * tau, 1.44 * tau, 0.96),
+        tw::<T>(0.4512) * tau,
+    );
+    check_approx(
+        Math::lerp_angle(tw::<T>(0.72) * tau, 1.44 * tau, 1.04),
+        tw::<T>(0.4288) * tau,
+    );
+
+    // Initial and final angles are effectively identical, so the value returned
+    // should always be the same regardless of the `weight` parameter.
+    for weight in [-1.0, 0.0, 0.5, 1.0, 500.0] {
+        check_approx(
+            Math::lerp_angle(tw::<T>(-4.0) * tau, 4.0 * tau, weight),
+            tw::<T>(-4.0) * tau,
+        );
+    }
+}
+
+// @godot-test: [Math] lerp_angle
+#[test]
+fn cpp_doctest_lerp_angle() {
+    lerp_angle_case::<f32>();
+    lerp_angle_case::<f64>();
+}
+
+fn move_toward_case<T: TT>() {
+    // The arguments are `double` literals: the `double` overload runs for both types.
+    check_approx(Math::move_toward(2.0, 5.0, -1.0), tw::<T>(1.0));
+    check_approx(Math::move_toward(2.0, 5.0, 2.5), tw::<T>(4.5));
+    check_approx(Math::move_toward(2.0, 5.0, 4.0), tw::<T>(5.0));
+    check_approx(Math::move_toward(-2.0, -5.0, -1.0), tw::<T>(-1.0));
+    check_approx(Math::move_toward(-2.0, -5.0, 2.5), tw::<T>(-4.5));
+    check_approx(Math::move_toward(-2.0, -5.0, 4.0), tw::<T>(-5.0));
+}
+
+// @godot-test: [Math] move_toward
+#[test]
+fn cpp_doctest_move_toward() {
+    move_toward_case::<f32>();
+    move_toward_case::<f64>();
+}
+
+fn rotate_toward_case<T: TT>() {
+    // Rotate toward.
+    ap(
+        Math::rotate_toward(c::<T>(0.0), c::<T>(Math::PI) * c::<T>(0.75), c::<T>(1.5)),
+        1.5,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(-2.0), c::<T>(1.0), c::<T>(2.5)),
+        0.5,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(-2.0), c::<T>(Math::PI), c::<T>(Math::PI)),
+        -Math::PI,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(1.0), c::<T>(Math::PI), c::<T>(20.0)),
+        Math::PI,
+    );
+
+    // Rotate away.
+    ap(
+        Math::rotate_toward(c::<T>(0.0), c::<T>(0.0), c::<T>(-1.5)),
+        -1.5,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(0.0), c::<T>(0.0), c::<T>(-Math::PI)),
+        -Math::PI,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(3.0), c::<T>(Math::PI), c::<T>(-Math::PI)),
+        0.0,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(2.0), c::<T>(Math::PI), c::<T>(-1.5)),
+        0.5,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(1.0), c::<T>(2.0), c::<T>(-0.5)),
+        0.5,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(2.5), c::<T>(2.0), c::<T>(-0.5)),
+        3.0,
+    );
+    ap(
+        Math::rotate_toward(c::<T>(-1.0), c::<T>(1.0), c::<T>(-1.0)),
+        -2.0,
+    );
+}
+
+// @godot-test: [Math] rotate_toward
+#[test]
+fn cpp_doctest_rotate_toward() {
+    rotate_toward_case::<f32>();
+    rotate_toward_case::<f64>();
+}
+
+fn smoothstep_case<T: TT>() {
+    ap(
+        Math::smoothstep(c::<T>(0.0), c::<T>(2.0), c::<T>(-5.0)),
+        0.0,
+    );
+    ap(
+        Math::smoothstep(c::<T>(0.0), c::<T>(2.0), c::<T>(0.5)),
+        0.15625,
+    );
+    ap(Math::smoothstep(c::<T>(0.0), c::<T>(2.0), c::<T>(1.0)), 0.5);
+    ap(Math::smoothstep(c::<T>(0.0), c::<T>(2.0), c::<T>(2.0)), 1.0);
+}
+
+// @godot-test: [Math] smoothstep
+#[test]
+fn cpp_doctest_smoothstep() {
+    smoothstep_case::<f32>();
+    smoothstep_case::<f64>();
+}
+
+// @godot-test: [Math] ease
+#[test]
+fn cpp_doctest_ease() {
+    check_approx(Math::ease(0.1, 1.0), 0.1);
+    check_approx(Math::ease(0.1, 2.0), 0.01);
+    check_approx(Math::ease(0.1, 0.5), 0.19);
+    check_approx(Math::ease(0.1, 0.0), 0.0);
+    check_approx(Math::ease(0.1, -0.5), 0.2236067977);
+    check_approx(Math::ease(0.1, -1.0), 0.1);
+    check_approx(Math::ease(0.1, -2.0), 0.02);
+
+    check_approx(Math::ease(-1.0, 1.0), 0.0);
+    check_approx(Math::ease(-1.0, 2.0), 0.0);
+    check_approx(Math::ease(-1.0, 0.5), 0.0);
+    check_approx(Math::ease(-1.0, 0.0), 0.0);
+    check_approx(Math::ease(-1.0, -0.5), 0.0);
+    check_approx(Math::ease(-1.0, -1.0), 0.0);
+    check_approx(Math::ease(-1.0, -2.0), 0.0);
+}
+
+// @godot-test: [Math] snapped
+#[test]
+fn cpp_doctest_snapped() {
+    check_approx(Math::snapped(0.5, 0.04), 0.52);
+    check_approx(Math::snapped(-0.5, 0.04), -0.48);
+    check_approx(Math::snapped(0.0, 0.04), 0.0);
+    check_approx(Math::snapped(128_000.025, 0.04), 128_000.04);
+
+    // `400` is an `int` converted to `double`.
+    check_approx(Math::snapped(0.5, 400.0), 0.0);
+    check_approx(Math::snapped(-0.5, 400.0), 0.0);
+    check_approx(Math::snapped(0.0, 400.0), 0.0);
+    check_approx(Math::snapped(128_000.025, 400.0), 128_000.0);
+
+    check_approx(Math::snapped(0.5, 0.0), 0.5);
+    check_approx(Math::snapped(-0.5, 0.0), -0.5);
+    check_approx(Math::snapped(0.0, 0.0), 0.0);
+    check_approx(Math::snapped(128_000.025, 0.0), 128_000.0);
+
+    check_approx(Math::snapped(0.5, -1.0), 0.0);
+    check_approx(Math::snapped(-0.5, -1.0), -1.0);
+    check_approx(Math::snapped(0.0, -1.0), 0.0);
+    check_approx(Math::snapped(128_000.025, -1.0), 128_000.0);
+}
+
+// @godot-test: [Math] larger_prime
+#[test]
+fn cpp_doctest_larger_prime() {
+    use gd_core::core_globals::CoreGlobals;
+    use std::sync::atomic::Ordering;
+    assert_eq!(Math::larger_prime(0), 5);
+    assert_eq!(Math::larger_prime(1), 5);
+    assert_eq!(Math::larger_prime(2), 5);
+    assert_eq!(Math::larger_prime(5), 13);
+    assert_eq!(Math::larger_prime(500), 769);
+    assert_eq!(Math::larger_prime(1_000_000), 1_572_869);
+    assert_eq!(Math::larger_prime(1_000_000_000), 1_610_612_741);
+
+    // The next prime is larger than `INT32_MAX` and is not present in the built-in prime
+    // table.
+    CoreGlobals::print_error_enabled.store(false, Ordering::Relaxed); // ERR_PRINT_OFF
+    let r = Math::larger_prime(2_000_000_000);
+    CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
+    assert_eq!(r, 0);
+}
