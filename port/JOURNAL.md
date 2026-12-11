@@ -602,3 +602,65 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-11 — session de revue (suite 8) — étape 4 du core : conditions, hachage, arbres rouge-noir, listes
+- Réservations (`ae9d2c34a`) ; une unité à la fois, chacune libérée dès sa vérification :
+  - core/os/condition_variable : verified (`2996a5474`) — sur `parking_lot_core`
+    (dépendance directe ajoutée) avec les mutex de `core/os/mutex` : le thread est mis en
+    file **avant** de libérer son mutex, comme `pthread_cond_wait` (pas de notification
+    perdue ni de réveil parasite ; mesuré : `notify_one` avec deux threads en attente en
+    réveille un seul). `wait` / `wait_safe_binary_mutex` (suffixe ADR-0005) attendent sur le
+    même modèle de `std::unique_lock`. Attendre sans tenir le mutex : panique, vérifiée avant
+    la mise en file (complément de l'ADR-0015) ; `MutexImpl::std_mutex()` (`pub(crate)`)
+    ajouté pour cela, donc `core/os/mutex` **revérifié**. Oracle avec et sans threads,
+    6 goldens stables sur plusieurs exécutions ; 2 mutations détectées.
+  - core/templates/hashfuncs : verified (`c7ae778c1`) — djb2, Thomas Wang, murmur3 (32/64
+    bits, flottants avec ±0 et NaN normalisés, tampons), fmix32, rotl32, table de nombres
+    premiers et `fastmod` (= `%` partout, mesuré). `HashMapHasherDefault` /
+    `HashMapComparatorDefault` : traits implémentés par type, et des macros pour les
+    spécialisations partielles C++ (énumérations, types avec `hash()` / `is_same()`, `==`)
+    — ajout à l'ADR-0014 §4. Une clé chaîne C est un `&CStr` (hachée par contenu, comparée
+    par adresse comme le C++). Oracle simple et double précision, 22 goldens ; 3 mutations.
+  - core/templates/rb_set : verified (`3f6cc1de5`) et core/templates/rb_map : verified
+    (`6e3ed7526`) — sentinelle `_GlobalNil` partagée lue par le préfixe `#[repr(C)]` commun,
+    jamais écrite (pas de course entre arbres de threads différents) ; résultats
+    `Option<&Element>` sûrs, itérateurs à pointeurs ; les deux `operator[]` de `RBMap` sont
+    `index` (CRASH_COND nommé `operator[]`) et `index_mut` (insère une valeur par défaut),
+    pas `Index`/`IndexMut`. Oracles compilés avec `-fno-access-control` : la **forme exacte
+    de l'arbre** (couleurs, rotations) est comparée sur 300 opérations ; 9 + 12 goldens ;
+    3 + 3 mutations détectées. ADR-0011 : une macro qu'aucune build ne définit
+    (`GLOBALNIL_DISABLED`) n'est pas une option de build : branches non portées.
+  - core/templates/list : verified (`dceda9a88`) — bloc `_Data` reproduit avec son cycle de
+    vie C++ (libéré par `List::erase` du dernier élément, gardé par `Element::erase` et
+    `transfer_to_back`, **perdu** par une affectation par déplacement et par `~List` quand la
+    taille est fausse : comptes d'allocations identiques, mesurés avec un allocateur
+    compteur). API non-`const` à pointeurs bruts (le code C++ garde ses `Element *`). Les
+    28 `TEST_CASE` de `tests/core/templates/test_list.cpp` sont portés ; `String`/`Variant`
+    non portés y sont remplacés par `String` de Rust et une petite énumération (le type des
+    éléments n'est pas testé, comme `Vec<i32>` pour `sort_array`). 12 goldens ;
+    3 mutations détectées.
+- fmt, clippy `--all-targets` (défaut, `dev`, sans fonctionnalités, `threads` seul,
+  `double-precision`) et tous les tests (336, et 307 sans threads) : OK. `check` OK.
+  25 unités vérifiées.
+- À relire par un humain : le remplacement des types d'éléments dans les tests de `List` ;
+  les points d'accès de test (`_test_shape`, `_set_color` publics cachés) des arbres ;
+  `MutexImpl::std_mutex()` ; la règle ADR-0011 sur les branches jamais définies.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. fin de l'étape 4 : `core/os/thread` (ses appels à `ScriptServer` attendent
+     `core/object/script_language`), `core/string/print_string` (attend `core/os/os`),
+     `core/io/delta_encoding` (attend `core/templates/vector`, `core/variant/variant`),
+     `core/variant/variant_pools` (attend `core/math/{aabb, projection, transform_2d,
+     transform_3d}`, `core/templates/paged_allocator`) : déclarer `@godot-wait` (ADR-0019)
+     sur les seuls symboles qui en dépendent, ou porter d'abord ces dépendances si elles
+     sont prêtes ;
+  2. maintenant prêtes, avec des tests C++ : `core/math/{vector2i, vector3i, vector4i,
+     vector2, vector4, color}`, `core/templates/rid`, `core/object/object_id` ;
+     `core/variant/array` n'est pas encore prête (dépend de `vector`, `callable`,
+     `dictionary`, `script_language`…).
+  Note (ADR-0019) : `core/os/memory`, `core/math/math_funcs`, `core/math/random_pcg` et
+  `core/error/error_macros` sont en attente ; quand une unité attendue devient `ported`,
+  `next` et `check` signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
