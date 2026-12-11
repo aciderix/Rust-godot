@@ -1,0 +1,23 @@
+{
+ "cpp_tests_mapped": [
+  "[SortArray] Nth Element Pyramid",
+  "[SortArray] Nth Element Random",
+  "[SortArray] Nth Element Reverse",
+  "[SortArray] Nth Element Sawtooth",
+  "[SortArray] Nth Element Sorted",
+  "[SortArray] Sort Pyramid",
+  "[SortArray] Sort Random",
+  "[SortArray] Sort Reverse",
+  "[SortArray] Sort Sawtooth",
+  "[SortArray] Sort Sorted"
+ ],
+ "date": "2026-12-11T16:51:29+00:00",
+ "failed": 0,
+ "hash": "681349c4af7f4025973668a05ac52989c1c95466b230380cf39c4c543b774e12",
+ "passed": 17,
+ "repo_commit": "6b40a31ee24a0b941e90c1279dfff0d5515facf0",
+ "test_files": [
+  "rust/crates/gd-core/tests/core__templates__sort_array.rs"
+ ],
+ "unit": "core/templates/sort_array"
+}

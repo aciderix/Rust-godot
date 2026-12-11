@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/sort_array",
+  "case": "constants",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"bool","v":true}]}
+}

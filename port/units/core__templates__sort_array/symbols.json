@@ -1,0 +1,113 @@
+{
+ "generated": "2026-12-11T16:48:06+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define ERR_BAD_COMPARE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define SORT_ARRAY_VALIDATE_ENABLED",
+   "kind": "macro"
+  },
+  {
+   "id": "SortArray",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "SortArray::INTROSORT_THRESHOLD",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "SortArray::adjust_heap(int64_t, int64_t, int64_t, T, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::bitlog(int64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::compare",
+   "kind": "field"
+  },
+  {
+   "id": "SortArray::final_insertion_sort(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::insertion_sort(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::introselect(int64_t, int64_t, int64_t, T *, int64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::introsort(int64_t, int64_t, T *, int64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::linear_insert(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::make_heap(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::median_of_3_index(const T *, int64_t, int64_t, int64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::nth_element(int64_t, int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::partial_select(int64_t, int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::partial_sort(int64_t, int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::partitioner(int64_t, int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::pop_heap(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::pop_heap(int64_t, int64_t, int64_t, T, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::push_heap(int64_t, int64_t, int64_t, T, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::sort(T *, int64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::sort_heap(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::sort_range(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::unguarded_insertion_sort(int64_t, int64_t, T *) const",
+   "kind": "method"
+  },
+  {
+   "id": "SortArray::unguarded_linear_insert(int64_t, T, T *) const",
+   "kind": "method"
+  }
+ ],
+ "translation_unit": "core/math/triangle_mesh.cpp",
+ "unit": "core/templates/sort_array"
+}

@@ -4,5 +4,6 @@ pub mod bit_field;
 pub mod pair;
 pub mod safe_refcount;
 pub mod self_list;
+pub mod sort_array;
 pub mod sort_list;
 pub mod span;
