@@ -2104,3 +2104,140 @@ fn cpp_doctest_cubic_interpolate() {
     cubic_interpolate_case::<f32>();
     cubic_interpolate_case::<f64>();
 }
+
+/// `(T)(Math::PI * (k / 6.0))`: the product is a `double`, then cast to `T`.
+fn pi_sixths<T: TT>(k: f64) -> T {
+    c::<T>(Math::PI * (k / 6.0))
+}
+
+fn cubic_interpolate_angle_case<T: TT>() {
+    let cia = |weight: f64| {
+        Math::cubic_interpolate_angle(
+            pi_sixths::<T>(1.0),
+            pi_sixths::<T>(5.0),
+            c::<T>(0.0),
+            c::<T>(Math::PI),
+            c::<T>(weight),
+        )
+        .f()
+    };
+    // `(T)Math::PI * (1.0 / 6.0)` and `(T)Math::PI / 2.0` are `double` expressions.
+    check_approx(cia(0.0), tw::<T>(Math::PI) * (1.0 / 6.0));
+    check_approx(cia(0.25), tw::<T>(0.973566));
+    check_approx(cia(0.5), tw::<T>(Math::PI) / 2.0);
+    check_approx(cia(0.75), tw::<T>(2.16803));
+    check_approx(cia(1.0), tw::<T>(Math::PI) * (5.0 / 6.0));
+}
+
+// @godot-test: [Math] cubic_interpolate_angle
+#[test]
+fn cpp_doctest_cubic_interpolate_angle() {
+    cubic_interpolate_angle_case::<f32>();
+    cubic_interpolate_angle_case::<f64>();
+}
+
+fn cubic_interpolate_in_time_case<T: TT>() {
+    let cit = |weight: f64| {
+        Math::cubic_interpolate_in_time(
+            c::<T>(0.2),
+            c::<T>(0.8),
+            c::<T>(0.0),
+            c::<T>(1.0),
+            c::<T>(weight),
+            c::<T>(0.5),
+            c::<T>(0.0),
+            c::<T>(1.0),
+        )
+    };
+    eq_approx(cit(0.0), 0.0);
+    eq_approx(cit(0.25), 0.1625);
+    eq_approx(cit(0.5), 0.4);
+    eq_approx(cit(0.75), 0.6375);
+    eq_approx(cit(1.0), 0.8);
+}
+
+// @godot-test: [Math] cubic_interpolate_in_time
+#[test]
+fn cpp_doctest_cubic_interpolate_in_time() {
+    cubic_interpolate_in_time_case::<f32>();
+    cubic_interpolate_in_time_case::<f64>();
+}
+
+fn cubic_interpolate_angle_in_time_case<T: TT>() {
+    let ciat = |weight: f64| {
+        Math::cubic_interpolate_angle_in_time(
+            pi_sixths::<T>(1.0),
+            pi_sixths::<T>(5.0),
+            c::<T>(0.0),
+            c::<T>(Math::PI),
+            c::<T>(weight),
+            c::<T>(0.5),
+            c::<T>(0.0),
+            c::<T>(1.0),
+        )
+        .f()
+    };
+    check_approx(ciat(0.0), tw::<T>(0.0));
+    check_approx(ciat(0.25), tw::<T>(0.494964));
+    check_approx(ciat(0.5), tw::<T>(1.27627));
+    check_approx(ciat(0.75), tw::<T>(2.07394));
+    // `(T)Math::PI * (5.0 / 6.0)` is a `double` expression.
+    check_approx(ciat(1.0), tw::<T>(Math::PI) * (5.0 / 6.0));
+}
+
+// @godot-test: [Math] cubic_interpolate_angle_in_time
+#[test]
+fn cpp_doctest_cubic_interpolate_angle_in_time() {
+    cubic_interpolate_angle_in_time_case::<f32>();
+    cubic_interpolate_angle_in_time_case::<f64>();
+}
+
+fn bezier_interpolate_case<T: TT>() {
+    let bi = |t: f64| {
+        Math::bezier_interpolate(
+            c::<T>(0.0),
+            c::<T>(0.2),
+            c::<T>(0.8),
+            c::<T>(1.0),
+            c::<T>(t),
+        )
+    };
+    eq_approx(bi(0.0), 0.0);
+    eq_approx(bi(0.25), 0.2125);
+    eq_approx(bi(0.5), 0.5);
+    eq_approx(bi(0.75), 0.7875);
+    eq_approx(bi(1.0), 1.0);
+}
+
+// @godot-test: [Math] bezier_interpolate
+#[test]
+fn cpp_doctest_bezier_interpolate() {
+    bezier_interpolate_case::<f32>();
+    bezier_interpolate_case::<f64>();
+}
+
+// @godot-test: [Math] division_no_overflow/modulo_no_overflow
+#[test]
+fn cpp_doctest_division_no_overflow_modulo_no_overflow() {
+    // `INT_MIN / -1` overflows the quotient. That is undefined behavior, and on x86
+    // it traps at the hardware level rather than wrapping.
+    assert_eq!(Math::division_no_overflow(i32::MIN, -1), i32::MIN);
+    assert_eq!(Math::division_no_overflow(i64::MIN, -1i64), i64::MIN);
+    assert_eq!(Math::modulo_no_overflow(i32::MIN, -1), 0);
+    assert_eq!(Math::modulo_no_overflow(i64::MIN, -1i64), 0);
+
+    // Everything else must behave exactly like the built-in operators.
+    assert_eq!(Math::division_no_overflow(10, -1), -10);
+    assert_eq!(Math::division_no_overflow(-10, -1), 10);
+    assert_eq!(Math::division_no_overflow(7, 2), 3);
+    assert_eq!(Math::division_no_overflow(-7, 2), -3);
+    assert_eq!(Math::modulo_no_overflow(10, -1), 0);
+    assert_eq!(Math::modulo_no_overflow(7, 2), 1);
+    assert_eq!(Math::modulo_no_overflow(-7, 2), -1);
+
+    // Non-constant operands take the runtime path rather than being folded.
+    let num: i64 = std::hint::black_box(i64::MIN);
+    let den: i64 = std::hint::black_box(-1);
+    assert_eq!(Math::division_no_overflow(num, den), i64::MIN);
+    assert_eq!(Math::modulo_no_overflow(num, den), 0);
+}

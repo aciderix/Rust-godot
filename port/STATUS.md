@@ -35,7 +35,7 @@
 | unit | status | by | missing symbols | missing C++ tests | wait (ADR-0019) |
 |---|---|---|---:|---:|---|
 | `core/error/error_macros` | in_progress |  | 4 | 0 | waiting for core/config/project_settings, core/object/object, core/object/object_id, core/object/script_language, core/os/os, core/string/print_string, core/string/ustring |
-| `core/math/math_funcs` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 11 | 5 |  |
+| `core/math/math_funcs` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 11 | 0 |  |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/ustring` | in_progress |  | - | - |  |
 
