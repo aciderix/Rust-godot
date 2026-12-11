@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/memory",
+  "case": "dev_aligned_ok",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"int","v":"2"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"int","v":"4"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"int","v":"8"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"int","v":"16"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"int","v":"32"},{"t":"bool","v":true},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"int","v":"4096"},{"t":"bool","v":true},{"t":"Array","v":[]}]}]}
+}

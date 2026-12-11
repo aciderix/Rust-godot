@@ -441,3 +441,57 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : `core/os/memory` (point 4) suit l'ADR-0020 : oracle autonome pour les
   écarts exacts de l'API `Memory`, tests du compteur global dans un binaire de test dédié.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-11 — session de revue (suite 5) — `core/os/memory` portée, en attente de `profiling`
+- core/os/memory : in_progress, **en attente** de `core/profiling/profiling` (ADR-0019) —
+  56/56 symboles ; seul marqueur : `@godot-stub: core/profiling/profiling` sur
+  `GodotProfileAlloc` / `GodotProfileFree`, vides dans la build sans profileur
+  (profiling.h:237-266). Réservation libérée. `verify` refuse tant que le stub existe (voulu).
+  - Oracle autonome : `memory.cpp` compilé tel quel dans le programme (erreurs
+    enregistrées), 3 variantes (défaut avec `DEBUG_ENABLED`, `.release` avec
+    `-UDEBUG_ENABLED`, `.dev` avec `-DDEV_ENABLED`), aides communes dans
+    `core__os__memory_oracle.h`, 20 goldens. Mesuré : écart exact des compteurs pour chaque
+    appel direct (ADR-0020 §1 ; chaque cas part d'une « marge 0 » entre usage et pic),
+    en-têtes, échecs à 2^62 octets, `realloc` raté (compteurs et en-tête mis à jour avant
+    l'échec, reproduit ; cas exécuté dans un processus enfant), décalage des blocs alignés
+    selon l'adresse `malloc`, ordre allocation → constructeur et destructeur → libération,
+    tableaux (dont `8 × 2^61` qui boucle à 0), placements, `_GlobalNil`, `DEV_ASSERT` (SIGILL).
+  - Allocateur : `malloc`/`calloc`/`realloc`/`free` de la bibliothèque C par FFI (comme la
+    libm de `math_funcs`) : mêmes échecs, même alignement, même `realloc(p, 0)`.
+    `MAX_ALIGN` = `alignof(max_align_t)` de chaque cible, mesuré avec clang 18 et GCC 13
+    (16 ou 8) ; une cible non mesurée ne compile pas.
+  - Traits explicites (ADR-0014 §4) : `memnew_result` (spécialisation + surcharges de
+    `postinitialize_handler` / `predelete_handler` ; le noyau objet l'implémentera,
+    ADR-0008), `is_trivially_constructible`, `is_trivially_copyable` ; « trivialement
+    destructible » = `!needs_drop`. Fonctions d'allocation `unsafe` (préconditions du C++).
+  - **À relire** (comportements indéfinis du C++, documentés dans le code) : (1) une
+    allocation de `memnew!` qui rend null → piège (le C++ construit à l'adresse 0 et
+    plante) ; (2) `get_aligned_address(x, 0)` → panique (ADR-0016 §3, jamais atteint) ;
+    (3) type plus aligné que `MAX_ALIGN` dans `memnew!` → refusé à la compilation (le C++
+    n'a pas de surcharge `align_val_t`).
+  - 20 tests (tous les goldens), sérialisés dans leur binaire (ADR-0020 §3), vérifiés par
+    5 mutations (dont l'ordre allocation/constructeur) ; fmt, clippy et tests en défaut,
+    `dev`, sans `debug-features` et `double-precision` : OK.
+  - Reprise : quand `core/profiling/profiling` sera portée, appeler ses macros portées à la
+    place des deux fonctions vides, retirer le `@godot-stub`, puis `verify`.
+  - Constat (ouvert) : le scan ne voit les dépendances de `profiling` (string_name,
+    paged_allocator, main/performance) que par les branches `#ifdef` Tracy/Perfetto
+    (checklists mono-configuration, point ouvert de la critique Gemini).
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter les 45 `TEST_CASE` de `tests/core/math/test_math_funcs.h` (`// @godot-test:`)
+     par lots d'une dizaine, commit + push après chaque lot ;
+  2. option A : réserver `core/math/random_pcg`, porter `thirdparty/misc/pcg` +
+     `RandomPCG::{seed, rand, randf, randd, randfn, random}` (oracle autonome sans OS), puis
+     les 11 symboles RNG de `math_funcs` (`randomize`/`rand_weighted` attendent OS/Vector) ;
+  3. `port.py verify core/math/math_funcs`, puis `release` ;
+  4. suite de l'étape 3 du core : `core/os/{safe_binary_mutex, semaphore, thread_safe}`,
+     `core/templates/{self_list, sort_array, span}`, `core/input/input_enums`
+     (`core/templates/safe_refcount` : faite ; `core/os/memory` : en attente de
+     `core/profiling/profiling`).
+  Note (ADR-0019) : l'étape 3 (point 4) est prête. Pour le point 2, `random_pcg` reste
+  « non prête » tant que `math_funcs` n'est pas en attente : après le point 1, déclarer
+  `@godot-wait: <symbole> -- core/math/random_pcg` sur les 11 symboles RNG de `math_funcs`.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.

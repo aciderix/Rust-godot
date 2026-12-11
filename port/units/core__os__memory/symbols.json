@@ -1,0 +1,233 @@
+{
+ "generated": "2026-12-11T15:16:22+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define memalloc",
+   "kind": "macro"
+  },
+  {
+   "id": "#define memalloc_zeroed",
+   "kind": "macro"
+  },
+  {
+   "id": "#define memfree",
+   "kind": "macro"
+  },
+  {
+   "id": "#define memnew",
+   "kind": "macro"
+  },
+  {
+   "id": "#define memnew_allocator",
+   "kind": "macro"
+  },
+  {
+   "id": "#define memnew_arr",
+   "kind": "macro"
+  },
+  {
+   "id": "#define memnew_placement",
+   "kind": "macro"
+  },
+  {
+   "id": "#define memrealloc",
+   "kind": "macro"
+  },
+  {
+   "id": "DefaultAllocator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "DefaultAllocator::alloc(size_t)",
+   "kind": "method"
+  },
+  {
+   "id": "DefaultAllocator::free(void *)",
+   "kind": "method"
+  },
+  {
+   "id": "DefaultTypedAllocator",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "DefaultTypedAllocator::delete_allocation(T *)",
+   "kind": "method"
+  },
+  {
+   "id": "DefaultTypedAllocator::new_allocation(const Args &&...)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Memory::DATA_OFFSET",
+   "kind": "var"
+  },
+  {
+   "id": "Memory::ELEMENT_OFFSET",
+   "kind": "var"
+  },
+  {
+   "id": "Memory::MAX_ALIGN",
+   "kind": "var"
+  },
+  {
+   "id": "Memory::SIZE_OFFSET",
+   "kind": "var"
+  },
+  {
+   "id": "Memory::alloc_aligned_static(size_t, size_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::alloc_static(size_t, bool)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Memory::alloc_static_zeroed(size_t, bool)",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::free_aligned_static(void *)",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::free_static(void *, bool)",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::get_aligned_address(size_t, size_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::get_mem_available()",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::get_mem_max_usage()",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::get_mem_usage()",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::realloc_aligned_static(void *, size_t, size_t, size_t)",
+   "kind": "function"
+  },
+  {
+   "id": "Memory::realloc_static(void *, size_t, bool)",
+   "kind": "function"
+  },
+  {
+   "id": "_GlobalNil",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "_GlobalNil::_GlobalNil()",
+   "kind": "constructor"
+  },
+  {
+   "id": "_GlobalNil::color",
+   "kind": "field"
+  },
+  {
+   "id": "_GlobalNil::left",
+   "kind": "field"
+  },
+  {
+   "id": "_GlobalNil::parent",
+   "kind": "field"
+  },
+  {
+   "id": "_GlobalNil::right",
+   "kind": "field"
+  },
+  {
+   "id": "_GlobalNilClass",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "_GlobalNilClass::_nil",
+   "kind": "var"
+  },
+  {
+   "id": "_current_mem_usage",
+   "kind": "var"
+  },
+  {
+   "id": "_get_element_count_ptr(uint8_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "_max_mem_usage",
+   "kind": "var"
+  },
+  {
+   "id": "_post_initialize(T *)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "copy_arr_placement(T *, const T *, size_t)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "destruct_arr_placement(T *, size_t)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "memarr_len(const T *)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "memdelete(T *)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "memdelete_allocator(T *)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "memdelete_arr(T *)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "memnew_arr_placement(T *, size_t)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "memnew_arr_template(size_t)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "memnew_result",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "memnew_result::class_name",
+   "kind": "typealias"
+  },
+  {
+   "id": "memnew_result_t",
+   "kind": "typealias"
+  },
+  {
+   "id": "operator new(size_t, DefaultAllocator)",
+   "kind": "function"
+  },
+  {
+   "id": "operator new(size_t, void *(*)(size_t))",
+   "kind": "function"
+  },
+  {
+   "id": "postinitialize_handler(void *)",
+   "kind": "function"
+  },
+  {
+   "id": "predelete_handler(void *)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/os/memory.cpp",
+ "unit": "core/os/memory"
+}

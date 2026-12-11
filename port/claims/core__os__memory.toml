@@ -1,4 +1,0 @@
-unit = "core/os/memory"
-by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
-date = "2026-12-09T08:48:15+00:00"
-note = "safe_refcount faite (verified). ADR-0020 (statistiques). Crochets GodotProfileAlloc/Free = branche sans profileur du C++ (profiling.h:237) -> @godot-stub: core/profiling/profiling ; l'unité sera alors en attente de profiling."

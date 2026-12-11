@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/memory",
+  "case": "dev_aligned_not_power_of_2",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"error"},{"t":"String","v":"alloc_aligned_static"},{"t":"String","v":"FATAL: DEV_ASSERT failed  \"Math::is_power_of_2(p_alignment)\" is false."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"String","v":"flush"}]},{"t":"int","v":"4"}]}
+}

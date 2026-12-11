@@ -12,8 +12,8 @@
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2641 | 1,453,787 |
-| claimed | 1 | 445 |
-| in_progress | 3 | 7,575 |
+| claimed | 0 | 0 |
+| in_progress | 4 | 8,020 |
 | ported | 0 | 0 |
 | verified | 13 | 5,372 |
 
@@ -36,7 +36,7 @@
 |---|---|---|---:|---:|---|
 | `core/error/error_macros` | in_progress |  | 4 | 0 | waiting for core/config/project_settings, core/object/object, core/object/object_id, core/object/script_language, core/os/os, core/string/print_string, core/string/ustring |
 | `core/math/math_funcs` | in_progress | session_015bucxhHys7vCaDk1x4kkQi | 11 | 45 |  |
-| `core/os/memory` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/ustring` | in_progress |  | - | - |  |
 
 ## Verified units (13)
@@ -49,7 +49,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (485 units; first 25 by wave)
+## Ready to start now (489 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -75,9 +75,9 @@
 | 1 | `core/os/safe_binary_mutex` | 116 | 0 |
 | 1 | `core/os/semaphore` | 134 | 0 |
 | 1 | `core/input/input_enums` | 154 | 0 |
+| 1 | `core/templates/list` | 632 | 1 |
+| 1 | `core/variant/variant_pools` | 148 | 0 |
 | 1 | `core/os/thread` | 263 | 0 |
-| 2 | `core/templates/tuple` | 107 | 0 |
-| 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
 
 ## Progress by layer and wave
 

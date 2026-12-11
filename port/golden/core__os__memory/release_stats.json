@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/memory",
+  "case": "release_stats",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UDEBUG_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"start"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"int","v":"18446744073709551615"}]},{"t":"Array","v":[{"t":"String","v":"alloc_static(100, false)"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"int","v":"18446744073709551615"}]},{"t":"Array","v":[{"t":"String","v":"alloc_static(100, true)"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"int","v":"18446744073709551615"}]},{"t":"Array","v":[{"t":"String","v":"realloc_static(100 -> 1000, true)"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"int","v":"18446744073709551615"}]},{"t":"Array","v":[{"t":"String","v":"memnew_arr(Tracked, 2)"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"int","v":"18446744073709551615"}]},{"t":"Array","v":[{"t":"String","v":"freed"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"int","v":"18446744073709551615"}]}]}
+}

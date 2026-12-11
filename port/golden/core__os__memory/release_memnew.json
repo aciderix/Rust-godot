@@ -1,0 +1,9 @@
+{
+  "unit": "core/os/memory",
+  "case": "release_memnew",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UDEBUG_ENABLED",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"memnew(Tracked(5))"},{"t":"int","v":"5"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"ctor_v"},{"t":"int","v":"5"},{"t":"int","v":"0"}]}]},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"memdelete"},{"t":"int","v":"-1"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"dtor"},{"t":"int","v":"5"},{"t":"int","v":"0"}]}]},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"memnew_arr(Tracked, 2)"},{"t":"int","v":"1"},{"t":"int","v":"16"},{"t":"int","v":"2"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"ctor"},{"t":"int","v":"0"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"ctor"},{"t":"int","v":"1"},{"t":"int","v":"0"}]}]},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"memdelete_arr"},{"t":"int","v":"-1"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"dtor"},{"t":"int","v":"0"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"dtor"},{"t":"int","v":"1"},{"t":"int","v":"0"}]}]},{"t":"Array","v":[]}]}]}
+}

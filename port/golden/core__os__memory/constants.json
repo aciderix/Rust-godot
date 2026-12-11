@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/memory",
+  "case": "constants",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"int","v":"0"},{"t":"int","v":"8"},{"t":"int","v":"16"},{"t":"int","v":"16"},{"t":"int","v":"18446744073709551615"}]}
+}
