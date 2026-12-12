@@ -1228,3 +1228,59 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 19) — ADR-0029 ; `vector2` et `vector2i` vérifiées ; pilote ADR-0008 lancé
+
+- **Décision de l'utilisateur** (« Fait ce qu'il faut », après l'explication des deux
+  propositions de la suite 18) : attentes au niveau du symbole, puis pilote de l'ADR-0008.
+- **ADR-0029** (`b6d680a280`, acceptée) : une attente peut nommer les symboles attendus,
+  `<unité>{<symbole>; …}` ; elle se lève dès qu'ils sont couverts (et que l'unité n'a aucun
+  stub) ; `check` refuse une liste vide, une unité sans checklist, un symbole inconnu. La
+  preuve d'une unité couvre aussi les fichiers des unités non portées de son cycle dont
+  elle dépend (calcul fondé sur la couverture, sans circularité) ; nouvelle commande
+  `port.py verify --stale`. Mesure : 12 unités vérifiées utilisaient déjà des symboles
+  portés d'unités inachevées (`error_macros`, `memory`, `math_funcs`, `ustring`) ; leur
+  preuve, périmée une fois, a été refaite. RULES §3-4, skill `port-unit`, ADR-0019 mis à
+  jour. Testé sur 5 cas (levée, attente maintenue, 3 refus).
+- **`core/math/vector2` et `vector2i` vérifiées** (`b0162cd4aa`) : `operator String()`
+  (`From<…> for String`), `slide` / `reflect` / `bounce` et leur message `MATH_CHECKS`
+  (ASCII, ADR-0027 ; l'espace manquante du C++ « …(3.0, 4.0)must be normalized. » est
+  conservée). L'oracle partagé compile désormais `ustring.cpp` (en premier : il vérifie
+  qu'`Array`, `Dictionary` et `Object` sont incomplets) ; les 166 goldens existants sont
+  inchangés, 19 nouveaux. Les tests C++ « Operators » et « Plane methods » sont portés en
+  entier. Mutations : 11/11. **38 unités vérifiées.**
+- Autres unités en attente examinées : `math_funcs` (`randomize` → `os`), `random_pcg`
+  (`os`, Variant), `local_vector` et `cowdata` (`reserve` → `print_string`, `os`) : rien à
+  lever avec l'ADR-0029.
+- **Pilote de l'ADR-0008, étape 1** (`3296f456fd`) : plan, questions, étapes et critères
+  dans `port/pilot/ADR-0008.md`. Disposition mesurée par un oracle (en-têtes seuls), dans
+  les deux précisions : `Variant` 24 / 40 octets (type `u32` à 0, données à 8), `ObjData`
+  (`ObjectID` à 0, pointeur à 8), `ObjectID` (39 bits de validateur, 24 de case, bit 63),
+  case d'ObjectDB 16 octets, `Callable` et `Signal` 16, `StringName` et `Ref<T>` 8. Accord
+  avec les tailles que publie `extension_api_dump.cpp`. `object_id` a gagné un test de
+  disposition (revérifiée).
+- Tests : 539 (défaut), 539 (double), 509 (sans fonctionnalités par défaut), 534 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008 (`port/pilot/ADR-0008.md`), étape 2 : un oracle qui exécute le
+     vrai `ObjectDB::add_instance` / `remove_instance` (`object.cpp` compilé, ce qui n'est
+     pas atteint en `abort()`) sur des suites aléatoires de créations et destructions ; un
+     prototype Rust (crate temporaire `rust/crates/gd-pilot-object`, sans marqueur
+     `@godot-unit`) qui produit les mêmes `ObjectID` et les mêmes erreurs ; tests de stress
+     multithread. Puis les étapes 3 à 7 du plan ; à la fin, soumettre l'ADR-0008 complétée
+     à l'utilisateur (il décide seul de l'accepter) ;
+  2. entre deux étapes du pilote, par la procédure `port-unit` : `core/math/color`
+     (attendue par `print_string`, `vector` et `ustring`), `core/os/thread`,
+     `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4}`, `core/version`,
+     `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités.

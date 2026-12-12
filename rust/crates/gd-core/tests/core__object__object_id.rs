@@ -84,3 +84,13 @@ fn comparisons_match_cpp() {
     }
     assert_eq!(k, exp.len());
 }
+
+/// Layout measured by the oracle core__variant__variant.cpp (pilot of ADR-0008): size,
+/// alignment and zero-constructibility of ObjectID.
+#[test]
+fn layout_matches_cpp() {
+    let v = value("layout");
+    assert_eq!(core::mem::size_of::<ObjectID>() as u64, as_u64(&v[0]));
+    assert_eq!(core::mem::align_of::<ObjectID>() as u64, as_u64(&v[1]));
+    assert_eq!(is_zero_constructible_v::<ObjectID>(), as_bool(&v[2]));
+}
