@@ -1,0 +1,9 @@
+{
+  "unit": "core/math/vector2",
+  "case": "plane_errors_f64",
+  "engine": "4.8.stable.double.custom_build",
+  "precision": "double",
+  "source": "cpp_standalone",
+  "defines": "-DREAL_T_IS_DOUBLE -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"slide"},{"t":"String","v":"Condition \"!p_normal.is_normalized()\" is true. Returning: Vector2()"},{"t":"String","v":"The normal Vector2 (3.0, 4.0)must be normalized."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"reflect"},{"t":"String","v":"Condition \"!p_normal.is_normalized()\" is true. Returning: Vector2()"},{"t":"String","v":"The normal Vector2 (0.5, -0.25)must be normalized."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"reflect"},{"t":"String","v":"Condition \"!p_normal.is_normalized()\" is true. Returning: Vector2()"},{"t":"String","v":"The normal Vector2 (nan, inf)must be normalized."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"slide"},{"t":"String","v":"Condition \"!p_normal.is_normalized()\" is true. Returning: Vector2()"},{"t":"String","v":"The normal Vector2 (0.0, 0.0)must be normalized."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"reflect"},{"t":"String","v":"Condition \"!p_normal.is_normalized()\" is true. Returning: Vector2()"},{"t":"String","v":"The normal Vector2 (1000000000000000019884624838656.0, -123.456)must be normalized."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"reflect"},{"t":"String","v":"Condition \"!p_normal.is_normalized()\" is true. Returning: Vector2()"},{"t":"String","v":"The normal Vector2 (0.1, 0.33333333333333)must be normalized."},{"t":"bool","v":false},{"t":"int","v":"0"}]}]}
+}

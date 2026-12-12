@@ -11,17 +11,16 @@
 //! warns use the `release_*` goldens; `dev_*`: `--features dev`.
 //!
 //! The doctest TEST_CASEs of tests/core/math/test_vector2.cpp are the `cpp_doctest_*` tests
-//! at the end of this file (`// @godot-test:`). Two of them wait for core/string/ustring
-//! (`@godot-wait` below): their checks that do not need String run now, in
-//! `doctest_operators_without_string` and `doctest_plane_methods_without_slide`.
+//! at the end of this file (`// @godot-test:`).
 // @godot-unit: core/math/vector2
 
 use gd_core::core_globals::CoreGlobals;
 use gd_core::error::error_macros::{ErrorHandlerList, ErrorHandlerType, add_error_handler};
 use gd_core::math::Math;
-use gd_core::math::math_defs::real_t;
+use gd_core::math::math_defs::{MATH_CHECKS, real_t};
 use gd_core::math::vector2::{Vector2, Vector2_Axis};
 use gd_core::math::vector2i::Vector2i;
+use gd_core::string::ustring::String as GString;
 use gd_core::templates::hashfuncs::{HashMapComparatorDefault, HashMapHasherDefault};
 use gd_core::typedefs::is_zero_constructible;
 use gd_parity::stream::{
@@ -124,6 +123,14 @@ fn put_v(o: &mut Out, v: Vector2) {
 fn put_vi(o: &mut Out, v: Vector2i) {
     o.put(v.x);
     o.put(v.y);
+}
+
+/// `size()`, then every character of the buffer (its terminating 0 included).
+fn put_str(o: &mut Out, s: &GString) {
+    o.put(s.size());
+    for &c in s.get_data_slice().iter().take(s.size().max(0) as usize) {
+        o.put(c);
+    }
 }
 
 /// `v2_case<N>`: one row per real_t tuple of `real_tuples::<real_t, N>()`.
@@ -258,6 +265,45 @@ fn warning_cases_match_cpp() {
     let _ = Vector2::new(0.0, 0.0).normalized(); // zero: no warning
     let g = golden(UNIT, &format!("{WARN}normalize_warning{REAL}"));
     assert_eq!(take_errors(), recs_of(&g["value"]));
+}
+
+#[test]
+fn plane_cases_match_cpp() {
+    // The MATH_CHECKS error of slide and reflect (bounce: -reflect) when the normal is not
+    // normalized: Vector2() is returned, the message prints the normal.
+    v2_case::<4>(&format!("{WARN}slide"), NAN_CLASS, |o, a| {
+        put_v(o, v(a, 0).slide(v(a, 2)))
+    });
+    v2_case::<4>(&format!("{WARN}reflect"), NAN_CLASS, |o, a| {
+        put_v(o, v(a, 0).reflect(v(a, 2)))
+    });
+    v2_case::<4>(&format!("{WARN}bounce"), NAN_CLASS, |o, a| {
+        put_v(o, v(a, 0).bounce(v(a, 2)))
+    });
+
+    install();
+    let _ = take_errors();
+    let nan = real_t::from_f64(f64::NAN);
+    let inf = real_t::from_f64(f64::INFINITY);
+    let p = vd(1.0, 2.0);
+    let _ = p.slide(vd(3.0, 4.0));
+    let _ = p.reflect(vd(0.5, -0.25));
+    let _ = p.bounce(Vector2::new(nan, inf));
+    let _ = p.slide(vd(-0.0, 1e-30));
+    let _ = p.reflect(vd(1e30, -123.456));
+    let _ = p.bounce(vd(0.1, 1.0 / 3.0));
+    let _ = p.slide(vd(0.0, 1.0)); // normalized: no error
+    let _ = p.reflect(vd(0.6, 0.8)); // normalized: no error
+    let g = golden(UNIT, &format!("{WARN}plane_errors{REAL}"));
+    assert_eq!(take_errors(), recs_of(&g["value"]));
+}
+
+#[test]
+fn to_string_matches_cpp() {
+    // operator String(): "(" + String::num_real(x, true) + ", " + String::num_real(y, true) + ")".
+    v2_case::<2>("to_string", NAN_CLASS, |o, a| {
+        put_str(o, &GString::from(v(a, 0)))
+    });
 }
 
 #[test]
@@ -796,12 +842,10 @@ fn cpp_doctest_normalization_methods() {
     );
 }
 
-// @godot-wait: [Vector2] Operators -- core/string/ustring : its last checks compare (String)Vector2 with literals
-/// The checks of the TEST_CASE "[Vector2] Operators" that do not need String (its `(String)`
-/// casts wait for core/string/ustring, `@godot-wait` above).
+// @godot-test: [Vector2] Operators
 #[test]
 #[allow(clippy::excessive_precision)]
-fn doctest_operators_without_string() {
+fn cpp_doctest_operators() {
     let decimal1 = vd(2.3, 4.9);
     let decimal2 = vd(1.2, 3.4);
     let power1 = vd(0.75, 1.5);
@@ -899,6 +943,30 @@ fn doctest_operators_without_string() {
         Vector2::from(Vector2i::new(1, 2)) == Vector2::new(1.0, 2.0),
         "Vector2 constructed from Vector2i should work as expected."
     );
+
+    assert!(
+        GString::from(decimal1) == c"(2.3, 4.9)",
+        "Vector2 cast to String should work as expected."
+    );
+    assert!(
+        GString::from(decimal2) == c"(1.2, 3.4)",
+        "Vector2 cast to String should work as expected."
+    );
+    assert!(
+        GString::from(vd(9.8, 9.9)) == c"(9.8, 9.9)",
+        "Vector2 cast to String should work as expected."
+    );
+    if cfg!(feature = "double-precision") {
+        assert!(
+            GString::from(vd(Math::PI, Math::TAU)) == c"(3.14159265358979, 6.28318530717959)",
+            "Vector2 cast to String should print the correct amount of digits for real_t = double."
+        );
+    } else {
+        assert!(
+            GString::from(vd(Math::PI, Math::TAU)) == c"(3.141593, 6.283185)",
+            "Vector2 cast to String should print the correct amount of digits for real_t = float."
+        );
+    }
 }
 
 // @godot-test: [Vector2] Other methods
@@ -994,17 +1062,34 @@ fn cpp_doctest_other_methods() {
     );
 }
 
-// @godot-wait: [Vector2] Plane methods -- core/string/ustring : bounce, reflect and slide wait for it (their MATH_CHECKS message prints the normal as a String)
-/// The checks of the TEST_CASE "[Vector2] Plane methods" on `project` and `plane_project`
-/// (its `bounce` / `reflect` / `slide` checks wait for core/string/ustring, `@godot-wait`
-/// above).
+// @godot-test: [Vector2] Plane methods
 #[test]
 #[allow(clippy::excessive_precision)]
-fn doctest_plane_methods_without_slide() {
+fn cpp_doctest_plane_methods() {
     let vector = vd(1.2, 3.4);
     let vector_y = Vector2::new(0.0, 1.0);
     let vector_normal = vd(0.95879811270838721622267, 0.2840883296913739899919);
     let p_d: real_t = r(99.1);
+    assert!(
+        vector.bounce(vector_y) == vd(1.2, -3.4),
+        "Vector2 bounce on a plane with normal of the Y axis should."
+    );
+    assert!(
+        vector
+            .bounce(vector_normal)
+            .is_equal_approx(vd(-2.85851197982345523329, 2.197477931904161412358)),
+        "Vector2 bounce with normal should return expected value."
+    );
+    assert!(
+        vector.reflect(vector_y) == vd(-1.2, 3.4),
+        "Vector2 reflect on a plane with normal of the Y axis should."
+    );
+    assert!(
+        vector
+            .reflect(vector_normal)
+            .is_equal_approx(vd(2.85851197982345523329, -2.197477931904161412358)),
+        "Vector2 reflect with normal should return expected value."
+    );
     assert!(
         vector.project(vector_y) == vd(0.0, 3.4),
         "Vector2 projected on the Y axis should only give the Y component."
@@ -1021,6 +1106,41 @@ fn doctest_plane_methods_without_slide() {
             .is_equal_approx(vd(94.187635516479631, 30.951892004882851)),
         "Vector2 plane_project should return expected value."
     );
+    assert!(
+        vector.slide(vector_y) == vd(1.2, 0.0),
+        "Vector2 slide on a plane with normal of the Y axis should set the Y to zero."
+    );
+    assert!(
+        vector
+            .slide(vector_normal)
+            .is_equal_approx(vd(-0.8292559899117276166456, 2.798738965952080706179)),
+        "Vector2 slide with normal should return expected value."
+    );
+    // There's probably a better way to test these ones?
+    if MATH_CHECKS {
+        use std::sync::atomic::Ordering;
+        let vector_non_normal = vd(5.4, 1.6);
+        CoreGlobals::print_error_enabled.store(false, Ordering::Relaxed); // ERR_PRINT_OFF
+        assert!(
+            vector
+                .bounce(vector_non_normal)
+                .is_equal_approx(Vector2::default()),
+            "Vector2 bounce should return empty Vector2 with non-normalized input."
+        );
+        assert!(
+            vector
+                .reflect(vector_non_normal)
+                .is_equal_approx(Vector2::default()),
+            "Vector2 reflect should return empty Vector2 with non-normalized input."
+        );
+        assert!(
+            vector
+                .slide(vector_non_normal)
+                .is_equal_approx(Vector2::default()),
+            "Vector2 slide should return empty Vector2 with non-normalized input."
+        );
+        CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
+    }
 }
 
 // @godot-test: [Vector2] Rounding methods

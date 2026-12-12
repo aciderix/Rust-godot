@@ -17,9 +17,11 @@
 //!   `partial_cmp` is the order they define.
 //! - `HashMapHasherDefault` hashes a `Vector2` with `hash()`, `HashMapComparatorDefault`
 //!   compares it with `is_same()`, as the C++ specializations select (ADR-0014 §4).
-//! - `operator String()` and the three functions whose `MATH_CHECKS` error message prints
-//!   the normal with it (`slide`, `reflect`, `bounce`) wait for `core/string/ustring`
-//!   (ADR-0019).
+//! - `operator String()` is `From<Vector2> for String`. It and the `MATH_CHECKS` message of
+//!   `slide` / `reflect` (and `bounce`, `-reflect`) call covered symbols of
+//!   `core/string/ustring`, a unit that is not finished (ADR-0029); the message holds ASCII
+//!   characters only, so its `utf8()` conversion for the error output cannot report anything
+//!   (ADR-0027, `ErrorText`).
 // @godot-unit: core/math/vector2
 
 use crate::error::error_macros::{
@@ -29,6 +31,7 @@ use crate::math::Math;
 use crate::math::math_defs::{CMP_EPSILON, MATH_CHECKS, UNIT_EPSILON, real_t};
 use crate::math::math_funcs::_cpp_trunc_to_i32;
 use crate::math::vector2i::Vector2i;
+use crate::string::ustring::String;
 use crate::templates::hashfuncs::{HASH_MURMUR3_SEED, hash_fmix32, hash_murmur3_one_real};
 use crate::typedefs::{CLAMP, MAX, MIN, SIGN, is_zero_constructible, unlikely};
 use core::cmp::Ordering;
@@ -441,9 +444,42 @@ impl Vector2 {
         }
     }
 
-    // @godot-wait: Vector2::slide(const Vector2 &) const -- core/string/ustring : the MATH_CHECKS error message prints p_normal.operator String()
-    // @godot-wait: Vector2::bounce(const Vector2 &) const -- core/string/ustring : -reflect(p_normal), whose MATH_CHECKS message prints p_normal.operator String()
-    // @godot-wait: Vector2::reflect(const Vector2 &) const -- core/string/ustring : the MATH_CHECKS error message prints p_normal.operator String()
+    /// The component of the vector along the plane of normal `p_normal`:
+    /// `*this - p_normal * dot(p_normal)`. Under `MATH_CHECKS`, an error and `(0, 0)` when
+    /// `p_normal` is not normalized (the message prints it, without a space before "must",
+    /// as in C++).
+    // @godot-symbol: Vector2::slide(const Vector2 &) const
+    pub fn slide(self, normal: Vector2) -> Vector2 {
+        if MATH_CHECKS {
+            crate::err_fail_cond_v_msg!(
+                !normal.is_normalized() => "!p_normal.is_normalized()",
+                Vector2::default() => "Vector2()",
+                plane_message(normal)
+            );
+        }
+        self - normal * self.dot(normal)
+    }
+
+    /// `-reflect(p_normal)` (so `(-0, -0)` when `reflect` fails).
+    // @godot-symbol: Vector2::bounce(const Vector2 &) const
+    pub fn bounce(self, normal: Vector2) -> Vector2 {
+        -self.reflect(normal)
+    }
+
+    /// The reflection across the plane of normal `p_normal`:
+    /// `2.0f * p_normal * dot(p_normal) - *this`. Under `MATH_CHECKS`, an error and `(0, 0)`
+    /// when `p_normal` is not normalized (the message of [`Vector2::slide`]).
+    // @godot-symbol: Vector2::reflect(const Vector2 &) const
+    pub fn reflect(self, normal: Vector2) -> Vector2 {
+        if MATH_CHECKS {
+            crate::err_fail_cond_v_msg!(
+                !normal.is_normalized() => "!p_normal.is_normalized()",
+                Vector2::default() => "Vector2()",
+                plane_message(normal)
+            );
+        }
+        2.0f32 * normal * self.dot(normal) - self
+    }
 
     /// `Math::is_equal_approx` of each component.
     // @godot-symbol: Vector2::is_equal_approx(const Vector2 &) const
@@ -558,8 +594,6 @@ impl Vector2 {
         self.width() / self.height()
     }
 
-    // @godot-wait: Vector2::operator String() const -- core/string/ustring : "(" + String::num_real(x, true) + ", " + String::num_real(y, true) + ")"
-
     /// `hash_murmur3_one_real` of `x` (default seed) then `y`, finalized by `hash_fmix32`
     /// (±0.0 and every NaN hash the same, see `hash_murmur3_one_real`).
     // @godot-symbol: Vector2::hash() const
@@ -577,6 +611,35 @@ impl Default for Vector2 {
     #[inline(always)]
     fn default() -> Self {
         Vector2 { x: 0.0, y: 0.0 }
+    }
+}
+
+/// `String::num_real(real_t, bool)`: the `float` overload, or the `double` one in double
+/// precision (the overload that the C++ selects for `real_t`).
+#[inline(always)]
+fn num_real(num: real_t, trailing: bool) -> String {
+    #[cfg(not(feature = "double-precision"))]
+    {
+        String::num_real_f32(num, trailing)
+    }
+    #[cfg(feature = "double-precision")]
+    {
+        String::num_real(num, trailing)
+    }
+}
+
+/// The `MATH_CHECKS` message of `slide` and `reflect`:
+/// `"The normal Vector2 " + p_normal.operator String() + "must be normalized."`.
+fn plane_message(normal: Vector2) -> String {
+    &(c"The normal Vector2 " + &String::from(normal)) + c"must be normalized."
+}
+
+/// `operator String() const`: `"(" + String::num_real(x, true) + ", " +
+/// String::num_real(y, true) + ")"`.
+impl From<Vector2> for String {
+    // @godot-symbol: Vector2::operator String() const
+    fn from(v: Vector2) -> String {
+        &(&(&(c"(" + &num_real(v.x, true)) + c", ") + &num_real(v.y, true)) + c")"
     }
 }
 

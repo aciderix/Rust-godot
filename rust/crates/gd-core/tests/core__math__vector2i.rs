@@ -17,6 +17,7 @@ use gd_core::math::Math;
 use gd_core::math::math_defs::real_t;
 use gd_core::math::vector2::Vector2;
 use gd_core::math::vector2i::{Vector2i, Vector2i_Axis};
+use gd_core::string::ustring::String as GString;
 use gd_core::templates::hashfuncs::{HashMapComparatorDefault, HashMapHasherDefault};
 use gd_core::typedefs::is_zero_constructible;
 use gd_parity::stream::{I32, I32_EDGE, I64, Out, i32_tuples, pool_d, pool_f, rnd_i32, tuples};
@@ -104,6 +105,14 @@ fn recs_of(v: &Value) -> Vec<String> {
 
 // --- streams --------------------------------------------------------------------------------
 
+/// `size()`, then every character of the buffer (its terminating 0 included).
+fn put_str(o: &mut Out, s: &GString) {
+    o.put(s.size());
+    for &c in s.get_data_slice().iter().take(s.size().max(0) as usize) {
+        o.put(c);
+    }
+}
+
 fn put_vi(o: &mut Out, v: Vector2i) {
     o.put(v.x);
     o.put(v.y);
@@ -155,6 +164,8 @@ fn one_vector_cases_match_cpp() {
     v2i_case::<2>("abs", |o, a| put_vi(o, v(a, 0).abs()));
     v2i_case::<2>("sign", |o, a| put_vi(o, v(a, 0).sign()));
     v2i_case::<2>("neg", |o, a| put_vi(o, -v(a, 0)));
+    // operator String(): "(" + itos(x) + ", " + itos(y) + ")".
+    v2i_case::<2>("to_string", |o, a| put_str(o, &GString::from(v(a, 0))));
     v2i_case::<2>("axis_index", |o, a| {
         let w = v(a, 0);
         o.put(w.min_axis_index().0 as i64);

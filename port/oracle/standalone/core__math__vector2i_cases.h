@@ -1,5 +1,5 @@
 // Cases of the standalone oracles core__math__vector2i{,.double}.cpp (not an oracle program
-// itself): every Vector2i member and operator that does not need String, on the inputs of
+// itself): every Vector2i member and operator, on the inputs of
 // port_oracle_stream.h. The integer cases come from the single-precision build; the cases
 // that produce real_t (aspect, operator Vector2) come from both builds (_f32 / _f64).
 // Mirrored by rust/crates/gd-core/tests/core__math__vector2i.rs.
@@ -47,6 +47,8 @@ static void v2i_scalar_case(const char *p_name, const std::vector<S> &p_scalars,
 	v2i_case<2>("abs", [](Out &o, const auto &a) { put_vi(o, V(a[0], a[1]).abs()); });
 	v2i_case<2>("sign", [](Out &o, const auto &a) { put_vi(o, V(a[0], a[1]).sign()); });
 	v2i_case<2>("neg", [](Out &o, const auto &a) { put_vi(o, -V(a[0], a[1])); });
+	// operator String(): "(" + itos(x) + ", " + itos(y) + ")".
+	v2i_case<2>("to_string", [](Out &o, const auto &a) { put_str(o, (String)V(a[0], a[1])); });
 	v2i_case<2>("axis_index", [](Out &o, const auto &a) {
 		V v(a[0], a[1]);
 		o.put((int64_t)v.min_axis_index());

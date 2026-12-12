@@ -25,6 +25,7 @@ use crate::math::Math;
 use crate::math::math_defs::real_t;
 use crate::math::math_funcs::_cpp_trunc_to_i32;
 use crate::math::vector2::Vector2;
+use crate::string::ustring::{String, itos};
 use crate::templates::hashfuncs::{HASH_MURMUR3_SEED, hash_fmix32, hash_murmur3_one_32};
 use crate::typedefs::{CLAMP, MAX, MIN, SIGN, is_zero_constructible, unlikely};
 use core::cmp::Ordering;
@@ -263,8 +264,6 @@ impl Vector2i {
         )
     }
 
-    // @godot-wait: Vector2i::operator String() const -- core/string/ustring : "(" + itos(x) + ", " + itos(y) + ")"
-
     /// `hash_murmur3_one_32` of `x` (default seed) then `y`, finalized by `hash_fmix32`.
     // @godot-symbol: Vector2i::hash() const
     #[inline]
@@ -281,6 +280,15 @@ impl Default for Vector2i {
     #[inline(always)]
     fn default() -> Self {
         Vector2i { x: 0, y: 0 }
+    }
+}
+
+/// `operator String() const`: `"(" + itos(x) + ", " + itos(y) + ")"` (covered symbols of
+/// `core/string/ustring`, a unit that is not finished: ADR-0029).
+impl From<Vector2i> for String {
+    // @godot-symbol: Vector2i::operator String() const
+    fn from(v: Vector2i) -> String {
+        &(&(&(c"(" + &itos(v.x as i64)) + c", ") + &itos(v.y as i64)) + c")"
     }
 }
 

@@ -4,14 +4,20 @@
 // vector2.cpp, vector2i.cpp, math_funcs.cpp (Math::snapped), hashfuncs.cpp
 // (hash_murmur3_one_float/double), random_pcg.cpp and thirdparty/misc/pcg.cpp
 // (math_funcs.cpp's `static RandomPCG default_rand`) are compiled into the program
-// unchanged. The functions that need String (operator String(), and
-// slide / reflect / bounce, whose MATH_CHECKS message prints the normal with it) and
-// RandomPCG's OS / Vector users are never called: with -ffunction-sections
-// -Wl,--gc-sections the linker drops them, so the engine objects they need are not
-// required.
+// unchanged, and so are ustring.cpp, memory.cpp and char_range.cpp for operator String()
+// and the MATH_CHECKS messages of slide / reflect / bounce (ADR-0029). RandomPCG's OS /
+// Vector users and the String functions that reach units that are not ported (Variant,
+// StringName, TranslationServer…) are never called: with -ffunction-sections
+// -Wl,--gc-sections the linker drops them; what it still references is defined below as
+// abort().
 #pragma once
 
 #include "port_oracle_stream.h"
+
+// First: ustring.cpp asserts that Array, Dictionary and Object are still incomplete.
+#include "core/os/memory.cpp"
+#include "core/string/char_range.cpp"
+#include "core/string/ustring.cpp"
 
 #include "core/math/math_funcs.cpp"
 #include "core/math/random_pcg.cpp"
@@ -20,6 +26,10 @@
 #include "core/templates/hashfuncs.cpp"
 #include "thirdparty/misc/pcg.cpp"
 
+#include "core/object/ref_counted.h"
+#include "core/string/translation_server.h"
+
+#include <string>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -47,6 +57,37 @@ void _err_print_error(const char *p_function, const char *, int, const char *p_e
 void _err_print_error(const char *p_function, const char *, int, const char *p_error, const char *p_message, bool p_editor_notify, ErrorHandlerType p_type) {
 	error_count++;
 	calls.push_back(enc_list({ enc_string(p_function), enc_string(p_error), enc_string(p_message), enc_bool(p_editor_notify), enc_int(p_type) }));
+}
+// The text of core/error/error_macros.cpp.
+void _err_print_index_error(const char *p_function, const char *p_file, int p_line, int64_t p_index, int64_t p_size, const char *p_index_str, const char *p_size_str, const char *p_message, bool p_editor_notify, bool p_fatal) {
+	std::string err = std::string(p_fatal ? "FATAL: " : "") + "Index " + p_index_str + " = " + std::to_string(p_index) + " is out of bounds (" + p_size_str + " = " + std::to_string(p_size) + ").";
+	_err_print_error(p_function, p_file, p_line, err.c_str(), p_message, p_editor_notify, ERR_HANDLER_ERROR);
+}
+
+// --- code of units that are not ported, referenced by ustring.cpp: never reached ---------
+
+void print_error(const String &) { abort(); }
+bool is_print_verbose_enabled() { abort(); }
+void StringName::unref() { abort(); }
+StringName::StringName(const String &, bool) { abort(); }
+void Variant::_clear_internal() { abort(); }
+Variant::operator int() const { abort(); }
+Variant::operator String() const { abort(); }
+Variant::operator int64_t() const { abort(); }
+Variant::operator double() const { abort(); }
+Variant::operator char32_t() const { abort(); }
+Variant::operator Vector4() const { abort(); }
+Variant::Variant(uint32_t) { abort(); }
+Variant::Variant(const String &) { abort(); }
+bool predelete_handler(Object *) { abort(); }
+bool RefCounted::reference() { abort(); }
+bool RefCounted::unreference() { abort(); }
+StringName TranslationServer::translate(const StringName &, const StringName &) const { abort(); }
+StringName TranslationDomain::translate(const StringName &, const StringName &) const { abort(); }
+
+// The String overloads print p_message.utf8() (error_macros.cpp).
+void _err_print_error(const char *p_function, const char *p_file, int p_line, const char *p_error, const String &p_message, bool p_editor_notify, ErrorHandlerType p_type) {
+	_err_print_error(p_function, p_file, p_line, p_error, p_message.utf8().get_data(), p_editor_notify, p_type);
 }
 // A DEV_ASSERT flushes just before its trap: a child sends its records then.
 void _err_flush_stdout() {
@@ -114,6 +155,14 @@ static inline void put_v(Out &o, const Vector2 &p_v) {
 static inline void put_vi(Out &o, const Vector2i &p_v) {
 	o.put(p_v.x);
 	o.put(p_v.y);
+}
+
+// size(), then every character of the buffer (its terminating 0 included).
+static inline void put_str(Out &o, const String &p_s) {
+	o.i(p_s.size());
+	for (int i = 0; i < p_s.size(); i++) {
+		o.u(p_s.ptr()[i]);
+	}
 }
 
 static inline Val real_bits(real_t p_v) {

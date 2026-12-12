@@ -1,6 +1,6 @@
 // Cases of the standalone oracles core__math__vector2{,.double}.cpp (not an oracle program
-// itself): every Vector2 member and operator that does not need String, on the inputs of
-// port_oracle_stream.h, in real_t of the build (case names end in _f32 or _f64).
+// itself): every Vector2 member and operator, on the inputs of port_oracle_stream.h, in
+// real_t of the build (case names end in _f32 or _f64).
 // Mirrored by rust/crates/gd-core/tests/core__math__vector2.rs.
 #pragma once
 
@@ -53,6 +53,23 @@ static void v2_scalar_case(const char *p_name, const std::vector<S> &p_scalars, 
 		(void)V(0, 0).direction_to(V(INFINITY, 0));
 		(void)V(0, 0).normalized(); // zero: no warning
 		write(U2, (p_prefix + "normalize_warning" + real_suffix()).c_str(), take_calls());
+	}
+	// The MATH_CHECKS error of slide and reflect (bounce: -reflect) when the normal is not
+	// normalized: Vector2() is returned, the message prints the normal.
+	v2_case<4>((p_prefix + "slide").c_str(), [](Out &o, const auto &a) { put_v(o, V(a[0], a[1]).slide(V(a[2], a[3]))); });
+	v2_case<4>((p_prefix + "reflect").c_str(), [](Out &o, const auto &a) { put_v(o, V(a[0], a[1]).reflect(V(a[2], a[3]))); });
+	v2_case<4>((p_prefix + "bounce").c_str(), [](Out &o, const auto &a) { put_v(o, V(a[0], a[1]).bounce(V(a[2], a[3]))); });
+	{
+		(void)take_calls();
+		(void)V(1, 2).slide(V(3, 4));
+		(void)V(1, 2).reflect(V(0.5, -0.25));
+		(void)V(1, 2).bounce(V(NAN, INFINITY));
+		(void)V(1, 2).slide(V(-0.0, 1e-30));
+		(void)V(1, 2).reflect(V(1e30, -123.456));
+		(void)V(1, 2).bounce(V(0.1, 1.0 / 3.0));
+		(void)V(1, 2).slide(V(0, 1)); // normalized: no error
+		(void)V(1, 2).reflect(V(0.6, 0.8)); // normalized: no error
+		write(U2, (p_prefix + "plane_errors" + real_suffix()).c_str(), take_calls());
 	}
 }
 
@@ -205,6 +222,9 @@ static void v2_scalar_case(const char *p_name, const std::vector<S> &p_scalars, 
 	v2_case<12>("cubic_interpolate_in_time", [](Out &o, const auto &a) {
 		put_v(o, V(a[0], a[1]).cubic_interpolate_in_time(V(a[2], a[3]), V(a[4], a[5]), V(a[6], a[7]), a[8], a[9], a[10], a[11]));
 	});
+
+	// --- operator String(): "(" + String::num_real(x, true) + ", " + String::num_real(y, true) + ")" ---
+	v2_case<2>("to_string", [](Out &o, const auto &a) { put_str(o, (String)V(a[0], a[1])); });
 
 	// --- scalar * vector: each overload converts its scalar to real_t ---
 	v2_scalar_case("smul_float", pool_f(), [](Out &o, float s, const V &v) { put_v(o, s * v); });

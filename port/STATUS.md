@@ -7,21 +7,21 @@
 - Inventory: **2658 units**, **1,467,205 LOC** (non-blank, excl. thirdparty), 173 components, 1385 C++ TEST_CASEs, 703 GDScript script tests, 1112 documented classes (25,277 API items)
 - Thirdparty: 69 libraries, 2,799,691 LOC (see `port/THIRDPARTY.md`)
 
-## Overall: 1.00% verified (by LOC)
+## Overall: 1.05% verified (by LOC)
 
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2611 | 1,442,003 |
 | claimed | 0 | 0 |
-| in_progress | 11 | 10,517 |
+| in_progress | 9 | 9,778 |
 | ported | 0 | 0 |
-| verified | 36 | 14,685 |
+| verified | 38 | 15,424 |
 
 ## By layer
 
 | layer | units | LOC | verified LOC | progress |
 |---|---:|---:|---:|---|
-| core | 270 | 151,143 | 14,685 | `██░░░░░░░░░░░░░░░░░░` 9.7% |
+| core | 270 | 151,143 | 15,424 | `██░░░░░░░░░░░░░░░░░░` 10.2% |
 | servers | 361 | 175,855 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | scene | 370 | 277,750 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | modules | 580 | 256,195 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
@@ -37,8 +37,6 @@
 | `core/error/error_macros` | in_progress |  | 4 | 0 | waiting for core/config/project_settings, core/object/object, core/object/script_language, core/os/os, core/string/print_string, core/string/ustring |
 | `core/math/math_funcs` | in_progress |  | 1 | 0 | waiting for core/math/random_pcg |
 | `core/math/random_pcg` | in_progress |  | 2 | 0 | waiting for core/os/os, core/string/ustring, core/templates/vector, core/variant/variant |
-| `core/math/vector2` | in_progress |  | 4 | 2 | waiting for core/string/ustring |
-| `core/math/vector2i` | in_progress |  | 1 | 0 | waiting for core/string/ustring |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/print_string` | in_progress |  | 18 | 0 | waiting for core/math/color, core/os/os, core/string/ustring, core/variant/variant |
 | `core/string/ustring` | in_progress |  | 83 | 58 | waiting for core/crypto/crypto_core, core/error/error_macros, core/io/ip_address, core/math/color, core/os/os, core/string/print_string, core/string/translation_server, core/templates/cowdata, core/variant/variant |
@@ -46,9 +44,9 @@
 | `core/templates/local_vector` | in_progress |  | 1 | 1 | waiting for core/os/os, core/string/print_string |
 | `core/templates/vector` | in_progress |  | 2 | 2 | waiting for core/error/error_macros, core/math/color, core/math/vector3, core/math/vector4, core/os/os, core/string/print_string, core/string/ustring, core/templates/cowdata, core/variant/variant |
 
-## Verified units (36)
+## Verified units (38)
 
-`core/core_globals`, `core/error/error_list`, `core/input/input_enums`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/object/object_id`, `core/os/condition_variable`, `core/os/mutex`, `core/os/process_id`, `core/os/rw_lock`, `core/os/safe_binary_mutex`, `core/os/semaphore`, `core/os/thread_safe`, `core/os/time_enums`, `core/string/alt_codes`, `core/string/char_range`, `core/string/char_utils`, `core/string/locales`, `core/string/ucaps`, `core/templates/bit_field`, `core/templates/hashfuncs`, `core/templates/iterable`, `core/templates/list`, `core/templates/pair`, `core/templates/pass_func`, `core/templates/rb_map`, `core/templates/rb_set`, `core/templates/rid`, `core/templates/safe_refcount`, `core/templates/self_list`, `core/templates/sort_array`, `core/templates/sort_list`, `core/templates/span`, `core/templates/tuple`, `core/typedefs`, `core/variant/variant_deep_duplicate`
+`core/core_globals`, `core/error/error_list`, `core/input/input_enums`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/math/vector2`, `core/math/vector2i`, `core/object/object_id`, `core/os/condition_variable`, `core/os/mutex`, `core/os/process_id`, `core/os/rw_lock`, `core/os/safe_binary_mutex`, `core/os/semaphore`, `core/os/thread_safe`, `core/os/time_enums`, `core/string/alt_codes`, `core/string/char_range`, `core/string/char_utils`, `core/string/locales`, `core/string/ucaps`, `core/templates/bit_field`, `core/templates/hashfuncs`, `core/templates/iterable`, `core/templates/list`, `core/templates/pair`, `core/templates/pass_func`, `core/templates/rb_map`, `core/templates/rb_set`, `core/templates/rid`, `core/templates/safe_refcount`, `core/templates/self_list`, `core/templates/sort_array`, `core/templates/sort_list`, `core/templates/span`, `core/templates/tuple`, `core/typedefs`, `core/variant/variant_deep_duplicate`
 
 ## Held back until a decision (`port/gates.toml`, ADR-0021)
 
@@ -56,7 +54,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (493 units; first 25 by wave)
+## Ready to start now (496 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -94,7 +92,7 @@ Wave = topological level in the porting graph (0 = no dependency). Work goes lay
 | layer | wave | units | LOC | verified |
 |---|---:|---:|---:|---:|
 | core | 0 | 36 | 7,629 | 70.8% |
-| core | 1 | 163 | 100,179 | 5.4% |
+| core | 1 | 163 | 100,179 | 6.2% |
 | core | 2 | 49 | 29,058 | 13.2% |
 | core | 3 | 12 | 10,834 | 0.0% |
 | core | 4 | 6 | 2,001 | 0.0% |

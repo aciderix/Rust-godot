@@ -1,0 +1,32 @@
+{
+ "covers_unported_deps": [
+  "core/error/error_macros",
+  "core/math/math_funcs",
+  "core/string/ustring"
+ ],
+ "cpp_tests_mapped": [
+  "[Vector2] Angle methods",
+  "[Vector2] Axis methods",
+  "[Vector2] Constructor methods",
+  "[Vector2] Finite number checks",
+  "[Vector2] Interpolation methods",
+  "[Vector2] Length methods",
+  "[Vector2] Limiting methods",
+  "[Vector2] Linear algebra methods",
+  "[Vector2] Normalization methods",
+  "[Vector2] Operators",
+  "[Vector2] Other methods",
+  "[Vector2] Plane methods",
+  "[Vector2] Rounding methods",
+  "`)."
+ ],
+ "date": "2026-12-12T22:36:40+00:00",
+ "failed": 0,
+ "hash": "c10b93203c8d2bca54c632a977dcc18349389a0d099a813f87638482238e55ef",
+ "passed": 24,
+ "repo_commit": "b6d680a28075edbb76cdc961e592f1c926b20212",
+ "test_files": [
+  "rust/crates/gd-core/tests/core__math__vector2.rs"
+ ],
+ "unit": "core/math/vector2"
+}
