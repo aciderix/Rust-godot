@@ -1,10 +1,13 @@
 {
+ "covers_unported_deps": [
+  "core/os/memory"
+ ],
  "cpp_tests_mapped": [],
- "date": "2026-12-12T11:32:20+00:00",
+ "date": "2026-12-12T22:24:27+00:00",
  "failed": 0,
- "hash": "65488d55671a2c5b33cf537feeaf56255db79de2e8fe02d65b9fc7582f33edb7",
+ "hash": "aad66b773346a3b62fec9c533748ce8e7437e2c370be0988df4afdeeb7772ad1",
  "passed": 10,
- "repo_commit": "9fbd3603cdb49436b8e215645dea406a08e14479",
+ "repo_commit": "ccccfb2edcc90a64431e55fef5cb3066d4f9084c",
  "test_files": [
   "rust/crates/gd-core/tests/core__templates__rb_set.rs"
  ],

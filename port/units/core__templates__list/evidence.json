@@ -1,4 +1,8 @@
 {
+ "covers_unported_deps": [
+  "core/error/error_macros",
+  "core/os/memory"
+ ],
  "cpp_tests_mapped": [
   "[List] Clear",
   "[List] Element erase",
@@ -30,11 +34,11 @@
   "[List] Swap middle adjacent pair",
   "`), check for check. Their element type is not under test: `List<String>`"
  ],
- "date": "2026-12-12T11:32:17+00:00",
+ "date": "2026-12-12T22:24:26+00:00",
  "failed": 0,
- "hash": "58c9faff2a4062d21b2dd5eca1a87539bb05f67516f5a3bb2256c4fef96ecf22",
+ "hash": "7545ecf68a940a458c7df27c244abb526e4b0d3cd2ca3e563dad74dc042f702b",
  "passed": 37,
- "repo_commit": "9fbd3603cdb49436b8e215645dea406a08e14479",
+ "repo_commit": "ccccfb2edcc90a64431e55fef5cb3066d4f9084c",
  "test_files": [
   "rust/crates/gd-core/tests/core__templates__list.rs"
  ],

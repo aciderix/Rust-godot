@@ -1,10 +1,13 @@
 {
+ "covers_unported_deps": [
+  "core/error/error_macros"
+ ],
  "cpp_tests_mapped": [],
- "date": "2026-12-12T11:32:22+00:00",
+ "date": "2026-12-12T22:24:27+00:00",
  "failed": 0,
- "hash": "a5260e3c43642f59164f10d6f5c13da3fc90aeca0583373092d5cf37ca61280a",
+ "hash": "d34e111ae70e9ae5ae1af6db1c6369a4adda0175c385c2749622afab6965b72a",
  "passed": 9,
- "repo_commit": "9fbd3603cdb49436b8e215645dea406a08e14479",
+ "repo_commit": "ccccfb2edcc90a64431e55fef5cb3066d4f9084c",
  "test_files": [
   "rust/crates/gd-core/tests/core__templates__safe_refcount.rs"
  ],

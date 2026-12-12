@@ -22,7 +22,11 @@ réserve pas : `claim` la refuse, et `--override-gate` est réservé à ce pilot
 Si l'unité appartient à un cycle (`impl_cycle`) et que son C++ appelle une unité
 ultérieure du cycle pas encore portée, ce qui en dépend ne se porte pas encore : chaque
 symbole ou `TEST_CASE` concerné est déclaré `// @godot-wait: <id> -- <unité>[, …]`
-(ADR-0019). L'unité reste `in_progress` ; quand tout ce qui lui manque est ainsi déclaré,
+(ADR-0019). Nommer, quand on les connaît, les symboles appelés de l'unité attendue :
+`<unité>{<symbole>; <symbole>}` ; l'attente est levée dès qu'ils sont couverts, sans
+attendre toute l'unité (ADR-0029). Un symbole couvert d'une unité inachevée s'appelle
+directement ; la preuve de l'unité couvre alors aussi les fichiers des unités non portées
+de son cycle dont elle dépend (ADR-0029). L'unité reste `in_progress` ; quand tout ce qui lui manque est ainsi déclaré,
 elle est « en attente » et ses dépendants du cycle peuvent démarrer. La libérer
 (`release`) : la reprise est décrite dans le code. **Ne pas stubber**, sauf pour
 reproduire la branche que le C++ exécute lui-même quand la partie attendue est absente
@@ -53,7 +57,8 @@ python3 port/oracle/run.py --cpp-tests "[<Tag>]*"   # confirme que les tests C++
 - Même algorithme, même ordre d'opérations, mêmes messages d'erreur. Pas d'« amélioration »
   observable (RULES §2). Commenter `SAFETY:` chaque bloc `unsafe`.
 - Dépendance vers une couche plus haute → point d'extension (ADR-0004).
-- Dépendance vers une unité ultérieure du même cycle → `@godot-wait` (ADR-0019) ;
+- Dépendance vers une unité ultérieure du même cycle → `@godot-wait` (ADR-0019), au niveau
+  des symboles appelés quand on les connaît (ADR-0029) ;
   `port.py coverage <unit>` montre ce qui attend quoi et si l'unité est « en attente ».
 
 ## 5. Tests

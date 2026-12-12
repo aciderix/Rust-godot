@@ -2,6 +2,10 @@
 
 Statut : Accepté (2026-12-09, décision de l'utilisateur sur recommandation)
 
+Modifiée par ADR-0029 (2026-12-12) : une attente peut nommer les symboles attendus
+(`<unité>{<symbole>; …}`) et se lève dès qu'ils sont couverts ; la preuve d'une unité
+couvre aussi les unités non portées de son cycle dont elle dépend.
+
 ## Contexte
 À l'intérieur d'un cycle d'implémentation, on avance dans l'ordre des en-têtes
 (`iface_depth`, ROADMAP §2–3). Mais les `.cpp` appellent souvent des unités placées plus

@@ -1,10 +1,13 @@
 {
+ "covers_unported_deps": [
+  "core/math/math_funcs"
+ ],
  "cpp_tests_mapped": [],
- "date": "2026-12-12T11:32:15+00:00",
+ "date": "2026-12-12T22:24:26+00:00",
  "failed": 0,
- "hash": "e8091ad8cf3eca1e7b57f01553d5a50724aaa8048dcfad4a06c6a125325ffcf5",
+ "hash": "bddf645c6d76eda5ef720a167a0ca23f37a3515e7da383089a32ba21191f7a68",
  "passed": 11,
- "repo_commit": "9fbd3603cdb49436b8e215645dea406a08e14479",
+ "repo_commit": "ccccfb2edcc90a64431e55fef5cb3066d4f9084c",
  "test_files": [
   "rust/crates/gd-core/tests/core__templates__hashfuncs.rs"
  ],

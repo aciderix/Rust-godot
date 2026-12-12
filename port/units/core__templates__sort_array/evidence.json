@@ -1,4 +1,7 @@
 {
+ "covers_unported_deps": [
+  "core/error/error_macros"
+ ],
  "cpp_tests_mapped": [
   "[SortArray] Nth Element Pyramid",
   "[SortArray] Nth Element Random",
@@ -11,11 +14,11 @@
   "[SortArray] Sort Sawtooth",
   "[SortArray] Sort Sorted"
  ],
- "date": "2026-12-12T12:14:44+00:00",
+ "date": "2026-12-12T22:24:28+00:00",
  "failed": 0,
- "hash": "d4d0d5904364cddd31aa271a2e0970544b0ecf57209081074165d80678f8d92d",
+ "hash": "cfe1a50032a02bdfcf8ffd7123cfdee35e14d370e81af8dda5f16311efaf2199",
  "passed": 19,
- "repo_commit": "aea35721f8e853e6e923d3ae450508a1e902644c",
+ "repo_commit": "ccccfb2edcc90a64431e55fef5cb3066d4f9084c",
  "test_files": [
   "rust/crates/gd-core/tests/core__templates__sort_array.rs"
  ],

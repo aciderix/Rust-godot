@@ -72,7 +72,8 @@ compatible avec les projets existants.
 - Chaque `TEST_CASE` C++ de l'unité est porté dans le fichier de test de l'unité avec
   `// @godot-test: <nom exact du TEST_CASE>` et **tous** ses `SUBCASE`/`CHECK`.
 - Un symbole (ou `TEST_CASE`) qui ne peut pas encore être porté parce que son C++ appelle
-  une unité ultérieure du même cycle : `// @godot-wait: <id> -- <unité>[, …]` ; un stub
+  une unité ultérieure du même cycle : `// @godot-wait: <id> -- <unité>[, …]`, ou
+  `<unité>{<symbole>; …}` pour n'attendre que les symboles appelés (ADR-0029) ; un stub
   provisoire nomme aussi ce qu'il attend : `// @godot-stub: <unité> -- <explication>`
   (ADR-0019). Ni l'un ni l'autre ne compte comme porté.
 - Nommage : ADR-0005 (mécanique, pas de créativité).
@@ -86,7 +87,7 @@ compatible avec les projets existants.
 | `claimed` | `port/claims/<slug>.toml` existe (réservation, commitée et poussée) |
 | `in_progress` | du Rust porte `@godot-unit` mais la checklist n'est pas couverte |
 | `ported` | 100 % des symboles couverts, 100 % des `TEST_CASE` C++ mappés, 0 placeholder |
-| `verified` | `ported` + `port/units/<slug>/evidence.json` frais (hash = sources Rust + checklist + goldens actuels), ≥ 1 test, 0 échec |
+| `verified` | `ported` + `port/units/<slug>/evidence.json` frais (hash = sources Rust + checklist + goldens actuels, et sources des unités non portées de son cycle dont elle dépend, ADR-0029), ≥ 1 test, 0 échec |
 
 Toute modification ultérieure du Rust, de la checklist ou des goldens **invalide
 automatiquement** la preuve : l'unité retombe en `ported` jusqu'au prochain `verify`.
@@ -94,7 +95,8 @@ automatiquement** la preuve : l'unité retombe en `ported` jusqu'au prochain `ve
 Une unité `in_progress` est dite **en attente** (qualificatif calculé, ADR-0019) quand
 tout ce qui lui manque est déclaré `@godot-wait`/`@godot-stub` vers des unités de son
 cycle pas encore portées. Elle n'est pas finie, mais les unités de son cycle qui en
-dépendent peuvent démarrer ; quand ce qu'elle attend est porté, elle est « à reprendre ».
+dépendent peuvent démarrer ; quand ce qu'elle attend est porté (l'unité entière, ou les
+symboles nommés : ADR-0029), elle est « à reprendre ».
 
 Une unité listée dans `port/gates.toml` sous une ADR pas encore acceptée est **retenue**
 (ADR-0021) : `next` ne la propose pas et `claim` la refuse, sauf `--override-gate`,

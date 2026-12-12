@@ -42,3 +42,4 @@ observable, la portée du portage ou la référence C++ reste soumise à l'utili
 | 0026 | `String` en Rust : représentation identique, chaînes C, conversions propres à Rust | Accepté |
 | 0027 | Appels à une fonction en attente dont le chemin d'erreur est inatteignable | Accepté |
 | 0028 | `thirdparty/grisu2` : portage Rust, identité stricte | Accepté |
+| 0029 | Attentes au niveau du symbole ; preuves qui couvrent les dépendances non portées | Accepté |

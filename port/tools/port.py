@@ -15,6 +15,7 @@ only uses the Python standard library (plus clang for `symbols`).
   python3 port/tools/port.py symbols <unit>   # generate the symbol checklist (clang AST)
   python3 port/tools/port.py coverage <unit>  # symbols / C++ tests still missing in Rust
   python3 port/tools/port.py verify <unit>    # run the parity tests, write evidence
+  python3 port/tools/port.py verify --stale   # the same for every ported unit whose evidence is stale
   python3 port/tools/port.py check            # consistency gate (CI, hooks); exit 1 on violation
   python3 port/tools/port.py statusline       # one-line progress (Claude Code status line)
   python3 port/tools/port.py impact <rev>     # what a newer C++ commit (fetched locally) changes for the port
@@ -31,7 +32,9 @@ An in_progress unit is also "waiting" (ADR-0019) when everything it misses is de
 `@godot-wait: <id> -- <unit>` / `@godot-stub: <unit> -- ...` for units of its own
 implementation cycle that are not ported yet: it is not finished, but the units of its
 cycle that depend on it may start. When every unit it waited for is ported, it is listed
-"to resume".
+"to resume". A wait may name the symbols it needs, `<unit>{<symbol>; <symbol>}`: that unit
+is then awaited only until these symbols are covered (ADR-0029). The evidence of a unit also
+covers the Rust files of the units of its cycle it depends on that are not ported (ADR-0029).
 A unit listed in port/gates.toml under an ADR that is not accepted yet is "held back"
 (ADR-0021): it is never proposed as ready and `claim` refuses it without --override-gate.
 See port/RULES.md.
@@ -81,9 +84,13 @@ PLACEHOLDER_RE = re.compile(r"\b(todo|unimplemented)!\s*\(|\bFIXME\b|\bXXX\b|@go
 PLACEHOLDER_COMMENT_RE = re.compile(r"\bFIXME\b|\bXXX\b|@godot-stub")
 # ADR-0019: `@godot-wait: <id> -- <unit>[, <unit>…] [: reason]` and
 # `@godot-stub: <unit>[, <unit>…] -- <explanation>` (unit ids always contain a `/`).
+# ADR-0029: an awaited unit may carry the symbols needed, `<unit>{<symbol>; <symbol>…}` (no
+# symbol id contains `{`, `}` or `;`).
 UNIT_ID = r"[\w.+-]+(?:/[\w.+-]+)+"
+WAIT_ITEM = rf"{UNIT_ID}(?:\s*\{{[^{{}}]*\}})?"
 MARK_WAIT = re.compile(r"@godot-wait:\s*(.+?)\s+--\s+(.*)$")
-WAIT_UNITS = re.compile(rf"^({UNIT_ID}(?:\s*,\s*{UNIT_ID})*)(?:\s*(?::|--|\().*)?$")
+WAIT_UNITS = re.compile(rf"^({WAIT_ITEM}(?:\s*,\s*{WAIT_ITEM})*)(?:\s*(?::|--|\().*)?$")
+WAIT_ITEM_RE = re.compile(rf"({UNIT_ID})\s*(?:\{{([^{{}}]*)\}})?")
 STUB_WAIT = re.compile(rf"@godot-stub:\s*({UNIT_ID}(?:\s*,\s*{UNIT_ID})*)\s+--\s")
 # ADR-0021: first word of an ADR's status line ("Statut : **Proposé** — …" -> "Proposé").
 ADR_STATUS = re.compile(r"^Statut\s*:\s*\**\s*(\w+)", re.M)
@@ -796,16 +803,21 @@ def scan_rust():
                 lm = WAIT_UNITS.match(m.group(2).strip()) if m else None
                 if not lm:
                     bad.append(f"{rel(p)}:{ln}: malformed @godot-wait, expected "
-                               f"`@godot-wait: <id> -- <unit>[, <unit>…] [: reason]` (ADR-0019): {line.strip()}")
+                               f"`@godot-wait: <id> -- <unit>[{{<symbol>; …}}][, <unit>…] [: reason]` "
+                               f"(ADR-0019, ADR-0029): {line.strip()}")
                 else:
-                    sym, awaited = m.group(1).strip(), [x.strip() for x in lm.group(1).split(",")]
+                    sym, awaited, syms = m.group(1).strip(), [], {}
+                    for im in WAIT_ITEM_RE.finditer(lm.group(1)):
+                        awaited.append(im.group(1))
+                        if im.group(2) is not None:
+                            syms[im.group(1)] = [x.strip() for x in im.group(2).split(";") if x.strip()]
                     for u in units_here:
                         first = by_unit[u]["waits"].get(sym)
                         if first:
                             bad.append(f"{rel(p)}:{ln}: second @godot-wait for '{sym}' (first at {first['where']}): "
                                        "list every awaited unit on one line (ADR-0019)")
                         else:
-                            by_unit[u]["waits"][sym] = {"units": awaited, "where": f"{rel(p)}:{ln}"}
+                            by_unit[u]["waits"][sym] = {"units": awaited, "syms": syms, "where": f"{rel(p)}:{ln}"}
             m = MARK_SYMBOL.search(line)
             if m:
                 for u in units_here:
@@ -865,20 +877,45 @@ def cpp_test_cases_for(unit: str, tests_index) -> list[str]:
     return out
 
 
-def evidence_hash(unit: str, rs) -> str:
+def evidence_dep_units(unit: str, units, ported) -> list[str]:
+    """ADR-0029: the units of `unit`'s implementation cycle that it depends on (`deps` of the
+    inventory) and that are not ported yet. Their Rust files belong to its evidence: their
+    own coverage does not prove them. `ported` holds the units whose coverage is complete
+    (ported or verified): the result never depends on evidence, so a cycle is no problem."""
+    info = units.get(unit, {})
+    cyc = info.get("impl_cycle")
+    if cyc is None:
+        return []
+    return sorted(d for d in info.get("deps", [])
+                  if d != unit and d in units and units[d].get("impl_cycle") == cyc and d not in ported)
+
+
+def evidence_hash(unit: str, rs, dep_files=()) -> str:
     """Hash of everything a verification depends on: the unit's Rust sources and
-    tests, the symbol checklist *content* (ids only, not its timestamp) and the goldens."""
+    tests, the symbol checklist *content* (ids only, not its timestamp), the goldens, and
+    (ADR-0029) `dep_files`, the Rust sources of the units of its cycle it depends on that
+    are not ported yet."""
     s = slug(unit)
     paths = [ROOT / f for f in rs["files"] | rs["test_files"]]
     gold = PORT / "golden" / s
     if gold.exists():
         paths += sorted(gold.rglob("*"))
+    paths += [ROOT / f for f in sorted(set(dep_files))]
     paths = [p for p in paths if p.is_file()]
     h = hashlib.sha256(sha256_files(paths).encode())
     syms = load_json(UNITS_DIR / s / "symbols.json")
     if syms:
         h.update("\n".join(sorted(x["id"] for x in syms["symbols"])).encode())
     return h.hexdigest()
+
+
+def evidence_dep_files(unit: str, units, rust, ported) -> list[str]:
+    """ADR-0029: the Rust source files (not tests) of `evidence_dep_units`."""
+    out = set()
+    for d in evidence_dep_units(unit, units, ported):
+        if d in rust:
+            out |= rust[d]["files"]
+    return sorted(out)
 
 
 def derive(units, tests_index=None):
@@ -914,13 +951,18 @@ def derive(units, tests_index=None):
                         bad.append(f"{w['where']}: @godot-wait on '{sym}', which is neither in the checklist nor a C++ TEST_CASE of {u} (ADR-0019)")
                 if not missing and not missing_t and not rs["placeholders"]:
                     info["status"] = "ported"
-                    ev = load_json(UNITS_DIR / s / "evidence.json")
-                    if ev:
-                        fresh = ev.get("hash") == evidence_hash(u, rs)
-                        info["evidence"] = {"fresh": fresh, "passed": ev.get("passed"), "failed": ev.get("failed"), "date": ev.get("date")}
-                        if fresh and ev.get("failed") == 0 and ev.get("passed", 0) > 0:
-                            info["status"] = "verified"
         state[u] = info
+    # Evidence, once the coverage of every unit is known (ADR-0029: the evidence of a unit
+    # covers the units of its cycle it depends on that are not ported).
+    ported = {u for u, info in state.items() if info["status"] == "ported"}
+    for u in sorted(ported):
+        info, rs = state[u], rust[u]
+        ev = load_json(UNITS_DIR / slug(u) / "evidence.json")
+        if ev:
+            fresh = ev.get("hash") == evidence_hash(u, rs, evidence_dep_files(u, units, rust, ported))
+            info["evidence"] = {"fresh": fresh, "passed": ev.get("passed"), "failed": ev.get("failed"), "date": ev.get("date")}
+            if fresh and ev.get("failed") == 0 and ev.get("passed", 0) > 0:
+                info["status"] = "verified"
     # markers pointing to unknown units
     for u in rust:
         if u not in units:
@@ -996,14 +1038,35 @@ def derive_waiting(units, state, rust, bad):
     misses carries a valid `@godot-wait`, every placeholder is a `@godot-stub` naming its
     units, and each of these waits still has an awaited unit that is not ported. A wait
     is valid when its units exist, differ from the unit and belong to its implementation
-    cycle. A wait whose units are all ported is lifted: the unit is "to resume"."""
+    cycle. A wait whose units are all ported is lifted: the unit is "to resume".
+    ADR-0029: an awaited unit cited with symbols (`<unit>{<symbol>; …}`) only counts until
+    these symbols are covered there (and the unit holds no placeholder)."""
     done = {u for u, s in state.items() if s["status"] in ("ported", "verified")}
+    checklists = {}
+
+    def checklist(a):
+        if a not in checklists:
+            syms = load_json(UNITS_DIR / slug(a) / "symbols.json")
+            checklists[a] = None if syms is None else {x["id"] for x in syms["symbols"]}
+        return checklists[a]
+
+    def symbols_ready(a, syms):
+        """ADR-0029: every listed symbol of `a` is covered and `a` holds no placeholder (a
+        `@godot-stub` may be the missing branch of a covered symbol)."""
+        ra = rust.get(a)
+        if not syms or not ra:
+            return False
+        covered = ra["symbols"] | set(ra["na"])
+        return all(x in covered for x in syms) and not ra["placeholders"]
+
     for u, rs in rust.items():
         if u not in units:
             continue
         cyc = units[u].get("impl_cycle")
         invalid = set()
-        for where, awaited in [(w["where"], w["units"]) for w in rs["waits"].values()] + list(rs["stub_waits"].items()):
+        decls_all = [(w["where"], w["units"], w.get("syms", {})) for w in rs["waits"].values()]
+        decls_all += [(where, awaited, {}) for where, awaited in rs["stub_waits"].items()]
+        for where, awaited, syms in decls_all:
             for a in awaited:
                 why = None
                 if a not in units:
@@ -1013,6 +1076,16 @@ def derive_waiting(units, state, rust, bad):
                 elif cyc is None or units[a].get("impl_cycle") != cyc:
                     why = (f"'{a}' is not in the implementation cycle of {u} "
                            "(higher layer: extension point, ADR-0004; otherwise it must be ported first)")
+                elif a in syms:
+                    cl = checklist(a)
+                    if not syms[a]:
+                        why = f"empty symbol list for '{a}' (ADR-0029)"
+                    elif cl is None:
+                        why = f"symbol-level wait on '{a}', which has no checklist: run `port.py symbols {a}` (ADR-0029)"
+                    else:
+                        unknown = [x for x in syms[a] if x not in cl]
+                        if unknown:
+                            why = f"'{unknown[0]}' is not in the checklist of {a} (ADR-0029)"
                 if why:
                     bad.append(f"{where}: invalid wait (ADR-0019): {why}")
                     invalid.add(where)
@@ -1027,7 +1100,8 @@ def derive_waiting(units, state, rust, bad):
             if not w or w["where"] in invalid:
                 unexplained.append(item)
                 continue
-            left = [a for a in w["units"] if a not in done]
+            syms = w.get("syms", {})
+            left = [a for a in w["units"] if a not in done and not symbols_ready(a, syms.get(a))]
             if left:
                 pending.update(left)
             else:
@@ -1096,7 +1170,7 @@ def cmd_next(args):
     comps = load_json(INV / "components.json", {})
     resume = [u for u, s in state.items() if s.get("resume")]
     if resume:
-        print("To resume first (ADR-0019: every unit they waited for is now ported):")
+        print("To resume first (ADR-0019, ADR-0029: every unit they waited for, or every symbol they named, is now ported):")
         for u in resume:
             print(f"  {u:60s} {'; '.join(state[u]['resume'][:3])}")
         print()
@@ -1369,7 +1443,10 @@ def cmd_coverage(args):
 
     def line(s):
         w = waits.get(s)
-        return f"   {s}" + (f"   [waits for {', '.join(w['units'])}]" if w else "")
+        if not w:
+            return f"   {s}"
+        aw = [a + (f"{{{len(w['syms'][a])} symbol(s)}}" if a in w.get("syms", {}) else "") for a in w["units"]]
+        return f"   {s}   [waits for {', '.join(aw)}]"
 
     if st["missing_symbols"] is None:
         print("no symbols.json yet: run `port.py symbols", u + "`")
@@ -1402,16 +1479,12 @@ def crate_of(path: str) -> str | None:
     return None
 
 
-def cmd_verify(args):
-    units = load_inventory()
-    state, bad, rust = derive(units)
-    u = args.unit
-    st = state[u]
-    if st["status"] not in ("ported", "verified"):
-        sys.exit(f"{u} is '{st['status']}': cover every symbol and C++ test first (port.py coverage {u})")
+def verify_unit(u, units, state, rust) -> bool:
+    """Run the parity tests of a ported unit and write its evidence. True when they pass."""
     rs = rust[u]
     if not rs["test_files"]:
-        sys.exit("no Rust parity test file carries `@godot-unit: " + u + "`")
+        print(f"verify {u}: no Rust parity test file carries `@godot-unit: {u}`")
+        return False
     passed = failed = 0
     logs = []
     for tf in sorted(rs["test_files"]):
@@ -1426,6 +1499,8 @@ def cmd_verify(args):
             failed += int(m.group(2))
         if res.returncode != 0 and failed == 0:
             failed += 1
+    ported = {x for x, s in state.items() if s["status"] in ("ported", "verified")}
+    deps = evidence_dep_units(u, units, ported)
     ev = {
         "unit": u,
         "date": now(),
@@ -1434,12 +1509,40 @@ def cmd_verify(args):
         "failed": failed,
         "test_files": sorted(rs["test_files"]),
         "cpp_tests_mapped": sorted(rs["tests"]),
-        "hash": evidence_hash(u, rs),
+        # ADR-0029: units of its cycle it depends on that are not ported; their Rust files
+        # are part of the hash.
+        "covers_unported_deps": deps,
+        "hash": evidence_hash(u, rs, evidence_dep_files(u, units, rust, ported)),
     }
     dump_json(UNITS_DIR / slug(u) / "evidence.json", ev)
     print(f"verify {u}: {passed} passed, {failed} failed")
     if failed:
         print("\n".join(logs))
+    return not failed
+
+
+def cmd_verify(args):
+    units = load_inventory()
+    state, bad, rust = derive(units)
+    if args.stale:
+        if args.unit:
+            sys.exit("verify: give a unit or --stale, not both")
+        todo = sorted(u for u, st in state.items() if st["status"] == "ported" and u in rust and rust[u]["test_files"])
+        if not todo:
+            print("verify --stale: every ported unit is verified")
+            return
+        failures = [u for u in todo if not verify_unit(u, units, state, rust)]
+        print(f"verify --stale: {len(todo) - len(failures)}/{len(todo)} unit(s) verified")
+        if failures:
+            sys.exit("failed: " + ", ".join(failures))
+        return
+    u = args.unit
+    if not u:
+        sys.exit("verify: give a unit, or --stale for every ported unit whose evidence is stale or missing")
+    st = state[u]
+    if st["status"] not in ("ported", "verified"):
+        sys.exit(f"{u} is '{st['status']}': cover every symbol and C++ test first (port.py coverage {u})")
+    if not verify_unit(u, units, state, rust):
         sys.exit(1)
 
 
@@ -1720,7 +1823,8 @@ def cmd_check(args):
         if st.get("placeholders") and st["status"] == "in_progress" and st["missing_symbols"] == [] and st["missing_tests"] == []:
             warnings.append(f"{u}: all symbols covered but placeholders remain: {st['placeholders'][:5]}")
         if st.get("resume"):
-            warnings.append(f"{u}: wait lifted for {st['resume'][:5]} — every unit it waited for is ported: resume it (ADR-0019)")
+            warnings.append(f"{u}: wait lifted for {st['resume'][:5]} — every unit it waited for is ported, or the symbols "
+                            "it named are covered: resume it (ADR-0019, ADR-0029)")
         if st.get("held") and st["status"] != "todo" and not st.get("claim", {}).get("gate_override"):
             warnings.append(f"{u} is {st['status']} but held back until {', '.join(st['held'])} is accepted "
                             "(port/gates.toml, ADR-0021): only that ADR's pilot works on it (claim --override-gate)")
@@ -1862,7 +1966,9 @@ def main():
     p.add_argument("unit")
     p.set_defaults(fn=cmd_coverage)
     p = sub.add_parser("verify")
-    p.add_argument("unit")
+    p.add_argument("unit", nargs="?")
+    p.add_argument("--stale", action="store_true",
+                   help="verify every ported unit whose evidence is stale or missing (ADR-0029)")
     p.set_defaults(fn=cmd_verify)
     sub.add_parser("statusline").set_defaults(fn=cmd_statusline)
     p = sub.add_parser("impact")
