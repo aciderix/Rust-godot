@@ -1,0 +1,4 @@
+unit = "core/templates/cowdata"
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-12T07:54:59+00:00"
+note = "Chemin critique vers core/string/ustring (décision de l'utilisateur du 2026-12-12) : print_string en attente d'ustring, puis cowdata, vector, ustring."
