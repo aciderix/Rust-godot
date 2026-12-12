@@ -1729,7 +1729,7 @@ fn cpp_doctest_replace_chars() {
     CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
 }
 
-// @godot-wait: [String] Find and replace -- core/templates/local_vector, core/variant/variant, core/string/print_string : String::replace / replacen (a LocalVector in _replace_common), and U"..." / L"..." strings in MULTICHECK_STRING_STRING_EQ
+// @godot-wait: [String] Find and replace -- core/variant/variant, core/string/print_string : MULTICHECK_STRING_STRING_EQ also passes U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
 // @godot-wait: [String] lstrip and rstrip -- core/variant/variant, core/string/print_string : String::utf8("¿") (append_utf8 reports invalid UTF-8 through print_unicode_error)
 // @godot-wait: [String] Strip escapes -- core/variant/variant, core/string/print_string : String::strip_escapes (append_utf32 of each kept character)
 
@@ -1928,4 +1928,37 @@ fn cpp_doctest_join() {
     parts.push_back(String::from(c""));
     assert!(comma.join(&parts) == c"One, B, C, ");
     assert!(empty.join(&parts) == c"OneBC");
+}
+
+// --- step (c): replace (LocalVector) -----------------------------------------------------------
+
+#[test]
+fn replace_matches_cpp() {
+    if !char_is_signed() {
+        return; // a one-character C key is searched as a sign-extended `char` in the golden
+    }
+    let mut o = Out::new(UNIT);
+    for pool in [spool(), lines()] {
+        for a in &pool {
+            let sa = mk(a);
+            for b in spool() {
+                for w in with() {
+                    o.row(&(a, &b, &w));
+                    put_str(&mut o, &sa.replace(&mk(&b), &mk(&w)));
+                    put_str(&mut o, &sa.replacen(&mk(&b), &mk(&w)));
+                }
+            }
+            for &k in SCPOOL {
+                for &w in WITH_C {
+                    o.row(&(a, k, w));
+                    put_str(&mut o, &sa.replace_cstr(k, Some(w)));
+                    put_str(&mut o, &sa.replacen_cstr(k, Some(w)));
+                }
+                o.row(&(a, k, "nullptr"));
+                put_str(&mut o, &sa.replace_cstr(k, None));
+                put_str(&mut o, &sa.replacen_cstr(k, None));
+            }
+        }
+    }
+    o.check("replace", 0);
 }

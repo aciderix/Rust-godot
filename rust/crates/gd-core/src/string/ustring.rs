@@ -44,6 +44,7 @@ use crate::os::memory::{is_trivially_constructible, is_trivially_copyable, memne
 use crate::string::char_utils::is_unicode_upper_case;
 use crate::string::ucaps::{_find_lower, _find_upper};
 use crate::templates::cowdata::CowData;
+use crate::templates::local_vector::LocalVector;
 use crate::templates::span::Span;
 use crate::templates::vector::Vector;
 use crate::typedefs::{Compare, char32_t, is_zero_constructible, unlikely};
@@ -2719,6 +2720,187 @@ impl String {
     }
 }
 
+// --- Replace ------------------------------------------------------------------------------------
+
+/// Every occurrence of `p_key` from `p_from` replaced with `p_with` (case-insensitive with
+/// `p_case_insensitive`); the positions are collected in a `LocalVector<int>` first. The
+/// sizes mix `int` and `size_t` as in C++ (modular arithmetic, ADR-0016).
+// @godot-symbol: _replace_common(const String &, const String &, const String &, bool, int)
+fn _replace_common(
+    this: &String,
+    key: &String,
+    with: &String,
+    case_insensitive: bool,
+    from: i32,
+) -> String {
+    if key.is_empty() || this.is_empty() {
+        return this.clone();
+    }
+
+    let key_length = key.length() as u64;
+
+    let mut search_from = from;
+    let mut found = LocalVector::<i32>::new();
+
+    loop {
+        let result = if case_insensitive {
+            this.findn(key, search_from)
+        } else {
+            this.find(key, search_from)
+        };
+        if result < 0 {
+            break;
+        }
+        found.push_back(result);
+        crate::err_fail_cond_v_msg!((result as u64).wrapping_add(key_length) > i32::MAX as u64 => "(result + key_length) > INT32_MAX", this.clone() => "p_this", "Key length too long");
+        search_from = (result as u64).wrapping_add(key_length) as i32;
+    }
+
+    if found.is_empty() {
+        return this.clone();
+    }
+
+    let with_length = with.length();
+    let old_length = this.length();
+    _replace_found(
+        this,
+        &found,
+        key_length,
+        with.span().as_slice(),
+        with_length,
+        old_length,
+    )
+}
+
+/// The end of both `_replace_common`: the new string from the positions found.
+fn _replace_found(
+    this: &String,
+    found: &LocalVector<i32>,
+    key_length: u64,
+    with_ptr: &[char32_t],
+    with_length: i32,
+    old_length: i32,
+) -> String {
+    let mut new_string = String::new();
+    // `old_length + int(found.size()) * (with_length - key_length) + 1`: `size_t` arithmetic.
+    let new_size = (old_length as u64)
+        .wrapping_add(
+            (found.size() as i32 as u64)
+                .wrapping_mul((with_length as u64).wrapping_sub(key_length)),
+        )
+        .wrapping_add(1);
+    let _ = new_string.resize_uninitialized(new_size as i64);
+
+    {
+        let new_ptrw = new_string._buffer_mut();
+        let old_ptr = this.span().as_slice();
+        let mut w = 0;
+
+        let mut last_pos: i32 = 0;
+
+        for &pos in found.as_slice() {
+            if last_pos != pos {
+                let n = (pos - last_pos) as usize;
+                new_ptrw[w..w + n].copy_from_slice(&old_ptr[last_pos as usize..pos as usize]);
+                w += n;
+            }
+            if with_length != 0 {
+                new_ptrw[w..w + with_length as usize].copy_from_slice(with_ptr);
+                w += with_length as usize;
+            }
+            last_pos = (pos as u64).wrapping_add(key_length) as i32;
+        }
+
+        if last_pos != old_length {
+            let n = (old_length - last_pos) as usize;
+            new_ptrw[w..w + n].copy_from_slice(&old_ptr[last_pos as usize..]);
+            w += n;
+        }
+
+        new_ptrw[w] = 0;
+    }
+
+    new_string
+}
+
+/// `_replace_common` of C strings: the key is searched as by [`String::find_cstr`]; the
+/// replacement is the Latin-1 `String(p_with)` (`None` for `nullptr`: an empty string).
+// @godot-symbol: _replace_common(const String &, const char *, const char *, bool, int)
+fn _replace_common_cstr(
+    this: &String,
+    key: &CStr,
+    with: Option<&CStr>,
+    case_insensitive: bool,
+    from: i32,
+) -> String {
+    let key_length = key.to_bytes().len() as u64;
+
+    if key_length == 0 || this.is_empty() {
+        return this.clone();
+    }
+
+    let mut search_from = from;
+    let mut found = LocalVector::<i32>::new();
+
+    loop {
+        let result = if case_insensitive {
+            this.findn_cstr(key, search_from)
+        } else {
+            this.find_cstr(key, search_from)
+        };
+        if result < 0 {
+            break;
+        }
+        found.push_back(result);
+        crate::err_fail_cond_v_msg!((result as u64).wrapping_add(key_length) > i32::MAX as u64 => "(result + key_length) > INT32_MAX", this.clone() => "p_this", "Key length too long");
+        search_from = (result as u64).wrapping_add(key_length) as i32;
+    }
+
+    if found.is_empty() {
+        return this.clone();
+    }
+
+    // Create string to speed up copying as we can't do `memcopy` between `char32_t` and `char`.
+    let with_string = String::from_cstr(with);
+    let with_length = with_string.length();
+    let old_length = this.length();
+    _replace_found(
+        this,
+        &found,
+        key_length,
+        with_string.span().as_slice(),
+        with_length,
+        old_length,
+    )
+}
+
+impl String {
+    /// Every occurrence of `p_key` replaced with `p_with`.
+    // @godot-symbol: String::replace(const String &, const String &) const
+    pub fn replace(&self, key: &String, with: &String) -> String {
+        _replace_common(self, key, with, false, 0)
+    }
+
+    /// `replace(const char *, const char *)` (`None` for a `nullptr` `p_with`: removes the
+    /// key).
+    // @godot-symbol: String::replace(const char *, const char *) const
+    pub fn replace_cstr(&self, key: &CStr, with: Option<&CStr>) -> String {
+        _replace_common_cstr(self, key, with, false, 0)
+    }
+
+    /// Like [`String::replace`], case-insensitive.
+    // @godot-symbol: String::replacen(const String &, const String &) const
+    pub fn replacen(&self, key: &String, with: &String) -> String {
+        _replace_common(self, key, with, true, 0)
+    }
+
+    /// Like [`String::replace_cstr`], case-insensitive.
+    // @godot-symbol: String::replacen(const char *, const char *) const
+    pub fn replacen_cstr(&self, key: &CStr, with: Option<&CStr>) -> String {
+        _replace_common_cstr(self, key, with, true, 0)
+    }
+}
+
 // --- Slices ------------------------------------------------------------------------------------
 
 impl String {
@@ -3216,12 +3398,6 @@ impl String {
 // @godot-wait: String::reserve(int64_t) -- core/templates/cowdata, core/error/error_macros, core/string/print_string, core/os/os : ERR_FAIL_COND_V(p_size < 0), then _cowdata.reserve(p_size)
 // @godot-wait: String::erase(int, int) const -- core/variant/variant : vformat in the messages of its ERR_FAIL_COND_V_MSG
 // @godot-wait: String::strip_escapes() const -- core/variant/variant, core/string/print_string : new_string += c (append_utf32) of characters that may be surrogates or invalid code points
-// @godot-wait: _replace_common(const String &, const String &, const String &, bool, int) -- core/templates/local_vector : collects the positions in a LocalVector<int>
-// @godot-wait: _replace_common(const String &, const char *, const char *, bool, int) -- core/templates/local_vector : collects the positions in a LocalVector<int>
-// @godot-wait: String::replace(const String &, const String &) const -- core/templates/local_vector : _replace_common
-// @godot-wait: String::replace(const char *, const char *) const -- core/templates/local_vector : _replace_common
-// @godot-wait: String::replacen(const String &, const String &) const -- core/templates/local_vector : _replace_common
-// @godot-wait: String::replacen(const char *, const char *) const -- core/templates/local_vector : _replace_common
 
 /// `operator+(const char *p_chr, const String &p_str)`: the Latin-1 C string (`None` for
 /// `nullptr`) followed by `str`.

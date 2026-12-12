@@ -4,7 +4,7 @@
 // str_compare, error messages, and random sequences on handles that share buffers. Step (c),
 // search: find* / rfind* / findmk, begins_with / ends_with, contains*, count*, substr, match,
 // subsequences, bigrams, similarity, with the int bounds of every position argument; and
-// edition: insert, remove_char(s), replace_first / replace_char(s), repeat, reverse, left /
+// edition: insert, remove_char(s), replace / replacen / replace_first / replace_char(s), repeat, reverse, left /
 // right, l/r/strip_edges, trim_*, l/rpad, quote / unquote, indent / dedent; and slices:
 // get_slice_count / get_slice / get_slicec, split / rsplit / split_spaces, join.
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
@@ -12,7 +12,8 @@
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
 // char_range.cpp (the Unicode tables of char_utils.h, a ported unit). What it
 // references from units that are not ported yet (Variant, StringName, TranslationServer,
-// RefCounted, Object, print_error) is defined below as abort(): the cases never reach those
+// RefCounted, Object, print_error, is_print_verbose_enabled) is defined below as abort():
+// the cases never reach those
 // paths, which wait in the port (ADR-0019). -ffunction-sections -Wl,--gc-sections drops
 // the code that is not used. Engine errors are recorded. Strings holding any code point
 // (surrogates, values above 0x10ffff, interior NULs) are built with utf32_unchecked. No case
@@ -72,6 +73,9 @@ static Val take_calls() {
 // --- code of units that are not ported: never reached by the cases ------------------------
 
 void print_error(const String &) { abort(); }
+// WARN_VERBOSE of LocalVector::reserve (through _replace_common): never reached, push_back
+// only reserves more than the size.
+bool is_print_verbose_enabled() { abort(); }
 void StringName::unref() { abort(); }
 StringName::StringName(const String &, bool) { abort(); }
 void Variant::_clear_internal() { abort(); }
@@ -920,6 +924,32 @@ static Val edit_errors() {
 	return enc_list(r);
 }
 
+// --- step (c): replace (LocalVector) ------------------------------------------------------
+
+static void case_replace() {
+	Out o(U);
+	for (int pool = 0; pool < 2; pool++) {
+		for (const std::vector<char32_t> &a : pool ? LINES : SPOOL) {
+			String sa = mk(a);
+			for (const std::vector<char32_t> &b : SPOOL) {
+				for (const std::vector<char32_t> &w : WITH) {
+					put_str(o, sa.replace(mk(b), mk(w)));
+					put_str(o, sa.replacen(mk(b), mk(w)));
+				}
+			}
+			for (int k = 0; k < NSCPOOL; k++) {
+				for (const char *w : WITH_C) {
+					put_str(o, sa.replace(SCPOOL[k], w));
+					put_str(o, sa.replacen(SCPOOL[k], w));
+				}
+				put_str(o, sa.replace(SCPOOL[k], (const char *)nullptr));
+				put_str(o, sa.replacen(SCPOOL[k], (const char *)nullptr));
+			}
+		}
+	}
+	o.emit("replace");
+}
+
 // --- step (c): slices --------------------------------------------------------------------
 
 // Strings to split (code points).
@@ -1154,6 +1184,7 @@ int main() {
 	case_edit();
 	write(U, "edit_errors", edit_errors());
 	case_slices();
+	case_replace();
 	random_case("random", 3000, 1203);
 	return 0;
 }
