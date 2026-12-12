@@ -1,0 +1,8 @@
+{
+  "unit": "core/string/locales",
+  "case": "locale_renames",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"in"},{"t":"String","v":"id"}]},{"t":"Array","v":[{"t":"String","v":"iw"},{"t":"String","v":"he"}]},{"t":"Array","v":[{"t":"String","v":"no"},{"t":"String","v":"nb"}]},{"t":"Array","v":[{"t":"String","v":"C"},{"t":"String","v":"en"}]},{"t":"Array","v":[{"t":"bool","v":false},{"t":"bool","v":false}]}]}
+}

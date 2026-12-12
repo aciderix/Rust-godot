@@ -1,6 +1,6 @@
 //! Port of `core/string/alt_codes.h`: the OEM encodings of Alt codes input (code page 437
-//! and Windows-1252), as `char32_t` tables. Generated from the C++ header by extraction of
-//! its arrays (the oracle compares every entry).
+//! and Windows-1252), as `char32_t` tables, extracted from the C++ header by
+//! `port/tools/gen/ucaps_alt_codes_tables.py` (the oracle compares every entry).
 // @godot-unit: core/string/alt_codes
 
 use crate::typedefs::char32_t;

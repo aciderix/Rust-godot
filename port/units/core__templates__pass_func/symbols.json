@@ -1,0 +1,137 @@
+{
+ "generated": "2026-12-12T06:38:24+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define PASS0",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS0R",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS0RC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS1",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS10",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS11",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS12",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS13",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS14",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS15",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS1C",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS1R",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS1RC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS2",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS2C",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS2R",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS2RC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS3",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS3R",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS3RC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS4",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS4R",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS4RC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS5",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS5R",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS5RC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS6",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS6R",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS6RC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS7",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS8",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PASS9",
+   "kind": "macro"
+  }
+ ],
+ "translation_unit": "servers/rendering/renderer_scene_cull.cpp",
+ "unit": "core/templates/pass_func"
+}

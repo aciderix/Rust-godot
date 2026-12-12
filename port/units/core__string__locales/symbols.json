@@ -1,0 +1,73 @@
+{
+ "generated": "2026-12-12T06:37:57+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "NumSystemData",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "NumSystemData::digits",
+   "kind": "field"
+  },
+  {
+   "id": "NumSystemData::exp_l",
+   "kind": "field"
+  },
+  {
+   "id": "NumSystemData::exp_u",
+   "kind": "field"
+  },
+  {
+   "id": "NumSystemData::locales",
+   "kind": "field"
+  },
+  {
+   "id": "NumSystemData::percent_sign",
+   "kind": "field"
+  },
+  {
+   "id": "country_names",
+   "kind": "var"
+  },
+  {
+   "id": "country_renames",
+   "kind": "var"
+  },
+  {
+   "id": "language_list",
+   "kind": "var"
+  },
+  {
+   "id": "language_script_list",
+   "kind": "var"
+  },
+  {
+   "id": "locale_renames",
+   "kind": "var"
+  },
+  {
+   "id": "locale_scripts",
+   "kind": "var"
+  },
+  {
+   "id": "locale_variants",
+   "kind": "var"
+  },
+  {
+   "id": "num_system_data",
+   "kind": "var"
+  },
+  {
+   "id": "plural_rules",
+   "kind": "var"
+  },
+  {
+   "id": "script_list",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "core/string/translation_server.cpp",
+ "unit": "core/string/locales"
+}

@@ -1,0 +1,8 @@
+{
+  "unit": "core/string/locales",
+  "case": "country_renames",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"BU"},{"t":"String","v":"MM"}]},{"t":"Array","v":[{"t":"String","v":"KV"},{"t":"String","v":"XK"}]},{"t":"Array","v":[{"t":"String","v":"TP"},{"t":"String","v":"TL"}]},{"t":"Array","v":[{"t":"String","v":"UK"},{"t":"String","v":"GB"}]},{"t":"Array","v":[{"t":"bool","v":false},{"t":"bool","v":false}]}]}
+}

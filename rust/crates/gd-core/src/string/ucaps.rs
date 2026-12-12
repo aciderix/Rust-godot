@@ -1,7 +1,8 @@
 //! Port of `core/string/ucaps.h` (generated in C++ by `misc/scripts/ucaps_fetch.py`): the
 //! lower-to-upper (`caps_table`) and upper-to-lower (`reverse_caps_table`) case tables,
 //! sorted by code point, and their binary searches. The tables are extracted from the C++
-//! header (the oracle compares every entry and every lookup below 0x20000).
+//! header by `port/tools/gen/ucaps_alt_codes_tables.py` (the oracle compares every entry and
+//! every lookup below 0x20000).
 // @godot-unit: core/string/ucaps
 
 // @godot-symbol: #define LTU_LEN

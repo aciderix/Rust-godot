@@ -5,6 +5,7 @@ pub mod hashfuncs;
 pub mod iterable;
 pub mod list;
 pub mod pair;
+pub mod pass_func;
 pub mod rb_map;
 pub mod rb_set;
 pub mod rid;
