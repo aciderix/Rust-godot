@@ -1,0 +1,333 @@
+{
+ "generated": "2026-12-12T12:02:39+00:00",
+ "godot_commit": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Vector",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "Vector::ConstIterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "Vector::ConstIterator::ConstIterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::ConstIterator::ConstIterator(const ConstIterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::ConstIterator::ConstIterator(const T *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::ConstIterator::elem_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "Vector::ConstIterator::operator!=(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ConstIterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ConstIterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ConstIterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ConstIterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ConstIterator::operator==(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::Iterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "Vector::Iterator::Iterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::Iterator::Iterator(T *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::Iterator::Iterator(const Iterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::Iterator::elem_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "Vector::Iterator::operator!=(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::Iterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::Iterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::Iterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::Iterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::Iterator::operator==(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::Size",
+   "kind": "typedef"
+  },
+  {
+   "id": "Vector::USize",
+   "kind": "typedef"
+  },
+  {
+   "id": "Vector::Vector<T>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::Vector<T>(Span<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::Vector<T>(Vector<T> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::Vector<T>(const Vector<T> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::Vector<T>(std::initializer_list<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector::_cowdata",
+   "kind": "field"
+  },
+  {
+   "id": "Vector::append(T)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::append_array(Span<T>)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::append_array(const Vector<T> &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::begin() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::begin() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::bsearch(const T &, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::bsearch_custom(const Value &, bool, Args &&...) const",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Vector::capacity() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::count(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::duplicate() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::end() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::end() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::erase(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::fill(T)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::find(const T &, Size) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::get(Size) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::get(Size) const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::has(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::insert(Size, T)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::operator Span<type-parameter-0-0>() const [[clang::lifetimebound]]",
+   "kind": "conversion"
+  },
+  {
+   "id": "Vector::operator!=(const Vector<T> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::operator=(Vector<T> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::operator=(const Vector<T> &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::operator==(const Vector<T> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::operator[](Size) const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ordered_insert(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ptr() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::ptrw() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::push_back(T)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::remove_at(Size)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::reserve(Size)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::reserve_exact(Size)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::resize(Size)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::resize_initialized(Size)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::resize_uninitialized(Size)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::reverse()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::rfind(const T &, Size) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::set(Size, const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::slice(Size, Size) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::sort()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::sort_custom(Args &&...)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Vector::span() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::to_byte_array() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector::write",
+   "kind": "field"
+  },
+  {
+   "id": "VectorWriteProxy",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "VectorWriteProxy::operator[](typename CowData<T>::Size)",
+   "kind": "method"
+  },
+  {
+   "id": "is_zero_constructible<Vector<T>>",
+   "kind": "partial_specialization"
+  }
+ ],
+ "translation_unit": "core/math/random_pcg.cpp",
+ "unit": "core/templates/vector"
+}

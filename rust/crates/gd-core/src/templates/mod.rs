@@ -16,3 +16,4 @@ pub mod sort_array;
 pub mod sort_list;
 pub mod span;
 pub mod tuple;
+pub mod vector;

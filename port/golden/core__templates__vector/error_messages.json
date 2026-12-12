@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/vector",
+  "case": "error_messages",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"31"},{"t":"int","v":"0"},{"t":"int","v":"0"},{"t":"bool","v":false},{"t":"bool","v":false},{"t":"int","v":"5"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"set"},{"t":"String","v":"Index p_index = 6 is out of bounds (size() = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_at"},{"t":"String","v":"Index p_index = -1 is out of bounds (size() = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"insert"},{"t":"String","v":"Index p_pos = 9 is out of bounds (new_size = 4)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"slice"},{"t":"String","v":"Condition \"begin > end\" is true. Returning: result"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"slice"},{"t":"String","v":"Condition \"begin > end\" is true. Returning: result"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]}]}]}
+}
