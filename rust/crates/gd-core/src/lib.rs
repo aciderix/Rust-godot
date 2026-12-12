@@ -10,6 +10,7 @@ pub mod core_globals;
 pub mod error;
 pub mod input;
 pub mod math;
+pub mod object;
 pub mod os;
 pub mod string;
 pub mod templates;

@@ -6,6 +6,7 @@ pub mod list;
 pub mod pair;
 pub mod rb_map;
 pub mod rb_set;
+pub mod rid;
 pub mod safe_refcount;
 pub mod self_list;
 pub mod sort_array;

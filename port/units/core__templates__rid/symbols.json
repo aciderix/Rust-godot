@@ -1,0 +1,69 @@
+{
+ "generated": "2026-12-11T22:05:26+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "RID",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "RID::_id",
+   "kind": "field"
+  },
+  {
+   "id": "RID::from_uint64(uint64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "RID::get_id() const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::get_local_index() const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::hash() const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::is_null() const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::is_valid() const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::operator!=(const RID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::operator<(const RID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::operator<=(const RID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::operator==(const RID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::operator>(const RID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RID::operator>=(const RID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "is_zero_constructible<RID>",
+   "kind": "specialization"
+  }
+ ],
+ "translation_unit": "drivers/gles3/environment/fog.cpp",
+ "unit": "core/templates/rid"
+}

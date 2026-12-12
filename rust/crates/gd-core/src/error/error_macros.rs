@@ -312,7 +312,7 @@ pub fn _err_flush_stdout() {
 
 // Needs OS::get_ticks_msec, GLOBAL_GET, ObjectID, ObjectDB and String, later units of the
 // core cycle. Its `Node` part (scene layer) will be an extension point (ADR-0004).
-// @godot-wait: _physics_interpolation_warning(const char *, const char *, int, ObjectID, const char *) -- core/os/os, core/config/project_settings, core/object/object_id, core/object/object, core/string/ustring
+// @godot-wait: _physics_interpolation_warning(const char *, const char *, int, ObjectID, const char *) -- core/os/os, core/config/project_settings, core/object/object, core/string/ustring
 
 /// `#define GENERATE_TRAP() __builtin_trap()` (`__debugbreak()` on MSVC): executes
 /// the same trapping instruction the C++ compilers emit, so the process dies the same
@@ -1128,5 +1128,5 @@ macro_rules! dev_check_once {
 
 // Both macros call `_physics_interpolation_warning` (waiting above) with an `ObjectID`:
 // they wait for the same units.
-// @godot-wait: #define PHYSICS_INTERPOLATION_NODE_WARNING -- core/os/os, core/config/project_settings, core/object/object_id, core/object/object, core/string/ustring
-// @godot-wait: #define PHYSICS_INTERPOLATION_WARNING -- core/os/os, core/config/project_settings, core/object/object_id, core/object/object, core/string/ustring
+// @godot-wait: #define PHYSICS_INTERPOLATION_NODE_WARNING -- core/os/os, core/config/project_settings, core/object/object, core/string/ustring
+// @godot-wait: #define PHYSICS_INTERPOLATION_WARNING -- core/os/os, core/config/project_settings, core/object/object, core/string/ustring

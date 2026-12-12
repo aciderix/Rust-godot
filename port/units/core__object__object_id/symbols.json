@@ -1,0 +1,77 @@
+{
+ "generated": "2026-12-11T22:05:22+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "ObjectID",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "ObjectID::ObjectID()",
+   "kind": "constructor"
+  },
+  {
+   "id": "ObjectID::ObjectID(const int64_t)",
+   "kind": "constructor"
+  },
+  {
+   "id": "ObjectID::ObjectID(const uint64_t)",
+   "kind": "constructor"
+  },
+  {
+   "id": "ObjectID::hash() const",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::id",
+   "kind": "field"
+  },
+  {
+   "id": "ObjectID::is_null() const",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::is_ref_counted() const",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::is_valid() const",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::operator long() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "ObjectID::operator unsigned long() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "ObjectID::operator!=(const ObjectID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::operator<(const ObjectID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::operator=(int64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::operator=(uint64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "ObjectID::operator==(const ObjectID &) const",
+   "kind": "method"
+  },
+  {
+   "id": "is_zero_constructible<ObjectID>",
+   "kind": "specialization"
+  }
+ ],
+ "translation_unit": "modules/jolt_physics/objects/jolt_object_3d.cpp",
+ "unit": "core/object/object_id"
+}

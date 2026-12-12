@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/rid",
+  "case": "default",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"int","v":"0"},{"t":"bool","v":true},{"t":"bool","v":true}]}
+}

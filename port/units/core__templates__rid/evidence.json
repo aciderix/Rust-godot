@@ -1,0 +1,18 @@
+{
+ "cpp_tests_mapped": [
+  "[RID] 'get_local_index'",
+  "[RID] 'is_valid' & 'is_null'",
+  "[RID] Default Constructor",
+  "[RID] Factory method",
+  "[RID] Operators"
+ ],
+ "date": "2026-12-12T06:30:04+00:00",
+ "failed": 0,
+ "hash": "0db0b82ad82423a3acc0b856ce650b163865258996893c86e7f7a4bcec325d0c",
+ "passed": 8,
+ "repo_commit": "0d1bd2e71c59174cbae1fa73f569ffae8fd15b91",
+ "test_files": [
+  "rust/crates/gd-core/tests/core__templates__rid.rs"
+ ],
+ "unit": "core/templates/rid"
+}
