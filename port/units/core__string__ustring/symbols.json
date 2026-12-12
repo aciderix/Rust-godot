@@ -1,0 +1,1541 @@
+{
+ "generated": "2026-12-12T12:15:48+00:00",
+ "godot_commit": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define APPEND_CHAR",
+   "kind": "macro"
+  },
+  {
+   "id": "#define GNAME",
+   "kind": "macro"
+  },
+  {
+   "id": "#define HEX_TO_BYTE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define PNAME",
+   "kind": "macro"
+  },
+  {
+   "id": "#define READING_DEC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define READING_DONE",
+   "kind": "macro"
+  },
+  {
+   "id": "#define READING_EXP",
+   "kind": "macro"
+  },
+  {
+   "id": "#define READING_INT",
+   "kind": "macro"
+  },
+  {
+   "id": "#define READING_SIGN",
+   "kind": "macro"
+  },
+  {
+   "id": "#define TPL",
+   "kind": "macro"
+  },
+  {
+   "id": "#define TTRC",
+   "kind": "macro"
+  },
+  {
+   "id": "#define _CRT_SECURE_NO_WARNINGS",
+   "kind": "macro"
+  },
+  {
+   "id": "#define snprintf",
+   "kind": "macro"
+  },
+  {
+   "id": "Char16String",
+   "kind": "typealias"
+  },
+  {
+   "id": "CharProxy",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "CharProxy::CharProxy<T>(const CharProxy<T> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CharProxy::CharProxy<T>(const int &, CowData<T> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CharProxy::_cowdata",
+   "kind": "field"
+  },
+  {
+   "id": "CharProxy::_index",
+   "kind": "field"
+  },
+  {
+   "id": "CharProxy::_null",
+   "kind": "var"
+  },
+  {
+   "id": "CharProxy::operator type-parameter-0-0() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "CharProxy::operator&() const",
+   "kind": "method"
+  },
+  {
+   "id": "CharProxy::operator=(const CharProxy<T> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "CharProxy::operator=(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "CharString",
+   "kind": "typealias"
+  },
+  {
+   "id": "CharStringT",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "CharStringT::CharStringT<T>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "CharStringT::CharStringT<T>(CharStringT<T> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CharStringT::CharStringT<T>(const CharStringT<T> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CharStringT::CharStringT<T>(const T *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CharStringT::_cowdata",
+   "kind": "field"
+  },
+  {
+   "id": "CharStringT::_null",
+   "kind": "var"
+  },
+  {
+   "id": "CharStringT::copy_from(const T *)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::get(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::get_data() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::hash() const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::length() const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator Span<type-parameter-0-0>() const [[clang::lifetimebound]]",
+   "kind": "conversion"
+  },
+  {
+   "id": "CharStringT::operator!=(const CharStringT<T> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator+=(T)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator<(const CharStringT<T> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator=(CharStringT<T> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator=(const CharStringT<T> &)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator=(const T *)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator==(const CharStringT<T> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator[](int)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::operator[](int) const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::ptr() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::ptrw() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::resize_uninitialized(int64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::set(int, const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "CharStringT::span() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "DTR(const String &, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "DTRN(const String &, const String &, int, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "ETR(const String &, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "ETRN(const String &, const String &, int, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "FileNoCaseComparator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "FileNoCaseComparator::operator()(const String &, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "MAX_DECIMALS",
+   "kind": "var"
+  },
+  {
+   "id": "NaturalNoCaseComparator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "NaturalNoCaseComparator::operator()(const String &, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "NoCaseComparator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "NoCaseComparator::operator()(const String &, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "RTR(const String &, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "RTRN(const String &, const String &, int, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "String",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "String::EMPTY",
+   "kind": "var"
+  },
+  {
+   "id": "String::String()",
+   "kind": "constructor"
+  },
+  {
+   "id": "String::String(String &&) noexcept(false)",
+   "kind": "constructor"
+  },
+  {
+   "id": "String::String(const String &) noexcept(false)",
+   "kind": "constructor"
+  },
+  {
+   "id": "String::String(const char *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "String::String(const char32_t *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "String::String(const wchar_t *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "String::_base_is_subsequence_of(const String &, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::_count(const String &, int, int, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::_count(const char *, int, int, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::_cowdata",
+   "kind": "field"
+  },
+  {
+   "id": "String::_null",
+   "kind": "var"
+  },
+  {
+   "id": "String::_replacement_char",
+   "kind": "var"
+  },
+  {
+   "id": "String::_separate_compound_words() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_ascii(const Span<char> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_latin1(const Span<char> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_latin1(const char *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_utf16(const Span<char16_t>, bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_utf16(const char16_t *, int, bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_utf32(const Span<char32_t> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_utf32(const char32_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_utf32_unchecked(const Span<char32_t> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_utf8(const Span<char> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_utf8(const char *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_wstring(const Span<wchar_t> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::append_wstring(const wchar_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::ascii(bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::ascii(const Span<char> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::begins_with(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::begins_with(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::bigrams() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::bin_to_int() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::c_escape() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::c_escape_multiline() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::c_unescape() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::capitalize() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::casecmp_to(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::char_lowercase(char32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::char_uppercase(char32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::chr(char32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "String::contains(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::contains(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::contains_char(char32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::containsn(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::containsn(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::count(const String &, int, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::count(const char *, int, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::countn(const String &, int, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::countn(const char *, int, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::dedent() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::ends_with(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::ends_with(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::erase(int, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::filecasecmp_to(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::filenocasecmp_to(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::find(const String &, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::find(const char *, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::find_char(char32_t, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::findmk(const Vector<String> &, int, int *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::findn(const String &, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::findn(const char *, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::format(const Variant &, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_base_dir() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_basename() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_data() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_extension() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_file() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_invalid_node_name_characters(bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_slice(const String &, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_slice(const char *, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_slice_count(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_slice_count(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_slicec(char32_t, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::get_with_code_lines() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::has_extension(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::has_extension(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash(const char *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash(const char *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash(const char32_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash(const char32_t *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash(const wchar_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash(const wchar_t *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::hash64() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::hex_decode() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::hex_encode_buffer(const uint8_t *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::hex_to_int() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::humanize_size(uint64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::indent(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::insert(int, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_absolute_path() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_enclosed_in(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_lowercase() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_network_share_path() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_numeric() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_quoted() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_relative_path() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_resource_file() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_subsequence_of(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_subsequence_ofn(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_ascii_identifier() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_filename() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_float() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_hex_number(bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_html_color() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_identifier() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_int() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_ip_address() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_string() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::is_valid_unicode_identifier() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::join(const Vector<String> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::json_escape() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::latin1() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::latin1(const Span<char> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::left(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::length() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::lpad(int, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::lstrip(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::match(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::matchn(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::md5(const uint8_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::md5_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::md5_text() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::naturalcasecmp_to(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::naturalnocasecmp_to(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::nocasecmp_to(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::npos",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "String::num(double, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::num_characters(int64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::num_int64(int64_t, int, bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::num_real(double, bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::num_real(float, bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::num_scientific(double)",
+   "kind": "method"
+  },
+  {
+   "id": "String::num_scientific(float)",
+   "kind": "method"
+  },
+  {
+   "id": "String::num_uint64(uint64_t, int, bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator Span() const [[clang::lifetimebound]]",
+   "kind": "conversion"
+  },
+  {
+   "id": "String::operator!=(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator!=(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator!=(const char32_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator!=(const wchar_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+(char32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+(const char32_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+(const wchar_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+=(char32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+=(const String &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+=(const char *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+=(const char32_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator+=(const wchar_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator<(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator<(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator<(const char32_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator<(const wchar_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator<=(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator=(String &&)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator=(const String &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator=(const char *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator=(const char32_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator=(const wchar_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator==(const Span<char32_t> &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator==(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator==(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator==(const char32_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator==(const wchar_t *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator>(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator>=(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator[](int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::operator[](int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::pad_decimals(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::pad_zeros(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::parse_url(String &, String &, int &, String &, String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::path_join(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::path_to(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::path_to_file(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::print_unicode_error(const String &, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::property_name_encode() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::ptr() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "String::ptrw() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "String::quote(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::remove_at(int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::remove_char(char32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::remove_chars(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::remove_chars(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::repeat(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replace(const String &, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replace(const char *, const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replace_char(char32_t, char32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replace_chars(const String &, char32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replace_chars(const char *, char32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replace_first(const String &, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replace_first(const char *, const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replacen(const String &, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::replacen(const char *, const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::reserve(int64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::resize_uninitialized(int64_t)",
+   "kind": "method"
+  },
+  {
+   "id": "String::reverse() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rfind(const String &, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rfind(const char *, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rfind_char(char32_t, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rfindn(const String &, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rfindn(const char *, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::right(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rpad(int, const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rsplit(const String &, bool, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rsplit(const char *, bool, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::rstrip(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::set(int, const char32_t &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::sha1_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::sha1_text() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::sha256_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::sha256_text() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::similarity(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::simplify_path() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::span() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "String::split(const String &, bool, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::split(const char *, bool, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::split_floats(const String &, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::split_floats_mk(const Vector<String> &, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::split_ints(const String &, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::split_ints_mk(const Vector<String> &, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::split_spaces(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::sprintf(const Span<Variant> &, bool *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::strip_edges(bool, bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::strip_escapes() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::substr(int, int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_ascii_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_camel_case() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_float() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_float(const char *)",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_float(const char32_t *, const char32_t **)",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_float(const wchar_t *, const wchar_t **)",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_int() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_int(const char *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_int(const char32_t *, int, bool)",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_int(const wchar_t *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_kebab_case() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_lower() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_multibyte_char_buffer(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_pascal_case() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_snake_case() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_upper() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_utf16_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_utf32_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_utf8_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::to_wchar_buffer() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::trim_prefix(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::trim_prefix(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::trim_suffix(const String &) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::trim_suffix(const char *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::unicode_at(int) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::unquote() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::uri_decode() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::uri_encode() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::uri_file_decode() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf16() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf16(const Span<char16_t> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf16(const char16_t *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf32(const Span<char32_t> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf32_unchecked(const Span<char32_t> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf8(Vector<uint8_t> *) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf8(const Span<char> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::utf8(const char *, int)",
+   "kind": "method"
+  },
+  {
+   "id": "String::validate_ascii_identifier() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::validate_filename() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::validate_node_name() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::validate_unicode_identifier() const",
+   "kind": "method"
+  },
+  {
+   "id": "String::wstring(const Span<wchar_t> &)",
+   "kind": "method"
+  },
+  {
+   "id": "String::xml_escape(bool) const",
+   "kind": "method"
+  },
+  {
+   "id": "String::xml_unescape() const",
+   "kind": "method"
+  },
+  {
+   "id": "TTR(const String &, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "TTRN(const String &, const String &, int, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "_contains_char(char32_t, const T *, int)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "_humanize_digits(int)",
+   "kind": "function"
+  },
+  {
+   "id": "_remove_chars_common(const String &, const T *, int)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "_replace_chars_common(const String &, const T *, int, char32_t)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "_replace_common(const String &, const String &, const String &, bool, int)",
+   "kind": "function"
+  },
+  {
+   "id": "_replace_common(const String &, const char *, const char *, bool, int)",
+   "kind": "function"
+  },
+  {
+   "id": "_to_int(const T &, int)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "_wildcard_match(const char32_t *, const char32_t *, bool)",
+   "kind": "function"
+  },
+  {
+   "id": "_xml_unescape(const char32_t *, int, char32_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "built_in_strtod(const C *, C **)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "file_cmp_common(const char32_t *&, const char32_t *&)",
+   "kind": "function"
+  },
+  {
+   "id": "invalid_filename_characters",
+   "kind": "var"
+  },
+  {
+   "id": "invalid_node_name_characters",
+   "kind": "var"
+  },
+  {
+   "id": "is_zero_constructible<CharStringT<T>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "is_zero_constructible<String>",
+   "kind": "specialization"
+  },
+  {
+   "id": "itos(int64_t)",
+   "kind": "function"
+  },
+  {
+   "id": "lower_case(char32_t)",
+   "kind": "function"
+  },
+  {
+   "id": "natural_cmp_common(const char32_t *&, const char32_t *&)",
+   "kind": "function"
+  },
+  {
+   "id": "naturalcasecmp_to_base(const char32_t *, const char32_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "naturalnocasecmp_to_base(const char32_t *, const char32_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "operator!=(const char *, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator!=(const wchar_t *, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator+(char32_t, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator+(const char *, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator+(const wchar_t *, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator==(const char *, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator==(const wchar_t *, const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "rtos(double)",
+   "kind": "function"
+  },
+  {
+   "id": "rtoss(double)",
+   "kind": "function"
+  },
+  {
+   "id": "sarray(P...)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "str_compare(const L *, const R *)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "strings_equal_lower(const T1 *, const T2 *, size_t)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "strlen(const char16_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "strlen(const char32_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "strlen(const wchar_t *)",
+   "kind": "function"
+  },
+  {
+   "id": "strnlen(const char16_t *, size_t)",
+   "kind": "function"
+  },
+  {
+   "id": "strnlen(const char32_t *, size_t)",
+   "kind": "function"
+  },
+  {
+   "id": "strnlen(const wchar_t *, size_t)",
+   "kind": "function"
+  },
+  {
+   "id": "uitos(uint64_t)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/string/ustring.cpp",
+ "unit": "core/string/ustring"
+}

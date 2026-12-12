@@ -869,3 +869,71 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 13) — délégation ; `vector` ; correction de `sort_array` ; plan d'`ustring`
+- **Délégation de l'utilisateur** (2026-12-12) : « fais ce qui sera le mieux et plus pro dans
+  les choix, je te fais confiance tant que le final soit identique ou mieux que Godot C++ ».
+  Notée dans `port/decisions/README.md` avec sa limite : une ADR technique conforme à RULES
+  §2 peut être acceptée par la session ; comportement observable, portée et référence C++
+  restent à l'utilisateur. **ADR-0025 acceptée** à ce titre.
+- `core/templates/vector` **porté, en attente** (`b553d1540`) :
+  - seuls `reserve` / `reserve_exact` attendent (OS, par `CowData::reserve`) ;
+  - 21 TEST_CASE sur 23. En attente : « To byte array (variant call) » (Variant…) et « Sort
+    custom » (String) ;
+  - « Cyclic Reference » : en Rust, l'accès C++ par pointeur brut pendant la destruction
+    serait un UB (alias du `&mut` du drop). L'élément tient donc un `Weak` : même
+    vérification (le vecteur existe, n'expose plus son tableau) ;
+  - `write` est un proxy qui tient le vecteur, les itérateurs sont des pointeurs comme en
+    C++. `to_byte_array` est limité aux types `PlainBytes` (sans octets non initialisés) ;
+  - oracle : messages, piège du proxy, tables exhaustives de `slice` / `find`, 4 000
+    opérations aléatoires, script d'éléments suivis ; 29 tests, 4 mutations détectées.
+- **Correction de `core/templates/sort_array`** (vérifiée, `23cc0d473`) :
+  - trouvé par le script de `vector` : le tri ne faisait pas les mêmes copies, affectations
+    et destructions que le C++ (le Rust déplaçait et écrivait `a[i] = a[j].clone()`) ;
+  - maintenant `clone()` partout où le C++ passe un élément par valeur, `clone_from` partout
+    où il affecte ;
+  - nouveau cas d'oracle `lifecycle` (24 lignes identiques ; 2 mutations détectées) ;
+    re-vérifiée.
+  - Leçon pour les conteneurs : une affectation C++ se porte `clone_from`, un passage par
+    valeur d'une lvalue `clone()`, et chaque oracle de conteneur garde un élément suivi.
+- **Plan d'`ustring`** (réservée, 383 symboles : 274 méthodes de `String`, 35 fonctions,
+  `CharStringT`, `CharProxy`, comparateurs ; 6 669 lignes) :
+  - 218 fonctions sur 249 (≈3 750 lignes) ne dépendent d'aucune unité ultérieure.
+  - 31 attendront :
+    - `vformat` (Variant) dans les messages d'erreur des conversions Unicode (`utf8`,
+      `utf16`, `ascii`, `append_*`), plus `hex_to_int`, `erase`, `format`, `sprintf`,
+      `get_with_code_lines`, `print_unicode_error` ;
+    - `crypto_core` (md5 / sha) ; `translation_server` (`TTR`, `RTR`…) ; `ip_address`,
+      `color`, `os` (1 chacun) ;
+  - `num_scientific` utilise le tiers `thirdparty/grisu2` (824 lignes, hors du cycle), à
+    porter avant (ADR-0018). `num_real` n'en dépend pas.
+  - Goulot : Variant dépend de `core/object/object`, retenue jusqu'à l'ADR-0008 (pilote du
+    modèle objet). Tout ce qui attend Variant (dont `utf8()`) attendra cette décision.
+- Tests : 442 (défaut), 442 (double), 412 (sans fonctionnalités par défaut), 436 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. **36 unités vérifiées.**
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. `core/string/ustring` (réservée), par étapes, chacune avec oracle, tests, commit :
+     a) ADR-0026 « `String` en Rust » (`CowData<char32_t>` terminé par `\0` comme en C++,
+        nom `String` et `std::string::String` explicite, conversions depuis `&str`) ;
+     b) base : constructeurs, taille, accès, comparaisons, concaténation, hachage,
+        `CharStringT`, `CharProxy`, `StrRange` ;
+     c) recherche et édition : `find*`, `begins_with`, `substr`, `replace*`, `split*`,
+        `join`, `strip*`, `pad*`… ;
+     d) nombres : `num*`, `to_int` / `to_float`, `itos` / `rtos`… ; porter
+        `thirdparty/grisu2` pour `num_scientific` ;
+     e) casse, chemins, échappements, similarité, comparateurs naturels ;
+     les 31 fonctions dépendantes en `@godot-wait` ;
+  2. proposer à l'utilisateur de lancer le pilote de l'ADR-0008 (modèle objet) : il retient
+     Variant, donc `utf8()`, `vformat`, `format`, `sprintf`… ;
+  3. ensuite : `core/os/thread`, `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4, color}`, `core/version`,
+     `core/input/default_controller_mappings`.
+  Note (ADR-0019) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/math/vector2`,
+  `core/math/vector2i`, `core/string/print_string`, `core/templates/cowdata`,
+  `core/templates/vector`. Quand une unité attendue devient `ported`, `next` et `check`
+  signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
