@@ -32,6 +32,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "gd-pilot-object"
+version = "4.8.0-rc"
+dependencies = [
+ "gd-core",
+ "gd-parity",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,9 @@
+{
+  "unit": "core/object/object",
+  "case": "release_objectdb_edges",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-UDEBUG_ENABLED -fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"28"},{"t":"String","v":"3a43a13d826cc739"},{"t":"String","v":"-1 43234885659 9223372080106438657 -1 -1 1 64 2578 -1 43268440091 0 2 64 2579 9223372036837998618 9223372036871553058 33554443 4 5 6 1 0 -2 0 64 2 -2 errors=2"}]}
+}

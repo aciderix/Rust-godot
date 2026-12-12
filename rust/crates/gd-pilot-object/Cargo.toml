@@ -1,0 +1,27 @@
+[package]
+name = "gd-pilot-object"
+description = "Prototype of the pilot of ADR-0008 (object model), outside the port's units (ADR-0021 §3): temporary, removed once ADR-0008 is accepted and its units are ported. See port/pilot/ADR-0008.md."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# The features of gd-core, forwarded (never forced: `--no-default-features` must still build
+# gd-core without any of them).
+default = ["threads", "debug-features", "deprecated"]
+# THREADS_ENABLED: a real SpinLock; off, a no-op lock (ADR-0015) and no multithreaded test.
+threads = ["gd-core/threads"]
+# DEBUG_ENABLED: remove_instance checks the object and the validator. Off: `release_*` goldens.
+debug-features = ["gd-core/debug-features"]
+deprecated = ["gd-core/deprecated"]
+
+[dependencies]
+gd-core = { path = "../gd-core", default-features = false }
+
+[dev-dependencies]
+gd-parity.workspace = true
+
+[lints]
+workspace = true

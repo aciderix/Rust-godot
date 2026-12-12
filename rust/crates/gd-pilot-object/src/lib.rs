@@ -1,0 +1,10 @@
+//! Prototype of the pilot of ADR-0008 (object model). It lives outside the port's units
+//! (ADR-0021 §3: no claim, no `@godot-unit` marker, counted nowhere) and is removed once
+//! ADR-0008 is accepted and the units it holds back are ported. Plan, measurements and
+//! results: port/pilot/ADR-0008.md.
+//!
+//! - Step 2: [`object_db`], the `ObjectDB` of core/object/object.{h,cpp}, with the
+//!   [`spin_lock`] it uses.
+
+pub mod object_db;
+pub mod spin_lock;

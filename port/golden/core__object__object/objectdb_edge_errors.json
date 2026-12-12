@@ -1,0 +1,9 @@
+{
+  "unit": "core/object/object",
+  "case": "objectdb_edge_errors",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"get_instance"},{"t":"String","v":"Condition \"slot >= slot_max\" is true. Returning: nullptr"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_instance"},{"t":"String","v":"Condition \"object_slots[slot].object != p_object\" is true."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_instance"},{"t":"String","v":"Condition \"object_slots[slot].validator != validator\" is true."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"add_instance"},{"t":"String","v":"Condition \"object_slots[slot].object != nullptr\" is true. Returning: ObjectID()"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]}]}
+}
