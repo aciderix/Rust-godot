@@ -12,8 +12,8 @@
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2612 | 1,442,390 |
-| claimed | 1 | 290 |
-| in_progress | 9 | 9,840 |
+| claimed | 0 | 0 |
+| in_progress | 10 | 10,130 |
 | ported | 0 | 0 |
 | verified | 36 | 14,685 |
 
@@ -43,7 +43,7 @@
 | `core/string/print_string` | in_progress |  | 18 | 0 | waiting for core/math/color, core/os/os, core/string/ustring, core/variant/variant |
 | `core/string/ustring` | in_progress |  | - | - |  |
 | `core/templates/cowdata` | in_progress |  | 2 | 0 | waiting for core/error/error_macros, core/os/os, core/string/print_string |
-| `core/templates/vector` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/templates/vector` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 2 | 2 | waiting for core/error/error_macros, core/math/color, core/math/vector3, core/math/vector4, core/os/os, core/string/print_string, core/string/ustring, core/templates/cowdata, core/variant/variant |
 
 ## Verified units (36)
 
@@ -55,7 +55,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (485 units; first 25 by wave)
+## Ready to start now (488 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -79,11 +79,11 @@
 | 1 | `core/math/color` | 992 | 1 |
 | 1 | `core/math/rect2i` | 246 | 1 |
 | 1 | `core/math/rect2` | 714 | 1 |
+| 1 | `core/templates/local_vector` | 387 | 1 |
+| 1 | `core/math/triangulate` | 218 | 0 |
+| 1 | `core/io/compression` | 388 | 0 |
 | 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
 | 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
-| 0 | `servers/audio/audio_server_types` | 38 | 0 |
-| 0 | `servers/audio/audio_server_constants` | 40 | 0 |
-| 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
 
 ## Progress by layer and wave
 

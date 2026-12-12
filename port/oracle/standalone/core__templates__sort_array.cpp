@@ -12,6 +12,8 @@
 #include "core/templates/sort_array.h"
 
 #include <cstdint>
+#include <new>
+#include <string>
 
 using namespace PortOracleSA;
 
@@ -250,6 +252,95 @@ static Val bad_compare() {
 	return enc_list(rows);
 }
 
+// --- element lifecycle ----------------------------------------------------------------------
+
+// Logs copies, copy assignments and destructions with an identity (constructions from a key
+// are not recorded). Moves (std::swap in SWAP) steal the identity silently: C++ moves have no
+// Rust counterpart (bytes are moved, a moved-from value is never dropped).
+static std::vector<std::string> life;
+static int next_id = 1;
+
+struct Tracked {
+	int id = 0;
+	int value = 0;
+
+	explicit Tracked(int p_value) :
+			id(next_id++), value(p_value) {}
+	Tracked(const Tracked &p_other) :
+			id(next_id++), value(p_other.value) { life.push_back("copy_" + std::to_string(p_other.id) + "_" + std::to_string(id)); }
+	Tracked(Tracked &&p_other) :
+			id(p_other.id), value(p_other.value) { p_other.id = 0; }
+	Tracked &operator=(const Tracked &p_other) {
+		value = p_other.value;
+		life.push_back("assign_" + std::to_string(p_other.id) + "_" + std::to_string(id));
+		return *this;
+	}
+	Tracked &operator=(Tracked &&p_other) {
+		id = p_other.id;
+		value = p_other.value;
+		p_other.id = 0;
+		return *this;
+	}
+	bool operator<(const Tracked &p_other) const { return value < p_other.value; }
+	~Tracked() {
+		if (id) {
+			life.push_back("dtor_" + std::to_string(id));
+		}
+	}
+};
+
+// The keys of a lifecycle row: a permutation (pattern 0) or a reversed run (pattern 1).
+static int lifecycle_key(int p_pattern, int p_i, int p_n) {
+	return p_pattern == 0 ? (p_i * 7 + 3) % p_n : p_n - p_i;
+}
+
+// Rows [operation, pattern, n, lifecycle events…, values after]: the copies, copy assignments
+// and destructions of each algorithm, in order (sizes 5: insertion sort; 17 and 33: introsort,
+// then the unguarded insertion sort; the heap functions directly).
+static Val lifecycle() {
+	std::vector<Val> rows;
+	const char *ops[] = { "sort", "partial_sort", "nth_element", "make_heap+sort_heap" };
+	for (const char *op : ops) {
+		for (int pattern = 0; pattern < 2; pattern++) {
+			for (int n : { 5, 17, 33 }) {
+				next_id = 1;
+				Tracked *arr = static_cast<Tracked *>(operator new(sizeof(Tracked) * n));
+				for (int i = 0; i < n; i++) {
+					new (&arr[i]) Tracked(lifecycle_key(pattern, i, n));
+				}
+				life.clear();
+				SortArray<Tracked> sorter;
+				const std::string o = op;
+				if (o == "sort") {
+					sorter.sort(arr, n);
+				} else if (o == "partial_sort") {
+					sorter.partial_sort(0, n, n / 2, arr);
+				} else if (o == "nth_element") {
+					sorter.nth_element(0, n, n / 3, arr);
+				} else {
+					sorter.make_heap(0, n, arr);
+					sorter.sort_heap(0, n, arr);
+				}
+				std::vector<Val> events;
+				for (const std::string &e : life) {
+					events.push_back(enc_string(e));
+				}
+				std::vector<Val> values;
+				for (int i = 0; i < n; i++) {
+					values.push_back(enc_int(arr[i].value));
+				}
+				rows.push_back(enc_list({ enc_string(op), enc_int(pattern), enc_int(n), enc_list(events), enc_list(values) }));
+				for (int i = 0; i < n; i++) {
+					arr[i].~Tracked();
+				}
+				operator delete(arr);
+				life.clear();
+			}
+		}
+	}
+	return enc_list(rows);
+}
+
 int main() {
 	write(U, "sort_kv", sort_kv());
 	write(U, "nth_kv", nth_kv());
@@ -258,5 +349,6 @@ int main() {
 	write(U, "bitlog", bitlog());
 	write(U, "bad_compare", bad_compare());
 	write(U, "constants", enc_list({ enc_bool(SORT_ARRAY_VALIDATE_ENABLED) }));
+	write(U, "lifecycle", lifecycle());
 	return 0;
 }

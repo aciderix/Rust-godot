@@ -7,8 +7,11 @@
 //! scans at the array bounds when the comparator is not a strict weak ordering; without
 //! it the C++ reads out of the array (undefined behavior: `unguarded_linear_insert` walks
 //! down to `p_array[-1]` and below), and the slice indexing panics here instead (ADR-0024).
-//! Elements are copied (`T p_value`, `p_array[i] = p_array[j]`) with
-//! `Clone`, swapped (`SWAP`) with `<[T]>::swap`.
+//! Element lifecycle as in C++, measured with the oracle (`lifecycle`): an element passed by
+//! value (`T p_value`, from an element or from a by-value parameter) is a copy, `Clone::clone`,
+//! destroyed when the callee returns; an assignment (`p_array[i] = p_array[j]`,
+//! `p_array[i] = p_value`) is a copy assignment, `Clone::clone_from`; `SWAP` moves
+//! (`<[T]>::swap`).
 // @godot-unit: core/templates/sort_array
 
 use crate::typedefs::{Comparator, Compare};
@@ -102,6 +105,22 @@ impl<T: Clone, C: Compare<T>, const Validate: bool> SortArray<T, C, Validate> {
 
     /* Heap / Heapsort functions */
 
+    /// `p_array[dst] = p_array[src]`: a copy assignment, `Clone::clone_from`. The algorithm
+    /// never assigns an element to itself; if it did, the source would be copied first.
+    #[inline(always)]
+    fn assign(array: &mut [T], dst: usize, src: usize) {
+        if dst < src {
+            let (l, r) = array.split_at_mut(src);
+            l[dst].clone_from(&r[0]);
+        } else if dst > src {
+            let (l, r) = array.split_at_mut(dst);
+            r[0].clone_from(&l[src]);
+        } else {
+            let copy = array[src].clone();
+            array[dst].clone_from(&copy);
+        }
+    }
+
     // @godot-symbol: SortArray::push_heap(int64_t, int64_t, int64_t, T, T *) const
     #[inline]
     pub fn push_heap(
@@ -114,19 +133,24 @@ impl<T: Clone, C: Compare<T>, const Validate: bool> SortArray<T, C, Validate> {
     ) {
         let mut parent = (hole_idx - 1) / 2;
         while hole_idx > top_index && self.cmp(&array[(first + parent) as usize], &value) {
-            array[(first + hole_idx) as usize] = array[(first + parent) as usize].clone();
+            Self::assign(
+                array,
+                (first + hole_idx) as usize,
+                (first + parent) as usize,
+            );
             hole_idx = parent;
             parent = (hole_idx - 1) / 2;
         }
-        array[(first + hole_idx) as usize] = value;
+        array[(first + hole_idx) as usize].clone_from(&value);
     }
 
     /// `pop_heap(int64_t p_first, int64_t p_last, int64_t p_result, T p_value, T *p_array)`.
     // @godot-symbol: SortArray::pop_heap(int64_t, int64_t, int64_t, T, T *) const
     #[inline]
     pub fn pop_heap_to(&self, first: i64, last: i64, result: i64, value: T, array: &mut [T]) {
-        array[result as usize] = array[first as usize].clone();
-        self.adjust_heap(first, 0, last - first, value, array);
+        Self::assign(array, result as usize, first as usize);
+        // `p_value` (an lvalue) is passed by value: a copy.
+        self.adjust_heap(first, 0, last - first, value.clone(), array);
     }
 
     /// `pop_heap(int64_t p_first, int64_t p_last, T *p_array)`.
@@ -151,17 +175,25 @@ impl<T: Clone, C: Compare<T>, const Validate: bool> SortArray<T, C, Validate> {
                 second_child -= 1;
             }
 
-            array[(first + hole_idx) as usize] = array[(first + second_child) as usize].clone();
+            Self::assign(
+                array,
+                (first + hole_idx) as usize,
+                (first + second_child) as usize,
+            );
             hole_idx = second_child;
             second_child = 2 * (second_child + 1);
         }
 
         if second_child == len {
-            array[(first + hole_idx) as usize] =
-                array[(first + (second_child - 1)) as usize].clone();
+            Self::assign(
+                array,
+                (first + hole_idx) as usize,
+                (first + (second_child - 1)) as usize,
+            );
             hole_idx = second_child - 1;
         }
-        self.push_heap(first, hole_idx, top_index, value, array);
+        // `p_value` (an lvalue) is passed by value: a copy.
+        self.push_heap(first, hole_idx, top_index, value.clone(), array);
     }
 
     // @godot-symbol: SortArray::sort_heap(int64_t, int64_t, T *) const
@@ -324,11 +356,11 @@ impl<T: Clone, C: Compare<T>, const Validate: bool> SortArray<T, C, Validate> {
             if Validate {
                 crate::err_bad_compare!(next == 0);
             }
-            array[last as usize] = array[next as usize].clone();
+            Self::assign(array, last as usize, next as usize);
             last = next;
             next -= 1;
         }
-        array[last as usize] = value;
+        array[last as usize].clone_from(&value);
     }
 
     // @godot-symbol: SortArray::linear_insert(int64_t, int64_t, T *) const
@@ -338,13 +370,14 @@ impl<T: Clone, C: Compare<T>, const Validate: bool> SortArray<T, C, Validate> {
         if self.cmp(&val, &array[first as usize]) {
             let mut i = last;
             while i > first {
-                array[i as usize] = array[(i - 1) as usize].clone();
+                Self::assign(array, i as usize, (i - 1) as usize);
                 i -= 1;
             }
 
-            array[first as usize] = val;
+            array[first as usize].clone_from(&val);
         } else {
-            self.unguarded_linear_insert(last, val, array);
+            // `val` (an lvalue) is passed by value: a copy.
+            self.unguarded_linear_insert(last, val.clone(), array);
         }
     }
 

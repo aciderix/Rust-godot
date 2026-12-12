@@ -470,3 +470,113 @@ fn invalid_comparator_without_validation_panics() {
     let mut a: Vec<i32> = (0..20).collect();
     SortArray::<i32, AlwaysLess, false>::new(AlwaysLess).sort(&mut a, 20);
 }
+
+// --- element lifecycle (copies, copy assignments, destructions) ----------------------------
+
+thread_local! {
+    static LIFE: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    static NEXT_ID: std::cell::Cell<i32> = const { std::cell::Cell::new(1) };
+}
+
+fn new_id() -> i32 {
+    NEXT_ID.with(|n| {
+        let id = n.get();
+        n.set(id + 1);
+        id
+    })
+}
+
+/// `Tracked` of the oracle: copies (`Clone::clone`), copy assignments (`Clone::clone_from`)
+/// and destructions are logged; constructions from a key are not.
+#[derive(Debug)]
+struct Tracked {
+    id: i32,
+    value: i32,
+}
+impl Clone for Tracked {
+    fn clone(&self) -> Self {
+        let id = new_id();
+        LIFE.with(|l| l.borrow_mut().push(format!("copy_{}_{id}", self.id)));
+        Tracked {
+            id,
+            value: self.value,
+        }
+    }
+    fn clone_from(&mut self, source: &Self) {
+        self.value = source.value;
+        LIFE.with(|l| {
+            l.borrow_mut()
+                .push(format!("assign_{}_{}", source.id, self.id))
+        });
+    }
+}
+impl Drop for Tracked {
+    fn drop(&mut self) {
+        LIFE.with(|l| l.borrow_mut().push(format!("dtor_{}", self.id)));
+    }
+}
+impl PartialEq for Tracked {
+    fn eq(&self, other: &Self) -> bool {
+        self.value == other.value
+    }
+}
+impl PartialOrd for Tracked {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        self.value.partial_cmp(&other.value)
+    }
+}
+
+/// The keys of a lifecycle row: a permutation (pattern 0) or a reversed run (pattern 1).
+fn lifecycle_key(pattern: i64, i: i64, n: i64) -> i32 {
+    (if pattern == 0 { (i * 7 + 3) % n } else { n - i }) as i32
+}
+
+#[test]
+fn lifecycle_matches_cpp() {
+    let g = golden(UNIT, "lifecycle");
+    let rows = as_list(&g["value"]);
+    let mut k = 0;
+    for op in ["sort", "partial_sort", "nth_element", "make_heap+sort_heap"] {
+        for pattern in 0..2i64 {
+            for n in [5i64, 17, 33] {
+                NEXT_ID.with(|c| c.set(1));
+                let mut arr: Vec<Tracked> = (0..n)
+                    .map(|i| Tracked {
+                        id: new_id(),
+                        value: lifecycle_key(pattern, i, n),
+                    })
+                    .collect();
+                LIFE.with(|l| l.borrow_mut().clear());
+                let sorter = SortArray::<Tracked>::default();
+                match op {
+                    "sort" => sorter.sort(&mut arr, n),
+                    "partial_sort" => sorter.partial_sort(0, n, n / 2, &mut arr),
+                    "nth_element" => sorter.nth_element(0, n, n / 3, &mut arr),
+                    _ => {
+                        sorter.make_heap(0, n, &mut arr);
+                        sorter.sort_heap(0, n, &mut arr);
+                    }
+                }
+                let events: Vec<String> = LIFE.with(|l| std::mem::take(&mut *l.borrow_mut()));
+                let row = as_list(&rows[k]);
+                k += 1;
+                assert_eq!(
+                    (op, pattern, n),
+                    (
+                        as_string(&row[0]).as_str(),
+                        as_int(&row[1]),
+                        as_int(&row[2])
+                    )
+                );
+                let exp: Vec<String> = as_list(&row[3]).iter().map(as_string).collect();
+                assert_eq!(events, exp, "{op} pattern {pattern} n {n}: lifecycle");
+                let values: Vec<i64> = arr.iter().map(|t| t.value as i64).collect();
+                let exp_values: Vec<i64> = as_list(&row[4]).iter().map(as_int).collect();
+                assert_eq!(values, exp_values, "{op} pattern {pattern} n {n}: values");
+                drop(arr);
+                LIFE.with(|l| l.borrow_mut().clear());
+            }
+        }
+    }
+    assert_eq!(k, rows.len());
+}
