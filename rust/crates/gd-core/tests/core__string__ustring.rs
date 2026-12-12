@@ -18,9 +18,10 @@ use gd_core::core_globals::CoreGlobals;
 use gd_core::error::Error;
 use gd_core::error::error_macros::{ErrorHandlerList, ErrorHandlerType, add_error_handler};
 use gd_core::string::ustring::{
-    Char16String, CharString, FileNoCaseComparator, NaturalNoCaseComparator, NoCaseComparator,
-    String, add_cstr_string, char16_t, cstr_chars, str_compare, strlen_char16, strlen_char32,
-    strlen_wchar, strnlen_char16, strnlen_char32, strnlen_wchar, wchar_t,
+    _humanize_digits, Char16String, CharString, ETR, ETRN, FileNoCaseComparator,
+    NaturalNoCaseComparator, NoCaseComparator, String, add_cstr_string, char16_t, cstr_chars,
+    lower_case, str_compare, strlen_char16, strlen_char32, strlen_wchar, strnlen_char16,
+    strnlen_char32, strnlen_wchar, wchar_t,
 };
 use gd_core::templates::sort_array::SORT_ARRAY_VALIDATE_ENABLED;
 use gd_core::templates::span::Span;
@@ -3172,6 +3173,276 @@ fn cpp_doctest_path_functions() {
             == String::from(c"res://../../texture.png").simplify_path()
     );
 }
+
+// Escapes and identifiers: the C++ ESCAPES and ESCAPES_CP tables.
+const ESCAPES: &[&str] = &[
+    "",
+    " ",
+    "a",
+    "A",
+    "_",
+    "1",
+    "!",
+    "~",
+    "=",
+    ";",
+    "[",
+    "]",
+    "\"",
+    "'",
+    "\\",
+    "&",
+    "<",
+    ">",
+    "?",
+    "\x07",
+    "\x08",
+    "\x0c",
+    "\n",
+    "\r",
+    "\t",
+    "\x0b",
+    "\\a",
+    "\\b",
+    "\\f",
+    "\\n",
+    "\\r",
+    "\\t",
+    "\\v",
+    "\\'",
+    "\\\"",
+    "\\\\",
+    "\\\\n",
+    "\\\\\\n",
+    "\\x",
+    "x\\",
+    "\\\\\\",
+    "\\1\x072\x08\x0c3\n45\r6\t7\x0b8\'9?0\"",
+    "&amp;",
+    "&lt;&gt;",
+    "&quot;&apos;",
+    "\"Test\" <test@test&'test'>",
+    "a=b",
+    "key;value",
+    "[section]",
+    "with space",
+    "tab\there",
+    "line\nbreak",
+    "é",
+    "😀",
+    "a😀",
+    "_a",
+    "a1",
+    "1a",
+    "_1",
+    "A_B_c9",
+    "a b",
+    "a-b",
+    "a.b",
+    "$x",
+    "Name with spaces",
+    "12345",
+    "Invalid characters:@*#&世界",
+    "Name with kana ゴドツ",
+    "Name with invalid characters :.@%removed!",
+    "ゴドツ",
+    "世界",
+    "ℕ",
+    "a·b",
+    "·a",
+    "٣a",
+    "a٣",
+    "ǅ",
+    "Ⅻ",
+    "a\u{200d}b",
+    "\u{200d}a",
+    "é1",
+    "1é",
+    "a:b",
+    "a@b",
+    "a/b",
+    "a%b",
+    "a\"b",
+    "...",
+    "%%",
+    "@",
+];
+const ESCAPES_CP: &[&[char32_t]] = &[
+    &[0x7f],
+    &[0x20, 0x21, 0x7e],
+    &[0x80],
+    &[0x80000000],
+    &[0xffffffff],
+    &[0x110000],
+    &[0xd800],
+    &[0x61, 0, 0x62],
+    &[0x61, 0, 0x3d],
+    &[0x3d, 0, 0x61],
+    &[0x2e, 0, 0x2e],
+    &[0x61, 0, 0x2e],
+    &[0, 0x2e],
+    &[0x5c, 0, 0x6e],
+    &[0x31, 0x80000000],
+];
+
+fn put_bytes(o: &mut Out, v: &Vector<u8>) {
+    o.put(v.size());
+    for i in 0..v.size() {
+        o.put(v[i]);
+    }
+}
+
+fn escape_row(o: &mut Out, s: &String) {
+    put_str(o, &s.c_escape());
+    put_str(o, &s.c_escape_multiline());
+    put_str(o, &s.c_unescape());
+    put_str(o, &s.c_escape().c_unescape());
+    put_str(o, &s.json_escape());
+    put_str(o, &s.xml_escape(false));
+    put_str(o, &s.xml_escape(true));
+    let pne = s.property_name_encode();
+    put_str(o, &pne);
+    o.put(pne.ptr() == s.ptr());
+    put_str(o, &s.validate_ascii_identifier());
+    put_str(o, &s.validate_unicode_identifier());
+    let vnn = s.validate_node_name();
+    put_str(o, &vnn);
+    o.put(vnn.ptr() == s.ptr());
+    o.put(s.is_valid_ascii_identifier());
+    o.put(s.is_valid_unicode_identifier());
+    o.put(s.is_valid_identifier());
+    put_bytes(o, &s.to_utf32_buffer());
+    put_str(o, &ETR(s, s));
+    for n in [-1, 0, 1, 2] {
+        put_str(
+            o,
+            &ETRN(s, &String::from(c"plural"), n, &String::from(c"context")),
+        );
+    }
+}
+
+#[test]
+fn escapes_match_cpp() {
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    for &c in ESCAPES {
+        o.row(&c);
+        escape_row(&mut o, &String::from(c));
+    }
+    for &cp in ESCAPES_CP {
+        o.row(&cp);
+        escape_row(&mut o, &mk(cp));
+    }
+    for c in 0..0x200u32 {
+        o.put(lower_case(c));
+    }
+    for c in [
+        0x10400u32, 0xD800, 0x110000, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF,
+    ] {
+        o.put(lower_case(c));
+    }
+    for n in [i32::MIN, -1, 0, 1, 99, 100, 101, 1023, 1024, 1025, i32::MAX] {
+        o.put(_humanize_digits(n));
+    }
+    put_str(&mut o, &String::get_invalid_node_name_characters(false));
+    put_str(&mut o, &String::get_invalid_node_name_characters(true));
+    put_vec(&mut o, &gd_core::sarray![c"a"]);
+    put_vec(
+        &mut o,
+        &gd_core::sarray![c"a", String::from(c"bc"), c"", c"d"],
+    );
+    o.check("escapes", take_errors().len());
+}
+
+// @godot-test: [String] c-escape/unescape
+#[test]
+fn cpp_doctest_c_escape_unescape() {
+    // C++: "\\1\a2\b\f3\n45\r6\t7\v8\'9\?0\"" (Rust has no \a, \b, \f, \v or \? escape).
+    let s = String::from(c"\\1\x072\x08\x0c3\n45\r6\t7\x0b8'9?0\"");
+    assert!(s.c_escape().c_unescape() == s);
+}
+
+// @godot-test: [String] pad
+#[test]
+fn cpp_doctest_pad() {
+    let mut s = String::from(c"test");
+    assert!(
+        s.lpad(10, &String::from(c"x"))
+            .eq_char32(&u32("xxxxxxtest"))
+    );
+    assert!(
+        s.rpad(10, &String::from(c"x"))
+            .eq_char32(&u32("testxxxxxx"))
+    );
+
+    s = String::from(c"10.10");
+    assert!(s.pad_decimals(4).eq_char32(&u32("10.1000")));
+    assert!(s.pad_decimals(1).eq_char32(&u32("10.1")));
+    assert!(s.pad_zeros(4).eq_char32(&u32("0010.10")));
+    assert!(s.pad_zeros(1).eq_char32(&u32("10.10")));
+}
+
+// @godot-test: [String] Checking string is empty when it should be
+#[test]
+fn cpp_doctest_empty_string_indexing() {
+    let mut state = true;
+
+    let mut a = String::from(c"");
+    let success = a.proxy(0).get() == 0;
+    if !success {
+        state = false;
+    }
+    let mut b = String::from(c"Godot");
+    let size = b.size();
+    let success = b.proxy(size).get() == 0;
+    if !success {
+        state = false;
+    }
+    let c = String::from(c"");
+    let success = c[0] == 0;
+    if !success {
+        state = false;
+    }
+
+    let d = String::from(c"Godot");
+    let success = d[d.size()] == 0;
+    if !success {
+        state = false;
+    }
+
+    assert!(state);
+}
+
+// @godot-wait: [String] xml_escape/unescape -- core/variant/variant, core/string/print_string : xml_unescape (through String::to_int(const char32_t *, int, bool)); its input is in the oracle's escapes golden
+// @godot-wait: [String] xml_unescape -- core/variant/variant, core/string/print_string : xml_unescape (through String::to_int(const char32_t *, int, bool))
+// @godot-wait: [String] uri_encode/unescape -- core/variant/variant, core/string/print_string : uri_encode / uri_decode go through utf8()
+// @godot-wait: [String] SHA1/SHA256/MD5 -- core/crypto/crypto_core, core/variant/variant, core/string/print_string : CryptoCore of utf8()
+// @godot-wait: [String] validate_node_name -- core/variant/variant, core/string/print_string : String(const char32_t *) of the kana input; every input is in the oracle's escapes golden
+// @godot-wait: [String] validate_ascii_identifier -- core/variant/variant, core/string/print_string : String(const char32_t *) of its last input; every input is in the oracle's escapes golden
+// @godot-wait: [String] validate_unicode_identifier -- core/variant/variant, core/string/print_string : String(const char32_t *) and operator==(const char32_t *) of U"..." literals; every input is in the oracle's escapes golden
+// @godot-wait: [String] Test chr -- core/variant/variant, core/string/print_string : String::chr, whose invalid characters are reported by print_unicode_error
+// @godot-wait: [String] Ensuring empty string into extend_utf8 passes empty string -- core/variant/variant, core/string/print_string : append_utf8(const char *, int)
+// @godot-wait: [String] UTF8 -- core/variant/variant, core/string/print_string : utf8() and String::utf8
+// @godot-wait: [String] UTF16 -- core/variant/variant, core/string/print_string : utf16() and String::utf16
+// @godot-wait: [String] UTF8 with BOM -- core/variant/variant, core/string/print_string : String::utf8
+// @godot-wait: [String] UTF16 with BOM -- core/variant/variant, core/string/print_string : String::utf16
+// @godot-wait: [String] Invalid UTF8 (non shortest form sequence) -- core/variant/variant, core/string/print_string : append_utf8
+// @godot-wait: [String] Invalid UTF8 (ill formed sequences for surrogates) -- core/variant/variant, core/string/print_string : append_utf8
+// @godot-wait: [String] Invalid UTF8 (other ill formed sequences) -- core/variant/variant, core/string/print_string : append_utf8
+// @godot-wait: [String] Invalid UTF8 (truncated sequences) -- core/variant/variant, core/string/print_string : append_utf8
+// @godot-wait: [String] Invalid UTF16 (non-standard) -- core/variant/variant, core/string/print_string : append_utf16
+// @godot-wait: [String] ASCII -- core/variant/variant, core/string/print_string : ascii() and String::ascii
+// @godot-wait: [String] format -- core/variant/variant : String::format of Arrays and Dictionaries
+// @godot-wait: [String] sprintf -- core/variant/variant : String::sprintf of Variants
+// @godot-wait: [String] IPVX address to string -- core/io/ip_address : IPAddress and is_valid_ip_address
+// @godot-wait: [String] Variant indexed get -- core/variant/variant : Variant::get_indexed
+// @godot-wait: [String] Variant validated indexed get -- core/variant/variant : Variant::get_member_validated_indexed_getter
+// @godot-wait: [String] Variant ptr indexed get -- core/variant/variant : Variant::get_member_ptr_indexed_getter
+// @godot-wait: [String] Variant indexed set -- core/variant/variant : Variant::set_indexed
+// @godot-wait: [String] Variant validated indexed set -- core/variant/variant : Variant::get_member_validated_indexed_setter
+// @godot-wait: [String] Variant ptr indexed set -- core/variant/variant : Variant::get_member_ptr_indexed_setter
+// @godot-wait: [String][URL] Parse URL -- core/variant/variant, core/string/print_string : String::parse_url (its port goes through to_int())
 
 // @godot-test: [String] Case function test
 #[test]

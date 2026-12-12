@@ -41,7 +41,7 @@
 | `core/math/vector2i` | in_progress |  | 1 | 0 | waiting for core/string/ustring |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/print_string` | in_progress |  | 18 | 0 | waiting for core/math/color, core/os/os, core/string/ustring, core/variant/variant |
-| `core/string/ustring` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 103 | 61 |  |
+| `core/string/ustring` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 83 | 58 | waiting for core/crypto/crypto_core, core/error/error_macros, core/io/ip_address, core/math/color, core/os/os, core/string/print_string, core/string/translation_server, core/templates/cowdata, core/variant/variant |
 | `core/templates/cowdata` | in_progress |  | 2 | 0 | waiting for core/error/error_macros, core/os/os, core/string/print_string |
 | `core/templates/local_vector` | in_progress |  | 1 | 1 | waiting for core/os/os, core/string/print_string |
 | `core/templates/vector` | in_progress |  | 2 | 2 | waiting for core/error/error_macros, core/math/color, core/math/vector3, core/math/vector4, core/os/os, core/string/print_string, core/string/ustring, core/templates/cowdata, core/variant/variant |
@@ -56,7 +56,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (487 units; first 25 by wave)
+## Ready to start now (493 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -82,9 +82,9 @@
 | 1 | `core/math/rect2` | 714 | 1 |
 | 1 | `core/math/triangulate` | 218 | 0 |
 | 1 | `core/io/compression` | 388 | 0 |
-| 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
-| 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
-| 0 | `servers/audio/audio_server_types` | 38 | 0 |
+| 1 | `core/io/ip_address` | 354 | 1 |
+| 1 | `core/math/vector3` | 639 | 1 |
+| 1 | `core/os/shared_object` | 43 | 0 |
 
 ## Progress by layer and wave
 

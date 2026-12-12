@@ -5266,6 +5266,369 @@ impl String {
     }
 }
 
+// --- Escapes and identifiers ---------------------------------------------------------------------
+
+/// `static const char32_t invalid_node_name_characters[]`: `. : @ / "` and
+/// `UNIQUE_NODE_PREFIX[0]`, then the terminating `0`. `UNIQUE_NODE_PREFIX` is `"%"`
+/// (`#define` of core/string/string_name.h, a unit that is not ported yet: its value is
+/// written here). Changes made to the set of invalid characters must also be reflected in
+/// the String documentation.
+// @godot-symbol: invalid_node_name_characters
+static INVALID_NODE_NAME_CHARACTERS: [char32_t; 7] = [
+    '.' as char32_t,
+    ':' as char32_t,
+    '@' as char32_t,
+    '/' as char32_t,
+    '"' as char32_t,
+    '%' as char32_t,
+    0,
+];
+
+/// `lower_case(p_char)`: the ASCII upper case letters converted to lower case, the other
+/// characters unchanged. File-static in C++ (used by `hex_to_int` and `bin_to_int`, which
+/// wait); public here for the parity tests only.
+// @godot-symbol: lower_case(char32_t)
+#[doc(hidden)]
+#[inline(always)]
+pub fn lower_case(char: char32_t) -> char32_t {
+    if crate::string::char_utils::is_ascii_upper_case(char) {
+        char + ('a' as char32_t - 'A' as char32_t)
+    } else {
+        char
+    }
+}
+
+/// `_humanize_digits(p_num)`: the decimals that `humanize_size` shows for a value below
+/// 1024: 2 below 100, 1 below 1024, else 0. File-static in C++ (used by `humanize_size`,
+/// which waits); public here for the parity tests only.
+// @godot-symbol: _humanize_digits(int)
+#[doc(hidden)]
+pub fn _humanize_digits(num: i32) -> i32 {
+    if num < 100 {
+        2
+    } else if num < 1024 {
+        1
+    } else {
+        0
+    }
+}
+
+impl String {
+    /// The string with an `_` in front when it begins with a digit (`_` for an empty string),
+    /// and every character that is not an ASCII letter, digit or `_` replaced with `_`.
+    // @godot-symbol: String::validate_ascii_identifier() const
+    pub fn validate_ascii_identifier(&self) -> String {
+        if self.is_empty() {
+            return String::from(c"_"); // Empty string is not a valid identifier.
+        }
+
+        let mut result = if crate::string::char_utils::is_digit(self[0]) {
+            c"_" + self
+        } else {
+            self.clone()
+        };
+
+        let len = result.length();
+        let buffer = result._buffer_mut();
+        for i in 0..len.max(0) as usize {
+            if !crate::string::char_utils::is_ascii_identifier_char(buffer[i]) {
+                buffer[i] = '_' as char32_t;
+            }
+        }
+
+        result
+    }
+
+    /// The string with an `_` in front when it does not begin with a Unicode identifier start
+    /// character (`_` for an empty string), and every character that cannot continue a
+    /// Unicode identifier replaced with `_`.
+    // @godot-symbol: String::validate_unicode_identifier() const
+    pub fn validate_unicode_identifier(&self) -> String {
+        if self.is_empty() {
+            return String::from(c"_"); // Empty string is not a valid identifier.
+        }
+
+        let mut result = if crate::string::char_utils::is_unicode_identifier_start(self[0]) {
+            self.clone()
+        } else {
+            c"_" + self
+        };
+
+        let len = result.length();
+        let buffer = result._buffer_mut();
+        for i in 0..len.max(0) as usize {
+            if !crate::string::char_utils::is_unicode_identifier_continue(buffer[i]) {
+                buffer[i] = '_' as char32_t;
+            }
+        }
+
+        result
+    }
+
+    /// Whether the string is not empty, does not begin with a digit and holds only ASCII
+    /// letters, digits and `_`.
+    // @godot-symbol: String::is_valid_ascii_identifier() const
+    pub fn is_valid_ascii_identifier(&self) -> bool {
+        let len = self.length();
+
+        if len == 0 {
+            return false;
+        }
+
+        if crate::string::char_utils::is_digit(self[0]) {
+            return false;
+        }
+
+        let str = self.get_data_slice();
+
+        for i in 0..len as usize {
+            if !crate::string::char_utils::is_ascii_identifier_char(str[i]) {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    /// `is_valid_ascii_identifier()`. Use `is_valid_ascii_identifier()` instead. Kept for
+    /// compatibility.
+    // @godot-symbol: String::is_valid_identifier() const
+    #[inline]
+    pub fn is_valid_identifier(&self) -> bool {
+        self.is_valid_ascii_identifier()
+    }
+
+    /// Whether the string is not empty, begins with a Unicode identifier start character and
+    /// goes on with Unicode identifier continue characters.
+    // @godot-symbol: String::is_valid_unicode_identifier() const
+    pub fn is_valid_unicode_identifier(&self) -> bool {
+        let len = self.length();
+
+        if len == 0 {
+            return false; // Empty string.
+        }
+
+        // `ptr()`, read once the string is known not to be empty.
+        let str = self.get_data_slice();
+
+        if !crate::string::char_utils::is_unicode_identifier_start(str[0]) {
+            return false;
+        }
+
+        for i in 1..len as usize {
+            if !crate::string::char_utils::is_unicode_identifier_continue(str[i]) {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// The C escape sequences (`\a \b \f \n \r \t \v \' \" \\`) replaced with the characters
+    /// they stand for, one sequence after the other in this order, `\\` last: so the text
+    /// `\\n` (an escaped backslash, then `n`) gives a backslash and a line feed.
+    // @godot-symbol: String::c_unescape() const
+    pub fn c_unescape(&self) -> String {
+        let mut escaped = self.clone();
+        escaped = escaped.replace_cstr(c"\\a", Some(c"\x07"));
+        escaped = escaped.replace_cstr(c"\\b", Some(c"\x08"));
+        escaped = escaped.replace_cstr(c"\\f", Some(c"\x0c"));
+        escaped = escaped.replace_cstr(c"\\n", Some(c"\n"));
+        escaped = escaped.replace_cstr(c"\\r", Some(c"\r"));
+        escaped = escaped.replace_cstr(c"\\t", Some(c"\t"));
+        escaped = escaped.replace_cstr(c"\\v", Some(c"\x0b"));
+        escaped = escaped.replace_cstr(c"\\'", Some(c"'"));
+        escaped = escaped.replace_cstr(c"\\\"", Some(c"\""));
+        escaped = escaped.replace_cstr(c"\\\\", Some(c"\\"));
+
+        escaped
+    }
+
+    /// `\` doubled, then the characters `\a \b \f \n \r \t \v ' "` (BEL, BS, FF, LF, CR, HT,
+    /// VT, apostrophe, quote) replaced with their C escape sequences.
+    // @godot-symbol: String::c_escape() const
+    pub fn c_escape(&self) -> String {
+        let mut escaped = self.clone();
+        escaped = escaped.replace_cstr(c"\\", Some(c"\\\\"));
+        escaped = escaped.replace_cstr(c"\x07", Some(c"\\a"));
+        escaped = escaped.replace_cstr(c"\x08", Some(c"\\b"));
+        escaped = escaped.replace_cstr(c"\x0c", Some(c"\\f"));
+        escaped = escaped.replace_cstr(c"\n", Some(c"\\n"));
+        escaped = escaped.replace_cstr(c"\r", Some(c"\\r"));
+        escaped = escaped.replace_cstr(c"\t", Some(c"\\t"));
+        escaped = escaped.replace_cstr(c"\x0b", Some(c"\\v"));
+        escaped = escaped.replace_cstr(c"'", Some(c"\\'"));
+        escaped = escaped.replace_cstr(c"\"", Some(c"\\\""));
+
+        escaped
+    }
+
+    /// `\` doubled and `"` escaped (the line breaks are kept).
+    // @godot-symbol: String::c_escape_multiline() const
+    pub fn c_escape_multiline(&self) -> String {
+        let mut escaped = self.clone();
+        escaped = escaped.replace_cstr(c"\\", Some(c"\\\\"));
+        escaped = escaped.replace_cstr(c"\"", Some(c"\\\""));
+
+        escaped
+    }
+
+    /// `\` doubled, then BS, FF, LF, CR, HT, VT and `"` replaced with their escape sequences
+    /// (the JSON ones, plus `\v`).
+    // @godot-symbol: String::json_escape() const
+    pub fn json_escape(&self) -> String {
+        let mut escaped = self.clone();
+        escaped = escaped.replace_cstr(c"\\", Some(c"\\\\"));
+        escaped = escaped.replace_cstr(c"\x08", Some(c"\\b"));
+        escaped = escaped.replace_cstr(c"\x0c", Some(c"\\f"));
+        escaped = escaped.replace_cstr(c"\n", Some(c"\\n"));
+        escaped = escaped.replace_cstr(c"\r", Some(c"\\r"));
+        escaped = escaped.replace_cstr(c"\t", Some(c"\\t"));
+        escaped = escaped.replace_cstr(c"\x0b", Some(c"\\v"));
+        escaped = escaped.replace_cstr(c"\"", Some(c"\\\""));
+
+        escaped
+    }
+
+    /// `&`, `<` and `>` replaced with their XML entities, and `'` and `"` too when
+    /// `p_escape_quotes` is true. C++ default: `p_escape_quotes = false`.
+    // @godot-symbol: String::xml_escape(bool) const
+    pub fn xml_escape(&self, escape_quotes: bool) -> String {
+        let mut str = self.clone();
+        str = str.replace_cstr(c"&", Some(c"&amp;"));
+        str = str.replace_cstr(c"<", Some(c"&lt;"));
+        str = str.replace_cstr(c">", Some(c"&gt;"));
+        if escape_quotes {
+            str = str.replace_cstr(c"'", Some(c"&apos;"));
+            str = str.replace_cstr(c"\"", Some(c"&quot;"));
+        }
+        str
+    }
+
+    /// The string itself, or [`String::c_escape_multiline`] between quotes when a character
+    /// before the first `0` is `=`, `"`, `;`, `[`, `]`, below 33 or above 126.
+    // @godot-symbol: String::property_name_encode() const
+    pub fn property_name_encode(&self) -> String {
+        // Escape and quote strings with extended ASCII or further Unicode characters
+        // as well as '"', '=' or ' ' (32)
+        let cstr = self.get_data_slice();
+        let mut i = 0;
+        while at(cstr, i) != 0 {
+            let c = at(cstr, i);
+            if c == '=' as char32_t
+                || c == '"' as char32_t
+                || c == ';' as char32_t
+                || c == '[' as char32_t
+                || c == ']' as char32_t
+                || c < 33
+                || c > 126
+            {
+                return &(c"\"" + &self.c_escape_multiline()) + c"\"";
+            }
+            i += 1;
+        }
+        // Keep as is
+        self.clone()
+    }
+
+    /// The characters of `invalid_node_name_characters` separated by spaces, without `@` when
+    /// `p_allow_internal` is true. Do not use this function for critical validation.
+    // @godot-symbol: String::get_invalid_node_name_characters(bool)
+    pub fn get_invalid_node_name_characters(allow_internal: bool) -> String {
+        let mut r = String::new();
+        let mut c = 0;
+        while INVALID_NODE_NAME_CHARACTERS[c] != 0 {
+            let char = INVALID_NODE_NAME_CHARACTERS[c];
+            if allow_internal && char == '@' as char32_t {
+                c += 1;
+                continue;
+            }
+
+            if c != 0 {
+                r += c" ";
+            }
+            // `r += String::chr(*c);`. ADR-0027: the characters of the table are ASCII, not
+            // NUL, a surrogate or above 0x10ffff, so `chr` (through `append_utf32`) builds the
+            // one-character string that `utf32_unchecked` builds.
+            r += &String::utf32_unchecked(Span::from_slice(&[char]));
+            c += 1;
+        }
+        r
+    }
+
+    /// The string with every character of `invalid_node_name_characters` (before the first
+    /// `0`) replaced with `_`; the string itself (same buffer) when there is none. This is a
+    /// critical validation in node addition, so it must be optimized.
+    // @godot-symbol: String::validate_node_name() const
+    pub fn validate_node_name(&self) -> String {
+        if self.ptr().is_null() {
+            return String::new();
+        }
+        let cn = self.get_data_slice();
+        let mut valid = true;
+        let mut idx: usize = 0;
+        while at(cn, idx) != 0 {
+            let mut c = 0;
+            while INVALID_NODE_NAME_CHARACTERS[c] != 0 {
+                if at(cn, idx) == INVALID_NODE_NAME_CHARACTERS[c] {
+                    valid = false;
+                    break;
+                }
+                c += 1;
+            }
+            if !valid {
+                break;
+            }
+            idx += 1;
+        }
+
+        if valid {
+            return self.clone();
+        }
+
+        let mut validated = self.clone();
+        let nn = validated._buffer_mut();
+        while idx < nn.len() && nn[idx] != 0 {
+            let mut c = 0;
+            while INVALID_NODE_NAME_CHARACTERS[c] != 0 {
+                if nn[idx] == INVALID_NODE_NAME_CHARACTERS[c] {
+                    nn[idx] = '_' as char32_t;
+                    break;
+                }
+                c += 1;
+            }
+            idx += 1;
+        }
+
+        validated
+    }
+
+    /// The characters as bytes (`length() * 4`, in the byte order of the platform); empty for
+    /// an empty string.
+    // @godot-symbol: String::to_utf32_buffer() const
+    pub fn to_utf32_buffer(&self) -> Vector<u8> {
+        let s = self;
+        if s.is_empty() {
+            return Vector::new();
+        }
+
+        let mut retval = Vector::<u8>::new();
+        let len = s.length() as usize * core::mem::size_of::<char32_t>();
+        // The `Error` is not tested, as in C++ (ADR-0024: when the allocation fails, the C++
+        // copies into a null buffer; the Rust panics on the bounds of the slice).
+        let _ = retval.resize_uninitialized(len as i64);
+        let w = retval.as_mut_slice();
+        // `memcpy(w, s->ptr(), len)`.
+        for (dst, c) in w[..len]
+            .chunks_exact_mut(core::mem::size_of::<char32_t>())
+            .zip(&s.get_data_slice()[..s.length() as usize])
+        {
+            dst.copy_from_slice(&c.to_ne_bytes());
+        }
+
+        retval
+    }
+}
+
 // Functions that wait (ADR-0019): their error paths report through `print_unicode_error`, or
 // they call such a function with arguments that can reach it (ADR-0027 §4).
 // @godot-wait: String::print_unicode_error(const String &, bool) const -- core/variant/variant, core/string/print_string : print_error(vformat(...))
@@ -5308,6 +5671,49 @@ impl String {
 // @godot-wait: #define HEX_TO_BYTE -- core/variant/variant, core/string/print_string : the body of hex_decode
 // @godot-wait: String::humanize_size(uint64_t) -- core/string/translation_server : RTR("B"), RTR("KiB")…
 // @godot-wait: String::strip_escapes() const -- core/variant/variant, core/string/print_string : new_string += c (append_utf32) of characters that may be surrogates or invalid code points
+// @godot-wait: String::ascii(bool) const -- core/variant/variant, core/string/print_string : a character it cannot represent is reported by print_unicode_error(vformat(...))
+// @godot-wait: String::latin1() const -- core/variant/variant, core/string/print_string : ascii(true)
+// @godot-wait: String::append_ascii(const Span<char> &) -- core/variant/variant, core/string/print_string : a byte above 127 is reported by print_unicode_error(vformat(...))
+// @godot-wait: String::ascii(const Span<char> &) -- core/variant/variant, core/string/print_string : append_ascii(Span)
+// @godot-wait: String::append_utf8(const char *, int) -- core/variant/variant, core/string/print_string : invalid UTF-8 is reported by print_unicode_error(vformat(...))
+// @godot-wait: String::append_utf8(const Span<char> &) -- core/variant/variant, core/string/print_string : append_utf8(const char *, int)
+// @godot-wait: String::utf8(const char *, int) -- core/variant/variant, core/string/print_string : append_utf8(const char *, int)
+// @godot-wait: String::utf8(const Span<char> &) -- core/variant/variant, core/string/print_string : utf8(const char *, int)
+// @godot-wait: String::utf8(Vector<uint8_t> *) const -- core/variant/variant, core/string/print_string : a code point above 0x1fffff is reported by print_unicode_error(vformat(...))
+// @godot-wait: #define APPEND_CHAR -- core/variant/variant, core/string/print_string : the bodies of utf8() and utf16()
+// @godot-wait: String::append_utf16(const char16_t *, int, bool) -- core/variant/variant, core/string/print_string : invalid UTF-16 is reported by print_unicode_error(vformat(...))
+// @godot-wait: String::append_utf16(const Span<char16_t>, bool) -- core/variant/variant, core/string/print_string : append_utf16(const char16_t *, int, bool)
+// @godot-wait: String::utf16(const char16_t *, int) -- core/variant/variant, core/string/print_string : append_utf16(const char16_t *, int, bool)
+// @godot-wait: String::utf16(const Span<char16_t> &) -- core/variant/variant, core/string/print_string : utf16(const char16_t *, int)
+// @godot-wait: String::utf16() const -- core/variant/variant, core/string/print_string : a code point it cannot represent is reported by print_unicode_error(vformat(...))
+// @godot-wait: String::to_ascii_buffer() const -- core/variant/variant, core/string/print_string : ascii()
+// @godot-wait: String::to_utf8_buffer() const -- core/variant/variant, core/string/print_string : utf8()
+// @godot-wait: String::to_utf16_buffer() const -- core/variant/variant, core/string/print_string : utf16()
+// @godot-wait: String::to_wchar_buffer() const -- core/variant/variant, core/string/print_string : to_utf16_buffer() under Windows (to_utf32_buffer() elsewhere)
+// @godot-wait: String::to_multibyte_char_buffer(const String &) const -- core/os/os : OS::get_singleton()->string_to_multibyte(p_encoding, *this)
+// @godot-wait: String::uri_encode() const -- core/variant/variant, core/string/print_string : utf8()
+// @godot-wait: String::uri_decode() const -- core/variant/variant, core/string/print_string : utf8(), then String::utf8(res) of the decoded bytes
+// @godot-wait: String::uri_file_decode() const -- core/variant/variant, core/string/print_string : utf8(), then String::utf8(res) of the decoded bytes
+// @godot-wait: _xml_unescape(const char32_t *, int, char32_t *) -- core/variant/variant, core/string/print_string : a decimal entity goes through String::to_int(const char32_t *, int, bool), with any number of digits
+// @godot-wait: String::xml_unescape() const -- core/variant/variant, core/string/print_string : _xml_unescape
+// @godot-wait: String::get_with_code_lines() const -- core/variant/variant : vformat("%4d | %s", ...) of each line
+// @godot-wait: String::is_valid_html_color() const -- core/math/color : Color::html_is_valid(*this)
+// @godot-wait: String::is_valid_ip_address() const -- core/io/ip_address : IPAddress::is_valid_ip_address(*this)
+// @godot-wait: String::md5_text() const -- core/crypto/crypto_core, core/variant/variant, core/string/print_string : CryptoCore::md5 of utf8()
+// @godot-wait: String::sha1_text() const -- core/crypto/crypto_core, core/variant/variant, core/string/print_string : CryptoCore::sha1 of utf8()
+// @godot-wait: String::sha256_text() const -- core/crypto/crypto_core, core/variant/variant, core/string/print_string : CryptoCore::sha256 of utf8()
+// @godot-wait: String::md5_buffer() const -- core/crypto/crypto_core, core/variant/variant, core/string/print_string : CryptoCore::md5 of utf8()
+// @godot-wait: String::sha1_buffer() const -- core/crypto/crypto_core, core/variant/variant, core/string/print_string : CryptoCore::sha1 of utf8()
+// @godot-wait: String::sha256_buffer() const -- core/crypto/crypto_core, core/variant/variant, core/string/print_string : CryptoCore::sha256 of utf8()
+// @godot-wait: String::format(const Variant &, const String &) const -- core/variant/variant : its values are a Variant (an Array or a Dictionary)
+// @godot-wait: String::sprintf(const Span<Variant> &, bool *) const -- core/variant/variant : its values are Variants
+// @godot-wait: String::parse_url(String &, String &, int &, String &, String &) const -- core/variant/variant, core/string/print_string : the port goes through to_int() (is_valid_int accepts any number of digits)
+// @godot-wait: TTR(const String &, const String &) -- core/string/translation_server : TranslationServer::get_singleton()->get_editor_domain()->translate(...)
+// @godot-wait: TTRN(const String &, const String &, int, const String &) -- core/string/translation_server : the editor domain's translate_plural(...)
+// @godot-wait: DTR(const String &, const String &) -- core/string/translation_server : the doc domain's translate(...)
+// @godot-wait: DTRN(const String &, const String &, int, const String &) -- core/string/translation_server : the doc domain's translate_plural(...)
+// @godot-wait: RTR(const String &, const String &) -- core/string/translation_server : TranslationServer::get_singleton()->translate(...)
+// @godot-wait: RTRN(const String &, const String &, int, const String &) -- core/string/translation_server : TranslationServer::get_singleton()->translate_plural(...)
 
 /// `operator+(const char *p_chr, const String &p_str)`: the Latin-1 C string (`None` for
 /// `nullptr`) followed by `str`.
@@ -5672,5 +6078,38 @@ macro_rules! pname {
 macro_rules! gname {
     ($value:expr, $prefix:expr) => {
         $value
+    };
+}
+
+/// "Extractable TRanslate": `p_text` itself. Used for strings that can appear inside an
+/// exported project, so that the POT generator extracts them (it must match `ETR(` in Rust
+/// sources as in C++); the nodes translate them with `atr()`. C++ default: `p_context = ""`.
+// @godot-symbol: ETR(const String &, const String &)
+#[inline(always)]
+pub fn ETR(text: &String, _context: &String) -> String {
+    text.clone()
+}
+
+/// "Extractable TRanslate for N items": `p_text` when `p_n` is 1, else `p_text_plural`. For
+/// extraction only, like [`ETR`]. C++ default: `p_context = ""`.
+// @godot-symbol: ETRN(const String &, const String &, int, const String &)
+#[inline(always)]
+pub fn ETRN(text: &String, text_plural: &String, n: i32, _context: &String) -> String {
+    if n == 1 {
+        return text.clone();
+    }
+    text_plural.clone()
+}
+
+/// `sarray(p_args...)`: a `Vector<String>` of `String(p_arg)` for each argument (a variadic
+/// template in C++: each argument goes through `String::from`, the initializer list is
+/// copied into the vector).
+// @godot-symbol: sarray(P...)
+#[macro_export]
+macro_rules! sarray {
+    ($($arg:expr),* $(,)?) => {
+        $crate::templates::vector::Vector::<$crate::string::ustring::String>::from_init_list(&[
+            $($crate::string::ustring::String::from($arg)),*
+        ])
     };
 }

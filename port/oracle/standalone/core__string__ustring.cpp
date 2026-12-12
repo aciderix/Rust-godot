@@ -12,7 +12,9 @@
 // hex_encode_buffer, md5, their error messages; num_scientific / rtoss (the real grisu2.h).
 // Step (e): case conversions; natural and file comparisons (pairs, then sorts); paths
 // (simplify_path, get_base_dir / get_file / get_extension / get_basename, path_to(_file),
-// path_join, has_extension, is_*_path, is_valid_filename / validate_filename).
+// path_join, has_extension, is_*_path, is_valid_filename / validate_filename); escapes and
+// identifiers (c_escape / c_unescape, json_escape, xml_escape, property_name_encode,
+// validate_* / is_valid_*_identifier, validate_node_name, to_utf32_buffer, ETR / ETRN, sarray).
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
@@ -1420,6 +1422,93 @@ static void case_paths() {
 	o.emit("paths");
 }
 
+// Escapes and identifiers: every function of the family on ESCAPES and ESCAPES_CP (NULs
+// inside, values above 0x10ffff), the inputs of the C++ test cases included; lower_case and
+// _humanize_digits (file-static) on ranges; get_invalid_node_name_characters, ETR / ETRN,
+// sarray.
+static const char32_t *const ESCAPES[] = { U"", U" ", U"a", U"A", U"_", U"1", U"!", U"~", U"=", U";", U"[", U"]", U"\"",
+	U"'", U"\\", U"&", U"<", U">", U"?", U"\a", U"\b", U"\f", U"\n", U"\r", U"\t", U"\v", U"\\a", U"\\b", U"\\f", U"\\n",
+	U"\\r", U"\\t", U"\\v", U"\\'", U"\\\"", U"\\\\", U"\\\\n", U"\\\\\\n", U"\\x", U"x\\", U"\\\\\\", U"\\1\a2\b\f3\n45\r6\t7\v8\'9\?0\"",
+	U"&amp;", U"&lt;&gt;", U"&quot;&apos;", U"\"Test\" <test@test&'test'>", U"a=b", U"key;value", U"[section]", U"with space",
+	U"tab\there", U"line\nbreak", U"é", U"😀", U"a😀", U"_a", U"a1", U"1a", U"_1", U"A_B_c9", U"a b", U"a-b", U"a.b", U"$x",
+	U"Name with spaces", U"12345", U"Invalid characters:@*#&世界", U"Name with kana ゴドツ",
+	U"Name with invalid characters :.@%removed!", U"ゴドツ", U"世界", U"ℕ", U"a·b", U"·a", U"٣a", U"a٣", U"ǅ", U"Ⅻ", U"a\u200db",
+	U"\u200da", U"é1", U"1é", U"a:b", U"a@b", U"a/b", U"a%b", U"a\"b", U"...", U"%%", U"@" };
+static const std::vector<std::vector<char32_t>> ESCAPES_CP = {
+	{ 0x7f },
+	{ 0x20, 0x21, 0x7e },
+	{ 0x80 },
+	{ 0x80000000 },
+	{ 0xffffffff },
+	{ 0x110000 },
+	{ 0xd800 },
+	{ 0x61, 0, 0x62 },
+	{ 0x61, 0, 0x3d },
+	{ 0x3d, 0, 0x61 },
+	{ 0x2e, 0, 0x2e },
+	{ 0x61, 0, 0x2e },
+	{ 0, 0x2e },
+	{ 0x5c, 0, 0x6e },
+	{ 0x31, 0x80000000 },
+};
+
+static void put_bytes(Out &o, const Vector<uint8_t> &p_v) {
+	o.i(p_v.size());
+	for (int i = 0; i < p_v.size(); i++) {
+		o.u(p_v[i]);
+	}
+}
+
+static void escape_row(Out &o, const String &s) {
+	put_str(o, s.c_escape());
+	put_str(o, s.c_escape_multiline());
+	put_str(o, s.c_unescape());
+	put_str(o, s.c_escape().c_unescape());
+	put_str(o, s.json_escape());
+	put_str(o, s.xml_escape(false));
+	put_str(o, s.xml_escape(true));
+	const String pne = s.property_name_encode();
+	put_str(o, pne);
+	o.b(pne.ptr() == s.ptr());
+	put_str(o, s.validate_ascii_identifier());
+	put_str(o, s.validate_unicode_identifier());
+	const String vnn = s.validate_node_name();
+	put_str(o, vnn);
+	o.b(vnn.ptr() == s.ptr());
+	o.b(s.is_valid_ascii_identifier());
+	o.b(s.is_valid_unicode_identifier());
+	o.b(s.is_valid_identifier());
+	put_bytes(o, s.to_utf32_buffer());
+	put_str(o, ETR(s, s));
+	for (int n : { -1, 0, 1, 2 }) {
+		put_str(o, ETRN(s, String("plural"), n, String("context")));
+	}
+}
+
+static void case_escapes() {
+	Out o(U);
+	for (const char32_t *c : ESCAPES) {
+		escape_row(o, u32str(c));
+	}
+	for (const std::vector<char32_t> &cp : ESCAPES_CP) {
+		escape_row(o, mk(cp));
+	}
+	for (char32_t c = 0; c < 0x200; c++) {
+		o.u(lower_case(c));
+	}
+	for (char32_t c : { 0x10400u, 0xD800u, 0x110000u, 0x7FFFFFFFu, 0x80000000u, 0xFFFFFFFFu }) {
+		o.u(lower_case(c));
+	}
+	for (int n : { INT32_MIN, -1, 0, 1, 99, 100, 101, 1023, 1024, 1025, INT32_MAX }) {
+		o.i(_humanize_digits(n));
+	}
+	put_str(o, String::get_invalid_node_name_characters(false));
+	put_str(o, String::get_invalid_node_name_characters(true));
+	put_vec(o, sarray("a"));
+	put_vec(o, sarray("a", String("bc"), "", "d"));
+	o.emit("escapes");
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -1577,6 +1666,7 @@ int main() {
 	case_case();
 	case_natural();
 	case_paths();
+	case_escapes();
 	random_case("random", 3000, 1203);
 	return 0;
 }
