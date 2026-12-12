@@ -996,3 +996,62 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 15) — `ustring` étape c : recherche, édition, découpe
+
+- **`core/string/ustring`, étape c** (3 commits : `42e89f326`, `d3a8d03fe`, `e0564af77`) :
+  - recherche : `substr`, `find*` / `rfind*` (String et chaîne C), `find_char` /
+    `rfind_char`, `findmk`, `begins_with` / `ends_with`, `contains*`, `count*`,
+    `is_subsequence_of(n)`, `is_quoted`, `is_lowercase`, `bigrams`, `similarity`, `match` /
+    `matchn` ;
+  - édition : `insert`, `remove_char(s)`, `replace_first`, `replace_char(s)`, `repeat`,
+    `reverse`, `left` / `right`, `indent` / `dedent`, `strip_edges`, `lstrip` / `rstrip`,
+    `trim_*`, `lpad` / `rpad`, `quote` / `unquote` ;
+  - découpe : `get_slice_count` / `get_slice` / `get_slicec`, `split` / `rsplit` /
+    `split_spaces`, `join`.
+- **Fidélité mesurée** (le C++ a été compilé et lancé sur chaque cas limite) :
+  - une chaîne C d'un seul caractère est cherchée comme un `char` étendu par le signe (sur
+    x86, `"\xe9"` ne trouve jamais U+00E9), une plus longue comme des octets non signés ;
+    `begins_with` / `ends_with` / `replace_first` (C) étendent aussi le signe : reproduit ;
+  - `substr(4, INT_MAX)` et `repeat` au-delà de `INT_MAX` caractères débordent en C++ puis
+    lisent ou écrivent hors du tampon (plantage mesuré) : le Rust panique (ADR-0024, tests) ;
+  - `rpad` / `lpad` près de `INT_MIN` débordent et demandent un remplissage énorme (le
+    processus C++ a été tué faute de mémoire) : même calcul en Rust (ADR-0016), pas de test ;
+  - `split(const char *)` appelle `strlen` avant son test de `nullptr` : la forme Rust prend
+    un `&CStr` (`nullptr` ne marche en C++ que pour une chaîne vide, avec le résultat de `""`).
+- En attente (ADR-0019) : `erase` (vformat), `strip_escapes` (append_utf32), et `replace` /
+  `replacen` / `_replace_common`, qui utilisent `LocalVector` (pas encore porté).
+- `indent` ajoute son `'\n'` sans contrôle (ADR-0027 : caractère valide).
+- Oracle : 21 goldens (8 nouveaux : `search`, `predicates`, `count`, `substr`, `findmk`,
+  `edit`, `edit_errors`, `slices`) ; il compile aussi `char_range.cpp`. 57 tests (20
+  TEST_CASE du C++, 19 en attente : leurs `MULTICHECK` construisent aussi des chaînes
+  `U"..."` et `L"..."`). Mutations : 20/20, 20/20, 11/11 détectées.
+- Tests : 499 (défaut), 499 (double), 469 (sans fonctionnalités par défaut), 493 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 36 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. `core/templates/local_vector` (387 lignes, utilisée par 85 unités, dont `ustring`) :
+     `reserve` attend l'OS (`WARN_VERBOSE`), mais ce chemin est inatteignable depuis
+     `push_back`, `_resize` et les constructeurs (ADR-0027) ; puis porter dans `ustring`
+     `_replace_common`, `replace` et `replacen` ;
+  2. `core/string/ustring` (réservée), étapes suivantes, chacune avec oracle (le vrai
+     `ustring.cpp`), tests, mutations, commit :
+     d) nombres : `num*`, `to_int` / `to_float`, `itos` / `rtos`, `pad_decimals` /
+        `pad_zeros`, `split_floats` / `split_ints`… ; porter `thirdparty/grisu2` pour
+        `num_scientific` ;
+     e) casse, chemins, échappements, comparateurs naturels et de fichiers ;
+     chaque fonction qui peut atteindre `print_unicode_error` ou une autre unité ultérieure
+     en `@godot-wait` (ADR-0019), sauf justification ADR-0027 au site d'appel ;
+  3. proposer à l'utilisateur de lancer le pilote de l'ADR-0008 (modèle objet) : il retient
+     Variant, donc `utf8()`, `vformat`, `format`, `sprintf`… ;
+  4. ensuite : `core/os/thread`, `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4, color}`, `core/version`,
+     `core/input/default_controller_mappings`.
+  Note (ADR-0019) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/math/vector2`,
+  `core/math/vector2i`, `core/string/print_string`, `core/templates/cowdata`,
+  `core/templates/vector`. Quand une unité attendue devient `ported`, `next` et `check`
+  signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
