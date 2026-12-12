@@ -1,7 +1,7 @@
 {
   "unit": "core/templates/self_list",
   "case": "iterators",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"Iterator ++"},{"t":"Array","v":[{"t":"int","v":"10"},{"t":"int","v":"11"},{"t":"int","v":"12"},{"t":"int","v":"13"}]}]},{"t":"Array","v":[{"t":"String","v":"ConstIterator ++"},{"t":"Array","v":[{"t":"int","v":"110"},{"t":"int","v":"111"},{"t":"int","v":"112"},{"t":"int","v":"113"}]}]},{"t":"Array","v":[{"t":"String","v":"Iterator --"},{"t":"Array","v":[{"t":"int","v":"113"},{"t":"int","v":"112"},{"t":"int","v":"111"},{"t":"int","v":"110"}]}]},{"t":"Array","v":[{"t":"String","v":"ConstIterator --"},{"t":"Array","v":[{"t":"int","v":"113"},{"t":"int","v":"112"},{"t":"int","v":"111"},{"t":"int","v":"110"}]}]},{"t":"Array","v":[{"t":"String","v":"equality"},{"t":"Array","v":[{"t":"bool","v":true},{"t":"bool","v":false},{"t":"bool","v":false},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":true}]}]}]}

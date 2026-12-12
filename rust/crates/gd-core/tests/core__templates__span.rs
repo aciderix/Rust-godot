@@ -633,3 +633,34 @@ fn cpp_doctest_floating_point_equality() {
     floating_point_equality_case::<f32>(0.0, -0.0, f32::NAN);
     floating_point_equality_case::<f64>(0.0, -0.0, f64::NAN);
 }
+
+// --- accesses that the C++ does not check (UB without DEV_ENABLED): Rust panics (ADR-0024) --
+
+/// `rfind(p_val, p_from)` with `size() <= p_from`: the C++ reads `ptr()[p_from]` (UB).
+#[cfg(not(feature = "dev"))]
+#[test]
+#[should_panic(expected = "index out of bounds: the len is 11 but the index is 11")]
+fn rfind_past_the_end_panics() {
+    let s = Span::from_array(&DATA);
+    let _ = s.rfind(&1, std::hint::black_box(11));
+}
+
+/// `rfind_sequence(p_span, p_from)` with `p_from + p_span.size() > size()`: the C++ compares
+/// memory past the end of the span (UB).
+#[cfg(not(feature = "dev"))]
+#[test]
+#[should_panic(expected = "range end index 2 out of range for slice of length 1")]
+fn rfind_sequence_past_the_end_panics() {
+    const PAT: [i32; 2] = [5, 3];
+    let s = Span::from_array(&DATA);
+    let _ = s.rfind_sequence(&Span::from_array(&PAT), std::hint::black_box(10));
+}
+
+/// `max()` on an empty span: the C++ reads `_ptr[0]` (UB).
+#[cfg(not(feature = "dev"))]
+#[test]
+#[should_panic(expected = "index out of bounds: the len is 0 but the index is 0")]
+fn max_of_empty_span_panics() {
+    let e: Span<'_, i32> = Span::new();
+    let _ = e.max();
+}

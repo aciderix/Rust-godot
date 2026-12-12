@@ -212,8 +212,9 @@ pub fn hash_murmur3_buffer(key: &[u8], seed: u32) -> u32 {
         h1 = h1.wrapping_mul(5).wrapping_add(0xe6546b64);
     }
 
-    // A negative block count (lengths over `INT_MAX`) reads before the buffer in C++:
-    // out of the slice here, a panic (undefined behavior in C++, ADR-0016).
+    // ADR-0024: a length over `INT_MAX` makes the block count negative; the C++ then reads
+    // the tail before the buffer (`p_key + nblocks * 4`, undefined behavior). The slice range
+    // is out of bounds here: a panic instead.
     let tail = &key[(nblocks as isize * 4) as usize..];
 
     let mut k1: u32 = 0;

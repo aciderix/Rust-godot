@@ -1,7 +1,7 @@
 {
   "unit": "core/templates/iterable",
   "case": "ranges",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"4"},{"t":"int","v":"1"},{"t":"int","v":"5"},{"t":"int","v":"9"}]},{"t":"Array","v":[{"t":"int","v":"3"},{"t":"int","v":"1"},{"t":"int","v":"4"},{"t":"int","v":"1"},{"t":"int","v":"5"},{"t":"int","v":"9"},{"t":"int","v":"2"},{"t":"int","v":"6"}]},{"t":"int","v":"8"},{"t":"int","v":"5"}]}

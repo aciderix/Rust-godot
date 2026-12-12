@@ -1,7 +1,7 @@
 {
   "unit": "core/error/error_macros",
   "case": "dev_check_once",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "defines": "-DDEV_ENABLED",

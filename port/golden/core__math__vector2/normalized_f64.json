@@ -1,7 +1,7 @@
 {
   "unit": "core/math/vector2",
   "case": "normalized_f64",
-  "engine": "4.8.rc.double.custom_build",
+  "engine": "4.8.stable.double.custom_build",
   "precision": "double",
   "source": "cpp_standalone",
   "defines": "-DREAL_T_IS_DOUBLE -ffunction-sections -Wl,--gc-sections",

@@ -1,7 +1,7 @@
 {
   "unit": "core/math/vector2",
   "case": "ceil_f32",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "defines": "-ffunction-sections -Wl,--gc-sections",

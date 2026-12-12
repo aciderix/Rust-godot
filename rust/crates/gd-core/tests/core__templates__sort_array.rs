@@ -449,3 +449,24 @@ fn cpp_doctest_nth_element_random() {
         check_nth(&vector, SIZE, n);
     }
 }
+
+/// A comparator that is not a strict weak ordering: every pair compares "less".
+struct AlwaysLess;
+impl Compare<i32> for AlwaysLess {
+    fn compare(&self, _: &i32, _: &i32) -> bool {
+        true
+    }
+}
+
+/// Without `Validate`, a comparator that is not a strict weak ordering makes the C++
+/// `unguarded_linear_insert` read `p_array[-1]` (undefined behavior): the Rust panics
+/// instead (ADR-0024). More than `INTROSORT_THRESHOLD` (16) elements reach the unguarded
+/// insertion sort.
+#[test]
+#[should_panic(
+    expected = "index out of bounds: the len is 20 but the index is 18446744073709551615"
+)]
+fn invalid_comparator_without_validation_panics() {
+    let mut a: Vec<i32> = (0..20).collect();
+    SortArray::<i32, AlwaysLess, false>::new(AlwaysLess).sort(&mut a, 20);
+}

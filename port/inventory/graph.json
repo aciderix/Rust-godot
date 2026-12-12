@@ -72,14 +72,14 @@
     "scene/theme"
    ],
    "layer": "scene",
-   "loc": 277741
+   "loc": 277750
   },
   {
    "components": [
     "modules/gdscript"
    ],
    "layer": "modules",
-   "loc": 41674
+   "loc": 41678
   },
   {
    "components": [
@@ -107,7 +107,7 @@
     "modules/visual_shader"
    ],
    "layer": "modules",
-   "loc": 19270
+   "loc": 19269
   },
   {
    "components": [
@@ -675,7 +675,7 @@
     "platform/macos"
    ],
    "layer": "platform",
-   "loc": 18411
+   "loc": 18415
   },
   {
    "components": [
@@ -747,7 +747,7 @@
     "modules/visual_shader:editor"
    ],
    "layer": "editor",
-   "loc": 9016
+   "loc": 9026
   },
   {
    "components": [
@@ -1150,7 +1150,7 @@
     "scene/theme": 3
    },
    "id": 380,
-   "loc": 109609,
+   "loc": 109618,
    "size": 109,
    "units": [
     "scene/3d/physics/kinematic_collision_3d",
@@ -1575,7 +1575,7 @@
     "modules/visual_shader": 5
    },
    "id": 467,
-   "loc": 18604,
+   "loc": 18603,
    "size": 5,
    "units": [
     "modules/visual_shader/shader_graph",
@@ -1801,7 +1801,7 @@
     "platform/macos": 13
    },
    "id": 1618,
-   "loc": 10027,
+   "loc": 10031,
    "size": 13,
    "units": [
     "platform/macos/crash_handler_macos",
@@ -2530,10 +2530,10 @@
     "main": 562,
     "modules": 2060,
     "platform": 3182,
-    "scene": 109609,
+    "scene": 109618,
     "servers": 12421
    },
-   "loc": 128029,
+   "loc": 128038,
    "units": 127
   },
   "13": {
@@ -2541,12 +2541,12 @@
     "drivers": 24927,
     "editor": 3540,
     "main": 806,
-    "modules": 49728,
+    "modules": 49727,
     "platform": 150,
     "scene": 78249,
     "servers": 2756
    },
-   "loc": 160156,
+   "loc": 160155,
    "units": 178
   },
   "14": {
@@ -2565,12 +2565,12 @@
    "layers": {
     "drivers": 521,
     "editor": 1174,
-    "modules": 10940,
+    "modules": 10944,
     "platform": 12495,
     "scene": 11916,
     "servers": 541
    },
-   "loc": 37587,
+   "loc": 37591,
    "units": 43
   },
   "16": {
@@ -2599,10 +2599,10 @@
     "drivers": 3641,
     "editor": 216298,
     "modules": 4626,
-    "platform": 10134,
+    "platform": 10138,
     "scene": 1309
    },
-   "loc": 236008,
+   "loc": 236012,
    "units": 244
   },
   "19": {
@@ -2618,11 +2618,11 @@
   },
   "20": {
    "layers": {
-    "editor": 34551,
+    "editor": 34561,
     "modules": 8748,
     "platform": 838
    },
-   "loc": 44137,
+   "loc": 44147,
    "units": 63
   },
   "21": {

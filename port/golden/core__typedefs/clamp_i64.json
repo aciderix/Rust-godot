@@ -1,7 +1,7 @@
 {
   "unit": "core/typedefs",
   "case": "clamp_i64",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_module",
   "value": {

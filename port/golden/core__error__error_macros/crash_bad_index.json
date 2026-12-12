@@ -1,7 +1,7 @@
 {
   "unit": "core/error/error_macros",
   "case": "crash_bad_index",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "defines": "-DDEV_ENABLED",

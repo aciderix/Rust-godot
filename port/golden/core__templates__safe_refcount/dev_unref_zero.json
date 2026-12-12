@@ -1,7 +1,7 @@
 {
   "unit": "core/templates/safe_refcount",
   "case": "dev_unref_zero",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "defines": "-DDEV_ENABLED",

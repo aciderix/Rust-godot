@@ -1,7 +1,7 @@
 {
   "unit": "core/os/thread_safe",
   "case": "nothreads_macros",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "defines": "-UTHREADS_ENABLED -ffunction-sections -Wl,--gc-sections",

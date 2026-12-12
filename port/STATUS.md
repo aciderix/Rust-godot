@@ -7,21 +7,21 @@
 - Inventory: **2658 units**, **1,467,205 LOC** (non-blank, excl. thirdparty), 173 components, 1385 C++ TEST_CASEs, 703 GDScript script tests, 1112 documented classes (25,277 API items)
 - Thirdparty: 69 libraries, 2,799,691 LOC (see `port/THIRDPARTY.md`)
 
-## Overall: 0.93% verified (by LOC)
+## Overall: 1.00% verified (by LOC)
 
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2613 | 1,442,680 |
 | claimed | 2 | 875 |
 | in_progress | 7 | 8,965 |
-| ported | 3 | 983 |
-| verified | 33 | 13,702 |
+| ported | 0 | 0 |
+| verified | 36 | 14,685 |
 
 ## By layer
 
 | layer | units | LOC | verified LOC | progress |
 |---|---:|---:|---:|---|
-| core | 270 | 151,143 | 13,702 | `██░░░░░░░░░░░░░░░░░░` 9.1% |
+| core | 270 | 151,143 | 14,685 | `██░░░░░░░░░░░░░░░░░░` 9.7% |
 | servers | 361 | 175,855 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | scene | 370 | 277,750 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
 | modules | 580 | 256,195 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
@@ -43,13 +43,10 @@
 | `core/string/print_string` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 | `core/string/ustring` | in_progress |  | - | - |  |
 | `core/templates/cowdata` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
-| `core/templates/hashfuncs` | ported |  | 0 | 0 |  |
-| `core/templates/sort_array` | ported |  | 0 | 0 |  |
-| `core/templates/span` | ported |  | 0 | 0 |  |
 
-## Verified units (33)
+## Verified units (36)
 
-`core/core_globals`, `core/error/error_list`, `core/input/input_enums`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/object/object_id`, `core/os/condition_variable`, `core/os/mutex`, `core/os/process_id`, `core/os/rw_lock`, `core/os/safe_binary_mutex`, `core/os/semaphore`, `core/os/thread_safe`, `core/os/time_enums`, `core/string/alt_codes`, `core/string/char_range`, `core/string/char_utils`, `core/string/locales`, `core/string/ucaps`, `core/templates/bit_field`, `core/templates/iterable`, `core/templates/list`, `core/templates/pair`, `core/templates/pass_func`, `core/templates/rb_map`, `core/templates/rb_set`, `core/templates/rid`, `core/templates/safe_refcount`, `core/templates/self_list`, `core/templates/sort_list`, `core/templates/tuple`, `core/typedefs`, `core/variant/variant_deep_duplicate`
+`core/core_globals`, `core/error/error_list`, `core/input/input_enums`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/object/object_id`, `core/os/condition_variable`, `core/os/mutex`, `core/os/process_id`, `core/os/rw_lock`, `core/os/safe_binary_mutex`, `core/os/semaphore`, `core/os/thread_safe`, `core/os/time_enums`, `core/string/alt_codes`, `core/string/char_range`, `core/string/char_utils`, `core/string/locales`, `core/string/ucaps`, `core/templates/bit_field`, `core/templates/hashfuncs`, `core/templates/iterable`, `core/templates/list`, `core/templates/pair`, `core/templates/pass_func`, `core/templates/rb_map`, `core/templates/rb_set`, `core/templates/rid`, `core/templates/safe_refcount`, `core/templates/self_list`, `core/templates/sort_array`, `core/templates/sort_list`, `core/templates/span`, `core/templates/tuple`, `core/typedefs`, `core/variant/variant_deep_duplicate`
 
 ## Held back until a decision (`port/gates.toml`, ADR-0021)
 
@@ -95,7 +92,7 @@ Wave = topological level in the porting graph (0 = no dependency). Work goes lay
 | layer | wave | units | LOC | verified |
 |---|---:|---:|---:|---:|
 | core | 0 | 36 | 7,629 | 70.8% |
-| core | 1 | 163 | 100,179 | 4.5% |
+| core | 1 | 163 | 100,179 | 5.4% |
 | core | 2 | 49 | 29,058 | 13.2% |
 | core | 3 | 12 | 10,834 | 0.0% |
 | core | 4 | 6 | 2,001 | 0.0% |

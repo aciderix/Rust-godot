@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-12T06:32:58+00:00",
- "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "generated": "2026-12-12T11:40:15+00:00",
+ "godot_commit": "6b1d9928daae3867beddb1110a99468b4b09cf34",
  "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
  "symbols": [
   {

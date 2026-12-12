@@ -49017,7 +49017,7 @@
   "impl_cycle_size": 1,
   "kind": "cpp",
   "layer": "modules",
-  "loc": 3347,
+  "loc": 3351,
   "port_deps": [
    "core/object/class_db",
    "core/os/os",
@@ -72824,7 +72824,7 @@
   "impl_cycle_size": 1,
   "kind": "cpp",
   "layer": "editor",
-  "loc": 8942,
+  "loc": 8952,
   "port_deps": [
    "core/config/project_settings",
    "core/input/input",
@@ -73041,7 +73041,7 @@
   "impl_cycle_size": 5,
   "kind": "cpp",
   "layer": "modules",
-  "loc": 1321,
+  "loc": 1320,
   "port_deps": [
    "core/object/callable_mp",
    "core/object/class_db",
@@ -85808,7 +85808,7 @@
   "impl_cycle_size": 13,
   "kind": "cpp",
   "layer": "platform",
-  "loc": 3866,
+  "loc": 3870,
   "port_deps": [
    "core/config/project_settings",
    "core/input/input",
@@ -103656,7 +103656,7 @@
   "impl_cycle_size": 109,
   "kind": "cpp",
   "layer": "scene",
-  "loc": 314,
+  "loc": 323,
   "port_deps": [
    "core/config/engine",
    "core/object/class_db",

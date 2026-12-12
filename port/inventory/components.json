@@ -2165,7 +2165,7 @@
    "servers/text": 3
   },
   "layer": "modules",
-  "loc": 41674,
+  "loc": 41678,
   "max_wave": 15,
   "min_wave": 0,
   "thirdparty": [],
@@ -3445,7 +3445,7 @@
    "servers/rendering": 4
   },
   "layer": "modules",
-  "loc": 19270,
+  "loc": 19269,
   "max_wave": 15,
   "min_wave": 0,
   "thirdparty": [],
@@ -3483,7 +3483,7 @@
    "servers/rendering": 3
   },
   "layer": "editor",
-  "loc": 9016,
+  "loc": 9026,
   "max_wave": 20,
   "min_wave": 14,
   "thirdparty": [],
@@ -3845,7 +3845,7 @@
    "servers/rendering": 7
   },
   "layer": "platform",
-  "loc": 18411,
+  "loc": 18415,
   "max_wave": 21,
   "min_wave": 0,
   "thirdparty": [
@@ -4163,7 +4163,7 @@
    "servers/text": 3
   },
   "layer": "scene",
-  "loc": 82739,
+  "loc": 82748,
   "max_wave": 15,
   "min_wave": 0,
   "thirdparty": [

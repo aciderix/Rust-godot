@@ -1,7 +1,7 @@
 {
   "unit": "core/templates/hashfuncs",
   "case": "djb2",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[]},{"t":"int","v":"5381"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"97"}]},{"t":"int","v":"177604"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"97"},{"t":"int","v":"98"}]},{"t":"int","v":"5860902"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"71"},{"t":"int","v":"111"},{"t":"int","v":"100"},{"t":"int","v":"111"},{"t":"int","v":"116"}]},{"t":"int","v":"207930866"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"104"},{"t":"int","v":"101"},{"t":"int","v":"108"},{"t":"int","v":"108"},{"t":"int","v":"111"},{"t":"int","v":"32"},{"t":"int","v":"119"},{"t":"int","v":"111"},{"t":"int","v":"114"},{"t":"int","v":"108"},{"t":"int","v":"100"}]},{"t":"int","v":"4173747013"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"195"},{"t":"int","v":"169"},{"t":"int","v":"116"},{"t":"int","v":"195"},{"t":"int","v":"169"}]},{"t":"int","v":"63122961"}]},{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"127"},{"t":"int","v":"128"},{"t":"int","v":"255"}]},{"t":"int","v":"193438757"}]}]}

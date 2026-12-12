@@ -1,10 +1,10 @@
 {
  "cpp_tests_mapped": [],
- "date": "2026-12-08T13:22:49+00:00",
+ "date": "2026-12-12T11:31:57+00:00",
  "failed": 0,
- "hash": "796597159c09758cd7447dafd0787749ae03006d5e7a8347023d8d22fdc645c9",
+ "hash": "388f243b92f5a7c22017b23bd1e75f3b39366d1211c10af220187ee5d76c2825",
  "passed": 3,
- "repo_commit": "819417b5dba5c7ac4f1cb845f35e5998bbb30e22",
+ "repo_commit": "9fbd3603cdb49436b8e215645dea406a08e14479",
  "test_files": [
   "rust/crates/gd-core/tests/core__error__error_list.rs"
  ],

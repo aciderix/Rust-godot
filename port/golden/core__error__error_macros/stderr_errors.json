@@ -1,7 +1,7 @@
 {
   "unit": "core/error/error_macros",
   "case": "stderr_errors",
-  "engine": "4.8.rc.custom_build.9b0c94b31",
+  "engine": "4.8.stable.custom_build.9fbd3603c",
   "precision": "single",
   "source": "gdscript_stderr",
   "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"Index p_index = 10 is out of bounds (p_instance->size() = 0)."}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"Index p_index = -3 is out of bounds (p_instance->size() = 0)."}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"Index p_index = 0 is out of bounds (p_instance->size() = 0)."}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"Index p_index = 9223372036854775807 is out of bounds (p_instance->size() = 0)."}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"Index p_index = -9223372036854775808 is out of bounds (p_instance->size() = 0)."}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"Index p_index = 2 is out of bounds (p_instance->size() = 2)."}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"Condition \"p_size < 0\" is true. Returning: ERR_INVALID_PARAMETER"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"custom error"}]},{"t":"Array","v":[{"t":"String","v":"WARNING"},{"t":"String","v":"custom warning"}]}]}

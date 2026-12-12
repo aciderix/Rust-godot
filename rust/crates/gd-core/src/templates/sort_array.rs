@@ -5,8 +5,9 @@
 //! The C++ methods take `T *p_array` and `int64_t` indices; here `array: &mut [T]` with
 //! the same indices. With `Validate` (`DEBUG_ENABLED`), `ERR_BAD_COMPARE` stops the
 //! scans at the array bounds when the comparator is not a strict weak ordering; without
-//! it the C++ reads out of the array (undefined behavior), and the slice indexing panics
-//! here (ADR-0016 §3). Elements are copied (`T p_value`, `p_array[i] = p_array[j]`) with
+//! it the C++ reads out of the array (undefined behavior: `unguarded_linear_insert` walks
+//! down to `p_array[-1]` and below), and the slice indexing panics here instead (ADR-0024).
+//! Elements are copied (`T p_value`, `p_array[i] = p_array[j]`) with
 //! `Clone`, swapped (`SWAP`) with `<[T]>::swap`.
 // @godot-unit: core/templates/sort_array
 

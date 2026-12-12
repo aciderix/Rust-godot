@@ -307,6 +307,10 @@ impl<'a, T> Span<'a, T> {
         let s = self.as_slice();
         let mut i = from as i64;
         while i >= 0 {
+            // ADR-0024: without DEV_ENABLED the check above does nothing, and for
+            // `size() <= p_from < 2^63` the C++ reads `ptr()[p_from]` outside the span (UB);
+            // the Rust slice index panics instead. (`p_from >= 2^63` makes `i` negative: no
+            // access in either language, -1.)
             if s[i as usize] == *val {
                 return i;
             }
@@ -336,6 +340,9 @@ impl<'a, T> Span<'a, T> {
         let s = self.as_slice();
         let mut i = from as i64;
         while i >= 0 {
+            // ADR-0024: without DEV_ENABLED the check above does nothing, and when
+            // `p_from + p_span.size() > size()` the C++ compares memory past the end of the
+            // span (UB); the Rust slice range panics instead.
             let window = &s[i as usize..][..span.size() as usize];
             // SAFETY: both hold `span.size()` elements.
             if unsafe { are_spans_equal(window.as_ptr(), span.ptr(), span.size() as usize) } {
@@ -418,6 +425,8 @@ impl<'a, T> Span<'a, T> {
     {
         crate::dev_assert!(self.size() > 0 => "size() > 0");
         let s = self.as_slice();
+        // ADR-0024: on an empty span, without DEV_ENABLED, the C++ reads `_ptr[0]` (UB: a
+        // null pointer or past the end); the Rust slice index panics instead.
         let mut max_val = s[0].clone();
         for x in &s[1..] {
             if *x > max_val {

@@ -451,3 +451,16 @@ fn primes_and_fastmod_match_cpp() {
         assert_eq!(n % d, u32_of(&r[3]));
     }
 }
+
+/// A buffer longer than `INT_MAX` gives a negative block count: the C++ reads the tail before
+/// the buffer (undefined behavior), the Rust panics instead (ADR-0024). The zeroed 2 GiB
+/// buffer is never touched (the block loop runs 0 times), so no page is committed.
+#[cfg(target_pointer_width = "64")]
+#[test]
+#[should_panic(
+    expected = "range start index 18446744071562067968 out of range for slice of length 2147483648"
+)]
+fn buffer_longer_than_int_max_panics() {
+    let key = vec![0u8; 1 << 31];
+    let _ = hash_murmur3_buffer(&key, HASH_MURMUR3_SEED);
+}

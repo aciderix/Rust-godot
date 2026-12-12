@@ -1,4 +1,5 @@
 # The frozen C++ reference this port must match (ADR-0001).
 # Changing it requires an ADR, `port.py scan`, and re-verification of touched units.
-godot_commit = "3977c58c202fc13f62a41b0899656714d87844d7"
-version = "4.8.0-rc"
+# 2026-12-12: official tag 4.8-stable (ADR-0023; previously 3977c58c2, 4.8.0-rc).
+godot_commit = "6b1d9928daae3867beddb1110a99468b4b09cf34"
+version = "4.8.0-stable"

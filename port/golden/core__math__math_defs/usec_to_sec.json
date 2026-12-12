@@ -1,7 +1,7 @@
 {
   "unit": "core/math/math_defs",
   "case": "usec_to_sec",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"0"},{"t":"float","v":"0000000000000000","s":"0"}]},{"t":"Array","v":[{"t":"int","v":"1"},{"t":"float","v":"8dedb5a0f7c6b03e","s":"9.9999999999999995e-07"}]},{"t":"Array","v":[{"t":"int","v":"999999"},{"t":"float","v":"e90b21e7fdffef3f","s":"0.99999899999999997"}]},{"t":"Array","v":[{"t":"int","v":"1000000"},{"t":"float","v":"000000000000f03f","s":"1"}]},{"t":"Array","v":[{"t":"int","v":"1234567"},{"t":"float","v":"87889b53c9c0f33f","s":"1.234567"}]},{"t":"Array","v":[{"t":"int","v":"-1500000"},{"t":"float","v":"000000000000f8bf","s":"-1.5"}]},{"t":"Array","v":[{"t":"int","v":"86400000000"},{"t":"float","v":"000000000018f540","s":"86400"}]},{"t":"Array","v":[{"t":"int","v":"9007199254740993"},{"t":"float","v":"8dedb5a0f7c60042","s":"9007199254.7409916"}]}]}

@@ -5,7 +5,7 @@
    "units": 318
   },
   "cpp": {
-   "loc": 1364673,
+   "loc": 1364699,
    "units": 1938
   },
   "glue": {
@@ -27,7 +27,7 @@
    "units": 152
   },
   "editor": {
-   "loc": 319506,
+   "loc": 319516,
    "units": 430
   },
   "main": {
@@ -35,15 +35,15 @@
    "units": 6
   },
   "modules": {
-   "loc": 256192,
+   "loc": 256195,
    "units": 580
   },
   "platform": {
-   "loc": 174058,
+   "loc": 174062,
    "units": 489
   },
   "scene": {
-   "loc": 277741,
+   "loc": 277750,
    "units": 370
   },
   "servers": {
@@ -57,11 +57,11 @@
  "doc_api_items": 25277,
  "doc_classes": 1112,
  "gdscript_script_tests": 703,
- "generated": "2026-12-08T09:20:18+00:00",
- "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
- "loc": 1467179,
+ "generated": "2026-12-12T07:48:43+00:00",
+ "godot_commit": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+ "loc": 1467205,
  "thirdparty_libs": 69,
- "thirdparty_loc": 2799690,
+ "thirdparty_loc": 2799691,
  "units": 2658,
  "unmapped_cpp_tests": [],
  "unmapped_doc_classes": [

@@ -1,7 +1,7 @@
 {
   "unit": "core/os/memory",
   "case": "dev_aligned_not_power_of_2",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "defines": "-DDEV_ENABLED",

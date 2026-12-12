@@ -1,7 +1,7 @@
 {
   "unit": "core/string/locales",
   "case": "locale_variants",
-  "engine": "4.8.rc.custom_build",
+  "engine": "4.8.stable.custom_build",
   "precision": "single",
   "source": "cpp_standalone",
   "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"valencia"},{"t":"String","v":"ca"}]},{"t":"Array","v":[{"t":"String","v":"iqtelif"},{"t":"String","v":"tt"}]},{"t":"Array","v":[{"t":"String","v":"saaho"},{"t":"String","v":"aa"}]},{"t":"Array","v":[{"t":"String","v":"tradnl"},{"t":"String","v":"es"}]},{"t":"Array","v":[{"t":"bool","v":false},{"t":"bool","v":false}]}]}
