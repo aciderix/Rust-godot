@@ -1284,3 +1284,47 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
   de l'ADR-0008 ; le pilote travaille hors des unités.
+
+## 2026-12-12 — session de revue (suite 20) — pilote ADR-0008, étape 2 : ObjectDB
+
+- **Oracle d'ObjectDB** (`core__object__object{,.release}.cpp`) : le vrai `object.cpp`
+  exécute `add_instance`, `remove_instance`, `get_instance` et `debug_objects` sur 6 000
+  opérations aléatoires et sur les cas limites (base neuve, case hors limites, validateur
+  périmé, objet ou validateur qui ne correspondent pas, case occupée, retour du compteur de
+  validation à 1). ObjectDB ne lit que `_ancestry` et `_instance_id` : il reçoit des tampons
+  de la taille d'un `Object` avec ces deux champs, sans lier le constructeur d'`Object`.
+- **Prototype** (crate temporaire `rust/crates/gd-pilot-object`, hors unités, sans marqueur
+  `@godot-unit`) : mêmes `ObjectID`, mêmes états, mêmes erreurs que le C++, en debug et en
+  release ; stress à 8 threads sans échec ; mutations 11/11. Choix consignés dans
+  `port/pilot/ADR-0008.md` : ObjectDB est une valeur derrière un `SpinLock` ; `slot_max`
+  atomique ; case hors tableau → arrêt (ADR-0024) ; `add_instance` / `remove_instance` en
+  `unsafe fn` (« objet vivant pendant l'appel ») ; `SpinLock` local en attendant le portage
+  de `core/os/thread` et `core/os/spin_lock`.
+- Écueil évité : le crate du pilote imposait d'abord les options `threads` et `deprecated`
+  de `gd-core`, si bien que `--no-default-features` ne testait plus `gd-core` sans elles
+  (540 tests au lieu de 509). Il les transmet désormais sans les imposer.
+- Tests : 541 (défaut), 541 (double), 510 (sans fonctionnalités par défaut), 536 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 38 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008 (`port/pilot/ADR-0008.md`), étape 3 : `Object`, `RefCounted`,
+     `Ref<T>` dans le prototype. Mesurer d'abord avec l'oracle la sémantique des compteurs
+     (`init_ref`, `reference`, `unreference`, `refcount_init`, `get_reference_count`) et
+     l'appel de `ObjectDB::add_instance` / `remove_instance` par la construction et la
+     destruction ; puis les étapes 4 à 7 du plan ; à la fin, soumettre l'ADR-0008 complétée
+     à l'utilisateur (il décide seul de l'accepter) ;
+  2. entre deux étapes du pilote, par la procédure `port-unit` : `core/os/thread` puis
+     `core/os/spin_lock` (le vrai ObjectDB en aura besoin), `core/math/color` (attendue par
+     `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
+  les options de `gd-core` sans les imposer.
