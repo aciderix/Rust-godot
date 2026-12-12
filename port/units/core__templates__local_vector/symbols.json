@@ -1,0 +1,309 @@
+{
+ "generated": "2026-12-12T16:51:25+00:00",
+ "godot_commit": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "LocalVector",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "LocalVector::ConstIterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "LocalVector::ConstIterator::ConstIterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::ConstIterator::ConstIterator(const ConstIterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::ConstIterator::ConstIterator(const T *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::ConstIterator::elem_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "LocalVector::ConstIterator::operator!=(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ConstIterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ConstIterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ConstIterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ConstIterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ConstIterator::operator==(const ConstIterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::Iterator",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "LocalVector::Iterator::Iterator()",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::Iterator::Iterator(T *)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::Iterator::Iterator(const Iterator &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::Iterator::elem_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "LocalVector::Iterator::operator!=(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::Iterator::operator*() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::Iterator::operator++()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::Iterator::operator--()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::Iterator::operator->() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::Iterator::operator==(const Iterator &) const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::LocalVector<T, U, force_trivial, tight>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::LocalVector<T, U, force_trivial, tight>(LocalVector<T, U, force_trivial, tight> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::LocalVector<T, U, force_trivial, tight>(Span<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::LocalVector<T, U, force_trivial, tight>(const LocalVector<T, U, force_trivial, tight> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::LocalVector<T, U, force_trivial, tight>(std::initializer_list<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "LocalVector::_clear()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::_resize(U)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "LocalVector::begin() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::begin() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::capacity",
+   "kind": "field"
+  },
+  {
+   "id": "LocalVector::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::count",
+   "kind": "field"
+  },
+  {
+   "id": "LocalVector::data",
+   "kind": "field"
+  },
+  {
+   "id": "LocalVector::end() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::end() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::erase(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::erase_multiple_unordered(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::erase_unordered(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::find(const T &, int64_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::get_capacity() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::has(const T &) const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::insert(U, T)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::invert()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::operator Span<type-parameter-0-0>() const [[clang::lifetimebound]]",
+   "kind": "conversion"
+  },
+  {
+   "id": "LocalVector::operator=(LocalVector<T, U, force_trivial, tight> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::operator=(Span<T>)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::operator=(Vector<T> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::operator=(const LocalVector<T, U, force_trivial, tight> &)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::operator[](U) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::operator[](U) const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ordered_insert(T)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ptr() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::ptr() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::push_back(T &&)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::push_back(const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::remove_at(U)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::remove_at_unordered(U)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::reserve(U)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::reset()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::resize(U)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::resize_initialized(U)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::resize_uninitialized(U)",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::reverse()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::sort()",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::sort_custom()",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "LocalVector::span() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::to_byte_array() const",
+   "kind": "method"
+  },
+  {
+   "id": "LocalVector::~LocalVector<T, U, force_trivial, tight>()",
+   "kind": "destructor"
+  },
+  {
+   "id": "TightLocalVector",
+   "kind": "typealias"
+  },
+  {
+   "id": "is_zero_constructible<LocalVector<T, U, force_trivial, tight>>",
+   "kind": "partial_specialization"
+  }
+ ],
+ "translation_unit": "drivers/vulkan/vulkan_hooks.cpp",
+ "unit": "core/templates/local_vector"
+}
