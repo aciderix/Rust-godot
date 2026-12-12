@@ -23,6 +23,7 @@ use gd_core::string::ustring::{
     strnlen_wchar, wchar_t,
 };
 use gd_core::templates::span::Span;
+use gd_core::templates::vector::Vector;
 use gd_core::typedefs::{Compare, char32_t, is_zero_constructible};
 use gd_parity::stream::{Out, Rng};
 use gd_parity::{Value, as_bool, as_int, as_list, as_string, golden};
@@ -1090,4 +1091,402 @@ fn write_after_failed_resize_panics() {
     let cowdata = at("ERROR: Parameter \"mem_new\" is null.\n   at: _alloc_exact (");
     let panic = at("index out of bounds: the len is 0 but the index is 67108864");
     assert!(memory < cowdata && cowdata < panic, "order:\n{stderr}");
+}
+
+// --- step (c): search -------------------------------------------------------------------------
+
+/// Strings to search in and to search for (code points).
+fn spool() -> Vec<Vec<char32_t>> {
+    vec![
+        vec![],
+        vec![0x61],
+        vec![0x41],
+        vec![0x61, 0x62],
+        vec![0x61, 0x42],
+        vec![0x62, 0x61],
+        vec![0x61, 0x62, 0x61, 0x62],
+        vec![0x61, 0x62, 0x61, 0x62, 0x61, 0x62],
+        vec![0x61, 0x62, 0x63, 0x61, 0x62, 0x63],
+        vec![0x61, 0x61, 0x61],
+        vec![0x41, 0x61, 0x41],
+        vec![
+            0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x77, 0x6f, 0x72, 0x6c, 0x64,
+        ],
+        vec![
+            0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64,
+        ],
+        vec![0x6c, 0x6f],
+        vec![0x68, 0xe9, 0x6c, 0x6c, 0x6f],
+        vec![0x48, 0xc9, 0x4c, 0x4c, 0x4f],
+        vec![0xe9],
+        vec![0x436],
+        vec![0x416],
+        vec![0x61, 0, 0x62],
+        vec![0, 0x62],
+        vec![0x1f600, 0x61, 0x1f600],
+        vec![0x78, 0x2e, 0x79],
+        vec![0x22, 0x61, 0x22],
+        vec![0x27, 0x27],
+        vec![0x22],
+    ]
+}
+
+/// Latin-1 C strings to search for.
+const SCPOOL: &[&CStr] = &[
+    c"", c"a", c"A", c"b", c"ab", c"AB", c"ba", c"aba", c"l", c"lo", c"LO", c"o w", c"\xe9",
+    c"\xe9l", c"\xc9", c"xyz", c"\"",
+];
+
+const FROMS: &[i32] = &[
+    i32::MIN,
+    -100,
+    -6,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    100,
+    i32::MAX,
+];
+
+const SCHARS: &[char32_t] = &[0x61, 0x41, 0x62, 0x6c, 0xe9, 0x416, 0x1f600, 0, 0xffffffe9];
+
+/// Wildcard patterns.
+fn patterns() -> Vec<Vec<char32_t>> {
+    vec![
+        vec![],
+        vec![0x2a],
+        vec![0x3f],
+        vec![0x61, 0x2a],
+        vec![0x2a, 0x62],
+        vec![0x61, 0x3f, 0x62],
+        vec![0x2a, 0x2e, 0x2a],
+        vec![0x68, 0x2a, 0x64],
+        vec![0x48, 0x2a, 0x44],
+        vec![0x3f, 0x65, 0x6c, 0x6c, 0x6f, 0x2a],
+        vec![0x2a, 0x2a, 0x61],
+        vec![0x78, 0x3f, 0x79],
+        vec![0x61, 0x62, 0x61, 0x62],
+        vec![0x2a, 0xc9, 0x2a],
+    ]
+}
+
+const BOUNDS: &[i32] = &[i32::MIN, -1, 0, 1, 2, 3, 4, 6, 11, 100, i32::MAX];
+
+#[test]
+fn search_matches_cpp() {
+    if !char_is_signed() {
+        return; // a one-character C string is searched as a sign-extended `char` in the golden
+    }
+    let mut o = Out::new(UNIT);
+    let sp = spool();
+    for a in &sp {
+        let sa = mk(a);
+        for b in &sp {
+            let sb = mk(b);
+            for &from in FROMS {
+                o.row(&(a, b, from));
+                o.put(sa.find(&sb, from));
+                o.put(sa.findn(&sb, from));
+                o.put(sa.rfind(&sb, from));
+                o.put(sa.rfindn(&sb, from));
+            }
+        }
+        for &k in SCPOOL {
+            for &from in FROMS {
+                o.row(&(a, k, from));
+                o.put(sa.find_cstr(k, from));
+                o.put(sa.findn_cstr(k, from));
+                o.put(sa.rfind_cstr(k, from));
+                o.put(sa.rfindn_cstr(k, from));
+            }
+        }
+        for &c in SCHARS {
+            for &from in FROMS {
+                o.row(&(a, c, from));
+                o.put(sa.find_char(c, from));
+                o.put(sa.rfind_char(c, from));
+            }
+        }
+    }
+    o.check("search", 0);
+}
+
+#[test]
+fn predicates_match_cpp() {
+    if !char_is_signed() {
+        return; // the `char`s of the C strings compare sign-extended in the golden
+    }
+    let mut o = Out::new(UNIT);
+    let sp = spool();
+    let pats = patterns();
+    for a in &sp {
+        let sa = mk(a);
+        for b in &sp {
+            o.row(&(a, b));
+            let sb = mk(b);
+            o.put(sa.begins_with(&sb));
+            o.put(sa.ends_with(&sb));
+            o.put(sa.is_enclosed_in(&sb));
+            o.put(sa.is_subsequence_of(&sb));
+            o.put(sa.is_subsequence_ofn(&sb));
+            o.put(sa.contains(&sb));
+            o.put(sa.containsn(&sb));
+            o.put(sa.similarity(&sb));
+        }
+        for &k in SCPOOL {
+            o.row(&(a, k));
+            o.put(sa.begins_with_cstr(Some(k)));
+            o.put(sa.ends_with_cstr(Some(k)));
+            o.put(sa.contains_cstr(k));
+            o.put(sa.containsn_cstr(k));
+        }
+        o.row(&(a, "nullptr"));
+        o.put(sa.begins_with_cstr(None));
+        o.put(sa.ends_with_cstr(None));
+        for &c in SCHARS {
+            o.put(sa.contains_char(c));
+        }
+        o.put(sa.is_quoted());
+        o.put(sa.is_lowercase());
+        for p in &pats {
+            o.row(&(a, p));
+            let spat = mk(p);
+            o.put(sa.r#match(&spat));
+            o.put(sa.matchn(&spat));
+        }
+        o.row(&(a, "bigrams"));
+        let bg: Vector<String> = sa.bigrams();
+        o.put(bg.size());
+        for i in 0..bg.size() {
+            put_str(&mut o, &bg[i]);
+        }
+    }
+    for cp in pool() {
+        o.row(&cp);
+        o.put(mk(&cp).is_lowercase());
+    }
+    o.check("predicates", 0);
+}
+
+#[test]
+fn count_matches_cpp() {
+    if !char_is_signed() {
+        return; // a one-character C string is searched as a sign-extended `char` in the golden
+    }
+    let mut o = Out::new(UNIT);
+    let sp = spool();
+    for a in &sp {
+        let sa = mk(a);
+        for &from in BOUNDS {
+            for &to in BOUNDS {
+                for b in &sp {
+                    o.row(&(a, from, to, b));
+                    let sb = mk(b);
+                    o.put(sa.count(&sb, from, to));
+                    o.put(sa.countn(&sb, from, to));
+                }
+                for &k in SCPOOL {
+                    o.row(&(a, from, to, k));
+                    o.put(sa.count_cstr(k, from, to));
+                    o.put(sa.countn_cstr(k, from, to));
+                }
+            }
+        }
+    }
+    o.check("count", 0);
+}
+
+#[test]
+fn substr_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    for a in spool() {
+        let sa = mk(&a);
+        for &from in FROMS {
+            for &chars in FROMS {
+                // `p_from + p_chars` past INT_MAX: see `substr_past_int_max_panics`.
+                if from > 0 && from < sa.length() && chars > i32::MAX - from {
+                    continue;
+                }
+                o.row(&(&a, from, chars));
+                let r = sa.substr(from, chars);
+                put_str(&mut o, &r);
+                o.put(r.ptr() == sa.ptr());
+            }
+        }
+    }
+    o.check("substr", 0);
+}
+
+/// ADR-0024 (doc of `String::substr`): `p_from + p_chars` wraps past `INT_MAX`, so the C++
+/// keeps `p_chars` and copies from past the end of the buffer (measured: a segmentation
+/// fault); the Rust panics on the bounds of the slice.
+#[test]
+#[should_panic(expected = "range end index 2147483651 out of range for slice of length 5")]
+fn substr_past_int_max_panics() {
+    let _ = String::from(c"Hello").substr(4, i32::MAX);
+}
+
+#[test]
+fn findmk_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    let sp = spool();
+    let n = sp.len();
+    let mut key_sets: Vec<Vector<String>> = vec![Vector::new()];
+    for i in 0..n {
+        let mut keys = Vector::new();
+        keys.push_back(mk(&sp[i]));
+        keys.push_back(mk(&sp[(i * 7 + 3) % n]));
+        keys.push_back(mk(&sp[(i * 5 + 1) % n]));
+        key_sets.push(keys);
+    }
+    for a in &sp {
+        let sa = mk(a);
+        for (ks, keys) in key_sets.iter().enumerate() {
+            for &from in FROMS {
+                o.row(&(a, ks, from));
+                let mut key = -7;
+                o.put(sa.findmk(keys, from, Some(&mut key)));
+                o.put(key);
+                o.put(sa.findmk(keys, from, None));
+            }
+        }
+    }
+    o.check("findmk", 0);
+}
+
+// --- C++ TEST_CASEs of step (c) --------------------------------------------------------------
+
+// @godot-test: [String] Contains
+#[test]
+fn cpp_doctest_contains() {
+    let s = String::from(c"C:\\Godot\\project\\string_test.tscn");
+    assert!(s.contains_cstr(c":\\"));
+    assert!(s.contains_cstr(c"Godot"));
+    assert!(s.contains(&String::from(c"project\\string_test")));
+    assert!(s.contains(&String::from(c"\\string_test.tscn")));
+
+    assert!(!s.contains_cstr(c"://"));
+    assert!(!s.contains_cstr(c"Godoh"));
+    assert!(!s.contains(&String::from(c"project\\string test")));
+    assert!(!s.contains(&String::from(c"\\char_test.tscn")));
+}
+
+// @godot-test: [String] Contains case insensitive
+#[test]
+fn cpp_doctest_contains_case_insensitive() {
+    let s = String::from(c"C:\\Godot\\project\\string_test.tscn");
+    assert!(s.containsn_cstr(c"Godot"));
+    assert!(s.containsn_cstr(c"godot"));
+    assert!(s.containsn(&String::from(c"Project\\string_test")));
+    assert!(s.containsn(&String::from(c"\\string_Test.tscn")));
+
+    assert!(!s.containsn_cstr(c"Godoh"));
+    assert!(!s.containsn_cstr(c"godoh"));
+    assert!(!s.containsn(&String::from(c"project\\string test")));
+    assert!(!s.containsn(&String::from(c"\\char_test.tscn")));
+}
+
+// @godot-test: [String] Substr
+#[test]
+fn cpp_doctest_substr() {
+    let s = String::from(c"Killer Baby");
+    assert!(s.substr(3, 4) == c"ler ");
+    assert!(s.substr(3, -1) == c"ler Baby");
+}
+
+// @godot-wait: [String] Find -- core/variant/variant, core/string/print_string : MULTICHECK_STRING_EQ also searches U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
+// @godot-wait: [String] Find case insensitive -- core/variant/variant, core/string/print_string : MULTICHECK_STRING_EQ also searches U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
+
+// @godot-test: [String] Find character
+#[test]
+fn cpp_doctest_find_character() {
+    let s = String::from(c"racecar");
+    assert_eq!(s.find_char('r' as char32_t, 0), 0);
+    assert_eq!(s.find_char('r' as char32_t, 1), 6);
+    assert_eq!(s.find_char('e' as char32_t, 0), 3);
+    assert_eq!(s.find_char('e' as char32_t, 4), -1);
+
+    assert_eq!(s.rfind_char('r' as char32_t, -1), 6);
+    assert_eq!(s.rfind_char('r' as char32_t, 5), 0);
+    assert_eq!(s.rfind_char('e' as char32_t, -1), 3);
+    assert_eq!(s.rfind_char('e' as char32_t, 2), -1);
+}
+
+// @godot-test: [String] Find MK
+#[test]
+fn cpp_doctest_find_mk() {
+    let mut keys = Vector::<String>::new();
+    keys.push_back(String::from(c"sty"));
+    keys.push_back(String::from(c"tty"));
+    keys.push_back(String::from(c"man"));
+
+    let s = String::from(c"Pretty Woman");
+    let mut key = 0;
+
+    assert!(s.findmk(&keys, 0, Some(&mut key)) == 3);
+    assert!(key == 1);
+
+    assert!(s.findmk(&keys, 5, Some(&mut key)) == 9);
+    assert!(key == 2);
+
+    assert!(s.findmk(&keys, -1, Some(&mut key)) == -1);
+    assert!(s.findmk(&keys, 1000, Some(&mut key)) == -1);
+}
+
+// @godot-wait: [String] Begins with -- core/variant/variant, core/string/print_string : MULTICHECK_STRING_EQ also passes U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
+// @godot-wait: [String] Ends with -- core/variant/variant, core/string/print_string : MULTICHECK_STRING_EQ also passes U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
+
+// @godot-test: [String] is_subsequence_of
+#[test]
+fn cpp_doctest_is_subsequence_of() {
+    let a = String::from(c"is subsequence of");
+    assert!(String::from(c"sub").is_subsequence_of(&a));
+    assert!(!String::from(c"Sub").is_subsequence_of(&a));
+    assert!(String::from(c"Sub").is_subsequence_ofn(&a));
+}
+
+// @godot-test: [String] is_lowercase
+#[test]
+fn cpp_doctest_is_lowercase() {
+    assert!(String::from(c"abcd1234 !@#$%^&*()_-=+,.<>/\\|[]{};':\"`~").is_lowercase());
+    assert!(String::from(c"").is_lowercase());
+    assert!(!String::from(c"abc_ABC").is_lowercase());
+}
+
+// @godot-test: [String] match
+#[test]
+fn cpp_doctest_match() {
+    assert!(String::from(c"img1.png").r#match(&String::from(c"*.png")));
+    assert!(!String::from(c"img1.jpeg").r#match(&String::from(c"*.png")));
+    assert!(!String::from(c"img1.Png").r#match(&String::from(c"*.png")));
+    assert!(String::from(c"img1.Png").matchn(&String::from(c"*.png")));
+}
+
+// @godot-wait: [String] Count and countn functionality -- core/variant/variant, core/string/print_string : MULTICHECK_STRING_EQ also counts U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
+
+// @godot-test: [String] Bigrams
+#[test]
+fn cpp_doctest_bigrams() {
+    let s = String::from(c"abcd");
+    let bigr = s.bigrams();
+
+    assert!(bigr.size() == 3);
+    assert!(bigr[0] == c"ab");
+    assert!(bigr[1] == c"bc");
+    assert!(bigr[2] == c"cd");
+}
+
+// @godot-test: [String] Similarity
+#[test]
+fn cpp_doctest_similarity() {
+    let a = String::from(c"Test");
+    let b = String::from(c"West");
+    let c = String::from(c"Toad");
+    assert!(a.similarity(&b) > a.similarity(&c));
 }

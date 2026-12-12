@@ -1,10 +1,13 @@
-// Standalone C++ oracle for core/string/ustring, step (b): the base. Strings from Latin-1 C
+// Standalone C++ oracle for core/string/ustring. Step (b), the base: strings from Latin-1 C
 // strings and from code points, size and access, comparisons (with String, Span, char and
 // char32_t C strings), concatenation, hashing, CharStringT, CharProxy, strlen / strnlen /
-// str_compare, error messages, and random sequences on handles that share buffers.
+// str_compare, error messages, and random sequences on handles that share buffers. Step (c),
+// search: find* / rfind* / findmk, begins_with / ends_with, contains*, count*, substr, match,
+// subsequences, bigrams, similarity, with the int bounds of every position argument.
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
-// The real core/string/ustring.cpp is compiled into the program, with memory.cpp. What it
+// The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
+// char_range.cpp (the Unicode tables of char_utils.h, a ported unit). What it
 // references from units that are not ported yet (Variant, StringName, TranslationServer,
 // RefCounted, Object, print_error) is defined below as abort(): the cases never reach those
 // paths, which wait in the port (ADR-0019). -ffunction-sections -Wl,--gc-sections drops
@@ -19,6 +22,7 @@
 #include "port_oracle_stream.h"
 
 #include "core/os/memory.cpp"
+#include "core/string/char_range.cpp"
 #include "core/string/ustring.cpp"
 
 #include "core/object/ref_counted.h"
@@ -585,6 +589,209 @@ static Val error_messages() {
 	return enc_list(r);
 }
 
+// --- step (c): search --------------------------------------------------------------------
+
+// Strings to search in and to search for (code points).
+static const std::vector<std::vector<char32_t>> SPOOL = {
+	{},
+	{ 0x61 },
+	{ 0x41 },
+	{ 0x61, 0x62 },
+	{ 0x61, 0x42 },
+	{ 0x62, 0x61 },
+	{ 0x61, 0x62, 0x61, 0x62 },
+	{ 0x61, 0x62, 0x61, 0x62, 0x61, 0x62 },
+	{ 0x61, 0x62, 0x63, 0x61, 0x62, 0x63 },
+	{ 0x61, 0x61, 0x61 },
+	{ 0x41, 0x61, 0x41 },
+	{ 0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x77, 0x6f, 0x72, 0x6c, 0x64 },
+	{ 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64 },
+	{ 0x6c, 0x6f },
+	{ 0x68, 0xe9, 0x6c, 0x6c, 0x6f },
+	{ 0x48, 0xc9, 0x4c, 0x4c, 0x4f },
+	{ 0xe9 },
+	{ 0x436 },
+	{ 0x416 },
+	{ 0x61, 0, 0x62 },
+	{ 0, 0x62 },
+	{ 0x1f600, 0x61, 0x1f600 },
+	{ 0x78, 0x2e, 0x79 },
+	{ 0x22, 0x61, 0x22 },
+	{ 0x27, 0x27 },
+	{ 0x22 },
+};
+
+// Latin-1 C strings to search for.
+static const char *const SCPOOL[] = { "", "a", "A", "b", "ab", "AB", "ba", "aba", "l", "lo", "LO", "o w", "\xe9", "\xe9l", "\xc9", "xyz", "\"" };
+static const int NSCPOOL = sizeof(SCPOOL) / sizeof(SCPOOL[0]);
+
+static const int FROMS[] = { INT32_MIN, -100, -6, -3, -2, -1, 0, 1, 2, 3, 5, 6, 100, INT32_MAX };
+
+static const char32_t SCHARS[] = { 0x61, 0x41, 0x62, 0x6c, 0xe9, 0x416, 0x1f600, 0, 0xffffffe9 };
+
+// Wildcard patterns.
+static const std::vector<std::vector<char32_t>> PATTERNS = {
+	{},
+	{ 0x2a },
+	{ 0x3f },
+	{ 0x61, 0x2a },
+	{ 0x2a, 0x62 },
+	{ 0x61, 0x3f, 0x62 },
+	{ 0x2a, 0x2e, 0x2a },
+	{ 0x68, 0x2a, 0x64 },
+	{ 0x48, 0x2a, 0x44 },
+	{ 0x3f, 0x65, 0x6c, 0x6c, 0x6f, 0x2a },
+	{ 0x2a, 0x2a, 0x61 },
+	{ 0x78, 0x3f, 0x79 },
+	{ 0x61, 0x62, 0x61, 0x62 },
+	{ 0x2a, 0xc9, 0x2a },
+};
+
+static void case_search() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : SPOOL) {
+		String sa = mk(a);
+		for (const std::vector<char32_t> &b : SPOOL) {
+			String sb = mk(b);
+			for (int from : FROMS) {
+				o.i(sa.find(sb, from));
+				o.i(sa.findn(sb, from));
+				o.i(sa.rfind(sb, from));
+				o.i(sa.rfindn(sb, from));
+			}
+		}
+		for (int k = 0; k < NSCPOOL; k++) {
+			for (int from : FROMS) {
+				o.i(sa.find(SCPOOL[k], from));
+				o.i(sa.findn(SCPOOL[k], from));
+				o.i(sa.rfind(SCPOOL[k], from));
+				o.i(sa.rfindn(SCPOOL[k], from));
+			}
+		}
+		for (char32_t c : SCHARS) {
+			for (int from : FROMS) {
+				o.i(sa.find_char(c, from));
+				o.i(sa.rfind_char(c, from));
+			}
+		}
+	}
+	o.emit("search");
+}
+
+static void case_predicates() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : SPOOL) {
+		String sa = mk(a);
+		for (const std::vector<char32_t> &b : SPOOL) {
+			String sb = mk(b);
+			o.b(sa.begins_with(sb));
+			o.b(sa.ends_with(sb));
+			o.b(sa.is_enclosed_in(sb));
+			o.b(sa.is_subsequence_of(sb));
+			o.b(sa.is_subsequence_ofn(sb));
+			o.b(sa.contains(sb));
+			o.b(sa.containsn(sb));
+			o.f(sa.similarity(sb));
+		}
+		for (int k = 0; k < NSCPOOL; k++) {
+			o.b(sa.begins_with(SCPOOL[k]));
+			o.b(sa.ends_with(SCPOOL[k]));
+			o.b(sa.contains(SCPOOL[k]));
+			o.b(sa.containsn(SCPOOL[k]));
+		}
+		o.b(sa.begins_with((const char *)nullptr));
+		o.b(sa.ends_with((const char *)nullptr));
+		for (char32_t c : SCHARS) {
+			o.b(sa.contains_char(c));
+		}
+		o.b(sa.is_quoted());
+		o.b(sa.is_lowercase());
+		for (const std::vector<char32_t> &p : PATTERNS) {
+			String sp = mk(p);
+			o.b(sa.match(sp));
+			o.b(sa.matchn(sp));
+		}
+		Vector<String> bg = sa.bigrams();
+		o.i(bg.size());
+		for (int i = 0; i < bg.size(); i++) {
+			put_str(o, bg[i]);
+		}
+	}
+	for (const std::vector<char32_t> &p : POOL) {
+		String sp = mk(p);
+		o.b(sp.is_lowercase());
+	}
+	o.emit("predicates");
+}
+
+static const int BOUNDS[] = { INT32_MIN, -1, 0, 1, 2, 3, 4, 6, 11, 100, INT32_MAX };
+
+static void case_count() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : SPOOL) {
+		String sa = mk(a);
+		for (int from : BOUNDS) {
+			for (int to : BOUNDS) {
+				for (const std::vector<char32_t> &b : SPOOL) {
+					String sb = mk(b);
+					o.i(sa.count(sb, from, to));
+					o.i(sa.countn(sb, from, to));
+				}
+				for (int k = 0; k < NSCPOOL; k++) {
+					o.i(sa.count(SCPOOL[k], from, to));
+					o.i(sa.countn(SCPOOL[k], from, to));
+				}
+			}
+		}
+	}
+	o.emit("count");
+}
+
+static void case_substr() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : SPOOL) {
+		String sa = mk(a);
+		for (int from : FROMS) {
+			for (int chars : FROMS) {
+				// `p_from + p_chars` past INT_MAX reads past the buffer (ADR-0024: the Rust
+				// test asserts its panic).
+				if (from > 0 && from < sa.length() && chars > INT32_MAX - from) {
+					continue;
+				}
+				String r = sa.substr(from, chars);
+				put_str(o, r);
+				o.b(r.ptr() == sa.ptr());
+			}
+		}
+	}
+	o.emit("substr");
+}
+
+static void case_findmk() {
+	Out o(U);
+	std::vector<Vector<String>> key_sets;
+	key_sets.push_back(Vector<String>());
+	for (size_t i = 0; i < SPOOL.size(); i++) {
+		Vector<String> keys;
+		keys.push_back(mk(SPOOL[i]));
+		keys.push_back(mk(SPOOL[(i * 7 + 3) % SPOOL.size()]));
+		keys.push_back(mk(SPOOL[(i * 5 + 1) % SPOOL.size()]));
+		key_sets.push_back(keys);
+	}
+	for (const std::vector<char32_t> &a : SPOOL) {
+		String sa = mk(a);
+		for (const Vector<String> &keys : key_sets) {
+			for (int from : FROMS) {
+				int key = -7;
+				o.i(sa.findmk(keys, from, &key));
+				o.i(key);
+				o.i(sa.findmk(keys, from));
+			}
+		}
+	}
+	o.emit("findmk");
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -726,6 +933,11 @@ int main() {
 	case_access();
 	case_proxy();
 	write(U, "error_messages", error_messages());
+	case_search();
+	case_predicates();
+	case_count();
+	case_substr();
+	case_findmk();
 	random_case("random", 3000, 1203);
 	return 0;
 }

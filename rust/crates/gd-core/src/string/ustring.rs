@@ -1,7 +1,8 @@
 //! Port of `core/string/ustring.h` / `ustring.cpp`: `String` (UTF-32 text with copy-on-write
 //! semantics), `CharStringT` (`CharString`, `Char16String`), `CharProxy` and the C string
 //! utilities — IN PROGRESS, by families of symbols (port/JOURNAL.md, suite 13). Ported so
-//! far: the base (constructors, size and access, comparisons, concatenation, hashing).
+//! far: the base (constructors, size and access, comparisons, concatenation, hashing) and
+//! the search functions (`substr`, `find*`, `begins_with`, `count*`, `match`, …).
 //!
 //! - **Representation** (ADR-0026): `String { _cowdata: CowData<char32_t> }` holds the
 //!   characters then a terminating `0`; `size()` counts it, `length() = size() - 1`, an
@@ -37,9 +38,11 @@
 
 use crate::error::Error;
 use crate::os::memory::{is_trivially_constructible, is_trivially_copyable, memnew_result};
-use crate::string::ucaps::_find_upper;
+use crate::string::char_utils::is_unicode_upper_case;
+use crate::string::ucaps::{_find_lower, _find_upper};
 use crate::templates::cowdata::CowData;
 use crate::templates::span::Span;
+use crate::templates::vector::Vector;
 use crate::typedefs::{Compare, char32_t, is_zero_constructible, unlikely};
 use core::cmp::Ordering;
 use core::ffi::{CStr, c_char};
@@ -1233,6 +1236,724 @@ impl String {
     #[inline(always)]
     fn _lt(&self, str: &String) -> bool {
         self.lt_char32(str.get_data_slice())
+    }
+}
+
+// --- Search ---------------------------------------------------------------------------------
+
+/// Case-insensitive version of `are_spans_equal`: the first `len` characters of both sides,
+/// compared after `_find_lower` (each converted to `int` as in C++).
+// @godot-symbol: strings_equal_lower(const T1 *, const T2 *, size_t)
+fn strings_equal_lower<T1: StrChar, T2: StrChar>(lhs: &[T1], rhs: &[T2], len: usize) -> bool {
+    for i in 0..len {
+        if _find_lower(lhs[i].to_char32() as i32) != _find_lower(rhs[i].to_char32() as i32) {
+            return false;
+        }
+    }
+    true
+}
+
+/// `_wildcard_match`: `*` matches any sequence, `?` any character but `.`; the other
+/// characters match themselves (or their `_find_upper` when not case-sensitive).
+// @godot-symbol: _wildcard_match(const char32_t *, const char32_t *, bool)
+fn _wildcard_match(pattern: &[char32_t], string: &[char32_t], case_sensitive: bool) -> bool {
+    let (p, c) = (at(pattern, 0), at(string, 0));
+    fn rest(s: &[char32_t]) -> &[char32_t] {
+        s.get(1..).unwrap_or(&[])
+    }
+    match p {
+        0 => c == 0,
+        0x2a /* '*' */ => {
+            _wildcard_match(rest(pattern), string, case_sensitive)
+                || (c != 0 && _wildcard_match(pattern, rest(string), case_sensitive))
+        }
+        0x3f /* '?' */ => {
+            c != 0 && c != 0x2e /* '.' */ && _wildcard_match(rest(pattern), rest(string), case_sensitive)
+        }
+        _ => {
+            (if case_sensitive {
+                c == p
+            } else {
+                _find_upper(c as i32) == _find_upper(p as i32)
+            }) && _wildcard_match(rest(pattern), rest(string), case_sensitive)
+        }
+    }
+}
+
+impl String {
+    /// `p_chars` characters from `p_from` (`-1`: up to the end), or an empty string when the
+    /// range is empty or starts outside the string.
+    ///
+    /// ADR-0016: `p_from + p_chars` wraps as in the C++ build. ADR-0024: when it wraps
+    /// (`p_from > 0` and `p_chars` close to `INT_MAX`), the C++ keeps `p_chars` and copies
+    /// that many characters from past the end of the buffer (measured: a crash); the Rust
+    /// panics on the bounds of the slice instead.
+    // @godot-symbol: String::substr(int, int) const
+    pub fn substr(&self, from: i32, chars: i32) -> String {
+        let mut chars = chars;
+        if chars == -1 {
+            chars = self.length().wrapping_sub(from);
+        }
+
+        if self.is_empty() || from < 0 || from >= self.length() || chars <= 0 {
+            return String::from(c"");
+        }
+
+        if from.wrapping_add(chars) > self.length() {
+            chars = self.length() - from;
+        }
+
+        if from == 0 && chars >= self.length() {
+            return self.clone();
+        }
+
+        let mut s = String::new();
+        let src = self.span().as_slice();
+        s.append_utf32_unchecked(Span::from_slice(
+            &src[from as usize..from as usize + chars as usize],
+        ));
+        s
+    }
+
+    /// The first position `>= p_from` of `str` (a negative `p_from` counts from the last
+    /// position where `str` fits), or `-1`.
+    // @godot-symbol: String::find(const String &, int) const
+    pub fn find(&self, str: &String, from: i32) -> i32 {
+        let str_len = str.length();
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str.is_empty() {
+            return -1; // Still out of bounds
+        }
+
+        if str.length() == 1 {
+            // Optimize with single-char implementation.
+            return self.span().find(&str[0], from as u64) as i32;
+        }
+
+        self.span().find_sequence(&str.span(), from as u64) as i32
+    }
+
+    /// `find(const char *)`: a single character is searched as a `char32_t` converted from
+    /// `char` (sign-extended where `char` is signed), longer strings as unsigned bytes.
+    // @godot-symbol: String::find(const char *, int) const
+    pub fn find_cstr(&self, str: &CStr, from: i32) -> i32 {
+        let bytes = str.to_bytes();
+        let str_len = bytes.len() as i32;
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str_len == 0 {
+            return -1; // Still out of bounds
+        }
+
+        if str_len == 1 {
+            // Optimize with single-char find.
+            return self.find_char(cstr_chars(str)[0].to_char32(), from);
+        }
+
+        self.span()
+            .find_sequence(&Span::from_slice(bytes), from as u64) as i32
+    }
+
+    /// The first position `>= p_from` of the character (a negative `p_from` counts from the
+    /// end), or `-1`.
+    // @godot-symbol: String::find_char(char32_t, int) const
+    pub fn find_char(&self, char: char32_t, from: i32) -> i32 {
+        let mut from = from;
+        if from < 0 {
+            from += self.length();
+        }
+        if from < 0 || from >= self.length() {
+            return -1;
+        }
+        self.span().find(&char, from as u64) as i32
+    }
+
+    /// The first position `>= p_from` where one of the keys starts (the first key that
+    /// matches there, given in `key`), or `-1`.
+    // @godot-symbol: String::findmk(const Vector<String> &, int, int *) const
+    pub fn findmk(&self, keys: &Vector<String>, from: i32, key: Option<&mut i32>) -> i32 {
+        if from < 0 {
+            return -1;
+        }
+        if keys.is_empty() {
+            return -1;
+        }
+
+        //int str_len=p_str.length();
+        let key_count = keys.size() as i32;
+        let len = self.length();
+
+        if len == 0 {
+            return -1; // won't find anything!
+        }
+
+        let src = self.get_data_slice();
+
+        for i in from..len {
+            for k in 0..key_count {
+                let key_str = &keys[k as i64];
+                let str_len = key_str.length();
+
+                if i.wrapping_add(str_len) > len {
+                    continue; // Can't find this key here.
+                }
+
+                let str = key_str.get_data_slice();
+                if src[i as usize..i as usize + str_len as usize] == str[..str_len as usize] {
+                    if let Some(key) = key {
+                        *key = k;
+                    }
+                    return i;
+                }
+            }
+        }
+
+        -1
+    }
+
+    /// Like [`String::find`], comparing the characters after `_find_lower`.
+    // @godot-symbol: String::findn(const String &, int) const
+    pub fn findn(&self, str: &String, from: i32) -> i32 {
+        let str_len = str.length();
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str.is_empty() {
+            return -1; // Still out of bounds
+        }
+
+        let src = self.get_data_slice();
+        let str = str.get_data_slice();
+
+        for i in from..=(len - str_len) {
+            if strings_equal_lower(&src[i as usize..], str, str_len as usize) {
+                return i;
+            }
+        }
+
+        -1
+    }
+
+    /// Like [`String::find_cstr`], comparing the characters after `_find_lower` (the `char`s
+    /// converted to `int`: sign-extended where `char` is signed).
+    // @godot-symbol: String::findn(const char *, int) const
+    pub fn findn_cstr(&self, str: &CStr, from: i32) -> i32 {
+        let str = cstr_chars(str);
+        let str_len = (str.len() - 1) as i32;
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str_len == 0 {
+            return -1; // Still out of bounds
+        }
+
+        let src = self.get_data_slice();
+
+        for i in from..=(len - str_len) {
+            if strings_equal_lower(&src[i as usize..], str, str_len as usize) {
+                return i;
+            }
+        }
+
+        -1
+    }
+
+    /// The last position `<= p_from` of `str` (a negative `p_from` counts from the last
+    /// position where `str` fits), or `-1`.
+    // @godot-symbol: String::rfind(const String &, int) const
+    pub fn rfind(&self, str: &String, from: i32) -> i32 {
+        let str_len = str.length();
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str.is_empty() {
+            return -1; // Still out of bounds
+        }
+
+        if str.length() == 1 {
+            // Optimize with single-char implementation.
+            return self.span().rfind(&str[0], from as u64) as i32;
+        }
+
+        self.span().rfind_sequence(&str.span(), from as u64) as i32
+    }
+
+    /// `rfind(const char *)`: like [`String::find_cstr`], backwards.
+    // @godot-symbol: String::rfind(const char *, int) const
+    pub fn rfind_cstr(&self, str: &CStr, from: i32) -> i32 {
+        let bytes = str.to_bytes();
+        let str_len = bytes.len() as i32;
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str_len == 0 {
+            return -1; // Still out of bounds
+        }
+
+        if str_len == 1 {
+            // Optimize with single-char implementation.
+            return self
+                .span()
+                .rfind(&cstr_chars(str)[0].to_char32(), from as u64) as i32;
+        }
+
+        self.span()
+            .rfind_sequence(&Span::from_slice(bytes), from as u64) as i32
+    }
+
+    /// The last position `<= p_from` of the character (a negative `p_from` counts from the
+    /// end), or `-1`.
+    // @godot-symbol: String::rfind_char(char32_t, int) const
+    pub fn rfind_char(&self, char: char32_t, from: i32) -> i32 {
+        let mut from = from;
+        if from < 0 {
+            from += self.length();
+        }
+        if from < 0 || from >= self.length() {
+            return -1;
+        }
+        self.span().rfind(&char, from as u64) as i32
+    }
+
+    /// Like [`String::rfind`], comparing the characters after `_find_lower`.
+    // @godot-symbol: String::rfindn(const String &, int) const
+    pub fn rfindn(&self, str: &String, from: i32) -> i32 {
+        let str_len = str.length();
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str.is_empty() {
+            return -1; // Still out of bounds
+        }
+
+        let src = self.get_data_slice();
+        let str = str.get_data_slice();
+
+        for i in (0..=from).rev() {
+            if strings_equal_lower(&src[i as usize..], str, str_len as usize) {
+                return i;
+            }
+        }
+
+        -1
+    }
+
+    /// Like [`String::rfind_cstr`], comparing the characters after `_find_lower`.
+    // @godot-symbol: String::rfindn(const char *, int) const
+    pub fn rfindn_cstr(&self, str: &CStr, from: i32) -> i32 {
+        let str = cstr_chars(str);
+        let str_len = (str.len() - 1) as i32;
+        let len = self.length();
+        let mut from = from;
+
+        if from < 0 {
+            from = len.wrapping_sub(str_len).wrapping_add(from).wrapping_add(1);
+        }
+        if from < 0 || from > len - str_len || str_len == 0 {
+            return -1; // Still out of bounds
+        }
+
+        let src = self.get_data_slice();
+
+        for i in (0..=from).rev() {
+            if strings_equal_lower(&src[i as usize..], str, str_len as usize) {
+                return i;
+            }
+        }
+
+        -1
+    }
+
+    // @godot-symbol: String::ends_with(const String &) const
+    pub fn ends_with(&self, string: &String) -> bool {
+        let l = string.length();
+        if l > self.length() {
+            return false;
+        }
+        if l == 0 {
+            return true;
+        }
+
+        self.span().as_slice()[(self.length() - l) as usize..] == *string.span().as_slice()
+    }
+
+    /// `ends_with(const char *)` (`None` for `nullptr`: `false`): the `char`s compared as
+    /// `char32_t`s (sign-extended where `char` is signed).
+    // @godot-symbol: String::ends_with(const char *) const
+    pub fn ends_with_cstr(&self, string: Option<&CStr>) -> bool {
+        let Some(string) = string else {
+            return false;
+        };
+
+        let string = cstr_chars(string);
+        let l = (string.len() - 1) as i32;
+        if l > self.length() {
+            return false;
+        }
+
+        if l == 0 {
+            return true;
+        }
+
+        let s = &self.get_data_slice()[(self.length() - l) as usize..];
+
+        for i in 0..l as usize {
+            if string[i].to_char32() != s[i] {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    // @godot-symbol: String::begins_with(const String &) const
+    pub fn begins_with(&self, string: &String) -> bool {
+        let l = string.length();
+        if l > self.length() {
+            return false;
+        }
+        if l == 0 {
+            return true;
+        }
+
+        self.span().as_slice()[..l as usize] == *string.span().as_slice()
+    }
+
+    /// `begins_with(const char *)` (`None` for `nullptr`: `false`): the `char`s compared as
+    /// `char32_t`s (sign-extended where `char` is signed).
+    // @godot-symbol: String::begins_with(const char *) const
+    pub fn begins_with_cstr(&self, string: Option<&CStr>) -> bool {
+        let Some(string) = string else {
+            return false;
+        };
+        let string = cstr_chars(string);
+
+        let l = self.length();
+        if l == 0 {
+            return string[0] == 0;
+        }
+
+        let str = self.get_data_slice();
+        let mut i = 0;
+        let mut p = 0;
+
+        while string[p] != 0 && i < l {
+            if string[p].to_char32() != str[i as usize] {
+                return false;
+            }
+            i += 1;
+            p += 1;
+        }
+
+        string[p] == 0
+    }
+
+    // @godot-symbol: String::is_enclosed_in(const String &) const
+    pub fn is_enclosed_in(&self, string: &String) -> bool {
+        self.begins_with(string) && self.ends_with(string)
+    }
+
+    // @godot-symbol: String::is_subsequence_of(const String &) const
+    pub fn is_subsequence_of(&self, string: &String) -> bool {
+        self._base_is_subsequence_of(string, false)
+    }
+
+    // @godot-symbol: String::is_subsequence_ofn(const String &) const
+    pub fn is_subsequence_ofn(&self, string: &String) -> bool {
+        self._base_is_subsequence_of(string, true)
+    }
+
+    /// Enclosed in `"` or in `'`.
+    // @godot-symbol: String::is_quoted() const
+    pub fn is_quoted(&self) -> bool {
+        self.is_enclosed_in(&String::from(c"\"")) || self.is_enclosed_in(&String::from(c"'"))
+    }
+
+    /// No character is an uppercase letter (`is_unicode_upper_case`).
+    // @godot-symbol: String::is_lowercase() const
+    pub fn is_lowercase(&self) -> bool {
+        let str = self.get_data_slice();
+        let mut i = 0;
+        while at(str, i) != 0 {
+            if is_unicode_upper_case(str[i]) {
+                return false;
+            }
+            i += 1;
+        }
+        true
+    }
+
+    // @godot-symbol: String::_count(const String &, int, int, bool) const
+    fn _count(&self, string: &String, from: i32, to: i32, case_insensitive: bool) -> i32 {
+        if string.is_empty() {
+            return 0;
+        }
+        let len = self.length();
+        let slen = string.length();
+        if len < slen {
+            return 0;
+        }
+        let mut to = to;
+        let str: String;
+        if from >= 0 && to >= 0 {
+            if to == 0 {
+                to = len;
+            } else if from >= to {
+                return 0;
+            }
+            if from == 0 && to == len {
+                str = self.clone();
+            } else {
+                str = self.substr(from, to - from);
+            }
+        } else {
+            return 0;
+        }
+        let mut c = 0;
+        let mut idx = 0;
+        loop {
+            idx = if case_insensitive {
+                str.findn(string, idx)
+            } else {
+                str.find(string, idx)
+            };
+            if idx == -1 {
+                break;
+            }
+            // Skip the occurrence itself.
+            idx += slen;
+            c += 1;
+        }
+        c
+    }
+
+    // @godot-symbol: String::_count(const char *, int, int, bool) const
+    fn _count_cstr(&self, string: &CStr, from: i32, to: i32, case_insensitive: bool) -> i32 {
+        let substring_length = string.to_bytes().len() as i32;
+        if substring_length == 0 {
+            return 0;
+        }
+        let source_length = self.length();
+
+        if source_length < substring_length {
+            return 0;
+        }
+        let str: String;
+        let mut search_limit = to;
+        if from >= 0 && to >= 0 {
+            if to == 0 {
+                search_limit = source_length;
+            } else if from >= to {
+                return 0;
+            }
+            if from == 0 && search_limit == source_length {
+                str = self.clone();
+            } else {
+                str = self.substr(from, search_limit - from);
+            }
+        } else {
+            return 0;
+        }
+        let mut c = 0;
+        let mut idx = 0;
+        loop {
+            idx = if case_insensitive {
+                str.findn_cstr(string, idx)
+            } else {
+                str.find_cstr(string, idx)
+            };
+            if idx == -1 {
+                break;
+            }
+            // Skip the occurrence itself.
+            idx += substring_length;
+            c += 1;
+        }
+        c
+    }
+
+    /// The occurrences of `string` that do not overlap, in `[p_from, p_to)` (`p_to == 0`: up
+    /// to the end; a negative bound: 0).
+    // @godot-symbol: String::count(const String &, int, int) const
+    pub fn count(&self, string: &String, from: i32, to: i32) -> i32 {
+        self._count(string, from, to, false)
+    }
+
+    // @godot-symbol: String::count(const char *, int, int) const
+    pub fn count_cstr(&self, string: &CStr, from: i32, to: i32) -> i32 {
+        self._count_cstr(string, from, to, false)
+    }
+
+    /// Like [`String::count`], case-insensitive.
+    // @godot-symbol: String::countn(const String &, int, int) const
+    pub fn countn(&self, string: &String, from: i32, to: i32) -> i32 {
+        self._count(string, from, to, true)
+    }
+
+    // @godot-symbol: String::countn(const char *, int, int) const
+    pub fn countn_cstr(&self, string: &CStr, from: i32, to: i32) -> i32 {
+        self._count_cstr(string, from, to, true)
+    }
+
+    // @godot-symbol: String::_base_is_subsequence_of(const String &, bool) const
+    fn _base_is_subsequence_of(&self, string: &String, case_insensitive: bool) -> bool {
+        let len = self.length();
+        if len == 0 {
+            // Technically an empty string is subsequence of any string
+            return true;
+        }
+
+        if len > string.length() {
+            return false;
+        }
+
+        let src = self.get_data_slice();
+        let tgt = string.get_data_slice();
+        let (mut s, mut t) = (0, 0);
+
+        while at(src, s) != 0 && at(tgt, t) != 0 {
+            let matched = if case_insensitive {
+                let srcc = _find_lower(src[s] as i32) as char32_t;
+                let tgtc = _find_lower(tgt[t] as i32) as char32_t;
+                srcc == tgtc
+            } else {
+                src[s] == tgt[t]
+            };
+            if matched {
+                s += 1;
+                if at(src, s) == 0 {
+                    return true;
+                }
+            }
+            t += 1;
+        }
+
+        false
+    }
+
+    /// The pairs of consecutive characters (`length() - 1` of them).
+    // @godot-symbol: String::bigrams() const
+    pub fn bigrams(&self) -> Vector<String> {
+        let n_pairs = self.length() - 1;
+        let mut b = Vector::<String>::new();
+        if n_pairs <= 0 {
+            return b;
+        }
+        let _ = b.resize_initialized(n_pairs as i64);
+        {
+            let mut b_ptrw = b.write();
+            for i in 0..n_pairs {
+                b_ptrw[i as i64] = self.substr(i, 2);
+            }
+        }
+        b
+    }
+
+    /// Similarity according to the Sorensen-Dice coefficient: `1` for equal strings, `0`
+    /// when one has no bigram, else `2 * shared bigrams / total bigrams` (in `float`).
+    // @godot-symbol: String::similarity(const String &) const
+    pub fn similarity(&self, string: &String) -> f32 {
+        if self == string {
+            // Equal strings are totally similar
+            return 1.0;
+        }
+        if self.length() < 2 || string.length() < 2 {
+            // No way to calculate similarity without a single bigram
+            return 0.0;
+        }
+
+        let src_size = self.length() - 1;
+        let tgt_size = string.length() - 1;
+
+        let sum = src_size.wrapping_add(tgt_size);
+        let mut inter = 0;
+        for i in 0..src_size {
+            let i0 = self.get(i);
+            let i1 = self.get(i + 1);
+
+            for j in 0..tgt_size {
+                if i0 == string.get(j) && i1 == string.get(j + 1) {
+                    inter += 1;
+                    break;
+                }
+            }
+        }
+
+        (2.0f32 * inter as f32) / sum as f32
+    }
+
+    /// Whether the whole string matches the wildcard pattern (`*`, `?`); an empty string or
+    /// pattern never matches.
+    // @godot-symbol: String::match(const String &) const
+    pub fn r#match(&self, wildcard: &String) -> bool {
+        if wildcard.length() == 0 || self.length() == 0 {
+            return false;
+        }
+
+        _wildcard_match(wildcard.get_data_slice(), self.get_data_slice(), true)
+    }
+
+    /// Like [`String::r#match`], case-insensitive.
+    // @godot-symbol: String::matchn(const String &) const
+    pub fn matchn(&self, wildcard: &String) -> bool {
+        if wildcard.length() == 0 || self.length() == 0 {
+            return false;
+        }
+        _wildcard_match(wildcard.get_data_slice(), self.get_data_slice(), false)
+    }
+
+    // @godot-symbol: String::contains(const char *) const
+    #[inline]
+    pub fn contains_cstr(&self, str: &CStr) -> bool {
+        self.find_cstr(str, 0) != -1
+    }
+
+    // @godot-symbol: String::contains(const String &) const
+    #[inline]
+    pub fn contains(&self, str: &String) -> bool {
+        self.find(str, 0) != -1
+    }
+
+    // @godot-symbol: String::contains_char(char32_t) const
+    #[inline]
+    pub fn contains_char(&self, chr: char32_t) -> bool {
+        self.find_char(chr, 0) != -1
+    }
+
+    // @godot-symbol: String::containsn(const char *) const
+    #[inline]
+    pub fn containsn_cstr(&self, str: &CStr) -> bool {
+        self.findn_cstr(str, 0) != -1
+    }
+
+    // @godot-symbol: String::containsn(const String &) const
+    #[inline]
+    pub fn containsn(&self, str: &String) -> bool {
+        self.findn(str, 0) != -1
     }
 }
 
