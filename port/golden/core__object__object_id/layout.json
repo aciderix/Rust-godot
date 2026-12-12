@@ -1,0 +1,9 @@
+{
+  "unit": "core/object/object_id",
+  "case": "layout",
+  "engine": "4.8.stable.double.custom_build",
+  "precision": "double",
+  "source": "cpp_standalone",
+  "defines": "-DREAL_T_IS_DOUBLE -fno-access-control -Wno-invalid-offsetof -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"8"},{"t":"int","v":"8"},{"t":"bool","v":true}]}
+}

@@ -1,0 +1,9 @@
+{
+  "unit": "core/variant/variant",
+  "case": "layout_f64",
+  "engine": "4.8.stable.double.custom_build",
+  "precision": "double",
+  "source": "cpp_standalone",
+  "defines": "-DREAL_T_IS_DOUBLE -fno-access-control -Wno-invalid-offsetof -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"40"},{"t":"int","v":"8"},{"t":"int","v":"0"},{"t":"int","v":"4"},{"t":"bool","v":false},{"t":"int","v":"8"},{"t":"int","v":"32"},{"t":"int","v":"16"},{"t":"int","v":"0"},{"t":"int","v":"8"},{"t":"int","v":"39"},{"t":"int","v":"0"},{"t":"int","v":"1"},{"t":"int","v":"2"},{"t":"int","v":"3"},{"t":"int","v":"4"},{"t":"int","v":"24"},{"t":"int","v":"25"},{"t":"int","v":"26"},{"t":"int","v":"27"},{"t":"int","v":"28"}]}
+}

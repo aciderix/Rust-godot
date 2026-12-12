@@ -5,6 +5,9 @@ Statut : **Proposé** — à valider par un pilote avant d'attaquer le noyau obj
 `ref_counted`, `callable`) : ces unités sont retenues par `port/gates.toml` tant que
 cette ADR n'est pas acceptée (ADR-0021).
 
+Pilote lancé le 2026-12-12 sur décision de l'utilisateur : plan, mesures et avancement dans
+`port/pilot/ADR-0008.md`.
+
 ## Contraintes observées dans le C++
 - `Object` : héritage simple + `GDCLASS`, allocation `memnew`, destruction explicite
   `memdelete` (non comptée) ou comptage de références (`RefCounted`, `Ref<T>`).
