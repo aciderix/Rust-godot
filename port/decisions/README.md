@@ -31,3 +31,4 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0022 | `thirdparty/misc/pcg` (PCG32) : portage Rust, identité stricte | Accepté |
 | 0023 | Référence C++ : passer de 4.8-rc au tag officiel `4.8-stable` | Accepté |
 | 0024 | Accès hors bornes que le C++ ne vérifie pas (UB) : panique Rust | Accepté |
+| 0025 | Éléments que le C++ laisse non initialisés : initialisés en Rust | Proposé |

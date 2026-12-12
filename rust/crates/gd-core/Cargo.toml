@@ -19,6 +19,9 @@ debug-features = []
 dev = []
 # SCons `use_precise_math_checks=yes` -> PRECISE_MATH_CHECKS.
 precise-math-checks = []
+# SCons `use_asan=yes` -> ASAN_ENABLED. Needs the address sanitizer runtime
+# (`RUSTFLAGS=-Zsanitizer=address`, nightly): not built by the CI.
+asan = []
 
 [dependencies]
 lock_api.workspace = true

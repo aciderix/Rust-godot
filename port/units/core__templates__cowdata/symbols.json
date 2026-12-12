@@ -1,0 +1,221 @@
+{
+ "generated": "2026-12-12T11:37:33+00:00",
+ "godot_commit": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "CowData",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "CowData::CAPACITY_OFFSET",
+   "kind": "var"
+  },
+  {
+   "id": "CowData::CowData<T>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "CowData::CowData<T>(CowData<T> &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CowData::CowData<T>(Span<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CowData::CowData<T>(const CowData<T> &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CowData::CowData<T>(std::initializer_list<T>)",
+   "kind": "constructor"
+  },
+  {
+   "id": "CowData::DATA_OFFSET",
+   "kind": "var"
+  },
+  {
+   "id": "CowData::MAX_INT",
+   "kind": "var"
+  },
+  {
+   "id": "CowData::REF_COUNT_OFFSET",
+   "kind": "var"
+  },
+  {
+   "id": "CowData::SIZE_OFFSET",
+   "kind": "var"
+  },
+  {
+   "id": "CowData::Size",
+   "kind": "typedef"
+  },
+  {
+   "id": "CowData::USize",
+   "kind": "typedef"
+  },
+  {
+   "id": "CowData::_alloc_exact(USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_copy_on_write()",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_get_capacity() const",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_get_data_ptr(uint8_t *)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_get_refcount() const",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_get_size() const",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_insert_uninitialized(USize, USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_insert_uninitialized(USize, USize, USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_ptr",
+   "kind": "field"
+  },
+  {
+   "id": "CowData::_realloc_exact(USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_ref(const CowData<T> &)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_remove(USize, USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::_unref()",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::append(Span<T>)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::append(const CowData<T> &)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::capacity() const",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::clear()",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::get(Size) const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::get_m(Size) [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::grow_capacity(USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::insert(Size, T &&)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::is_empty() const",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::next_capacity(USize, USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::operator Span<type-parameter-0-0>() const [[clang::lifetimebound]]",
+   "kind": "conversion"
+  },
+  {
+   "id": "CowData::operator=(CowData<T> &&)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::operator=(const CowData<T> &)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::ptr() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::ptrw() [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::push_back(T &&)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::refcount() const",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::remove_at(Size)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::reserve(USize)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "CowData::reserve_exact(USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::resize(Size)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "CowData::set(Size, const T &)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::size() const",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::smaller_capacity(USize, USize)",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::span() const [[clang::lifetimebound]]",
+   "kind": "method"
+  },
+  {
+   "id": "CowData::~CowData<T>()",
+   "kind": "destructor"
+  },
+  {
+   "id": "is_zero_constructible<CowData<T>>",
+   "kind": "partial_specialization"
+  }
+ ],
+ "translation_unit": "core/string/ustring.cpp",
+ "unit": "core/templates/cowdata"
+}

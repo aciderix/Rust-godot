@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/cowdata",
+  "case": "crash_get_empty",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"get"},{"t":"String","v":"FATAL: Index p_index = 0 is out of bounds (size() = 0)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]}]},{"t":"int","v":"4"}]}
+}

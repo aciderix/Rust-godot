@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/cowdata",
+  "case": "error_messages",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"31"},{"t":"int","v":"31"},{"t":"int","v":"31"},{"t":"int","v":"31"},{"t":"int","v":"3"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"set"},{"t":"String","v":"Index p_index = 5 is out of bounds (size() = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"set"},{"t":"String","v":"Index p_index = -1 is out of bounds (size() = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_at"},{"t":"String","v":"Index p_index = 3 is out of bounds (size() = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_at"},{"t":"String","v":"Index p_index = -1 is out of bounds (size() = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"insert"},{"t":"String","v":"Index p_pos = 5 is out of bounds (new_size = 4)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"insert"},{"t":"String","v":"Index p_pos = -1 is out of bounds (new_size = 4)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"resize"},{"t":"String","v":"Condition \"p_size < 0\" is true. Returning: ERR_INVALID_PARAMETER"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"resize"},{"t":"String","v":"Condition \"p_size < 0\" is true. Returning: ERR_INVALID_PARAMETER"},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]}]}]}
+}
