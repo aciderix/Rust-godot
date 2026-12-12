@@ -1104,3 +1104,58 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 17) — `ustring` étape d : les nombres ; `grisu2`
+
+- **Nombres** (`53ce90aa1`) :
+  - `num` passe par la même fonction que le C++ : `snprintf` de la plateforme (par FFI,
+    `_snprintf_s` sous Windows comme le `#define` du C++), puis la même suppression des
+    zéros finaux ; `num_real` (double et float : `log10` / `log10f` de la bibliothèque C,
+    conversion `(int64_t)` de la cible : `INT64_MIN` hors bornes sur x86) ;
+  - `num_int64`, `num_uint64`, `num_characters`, `itos`, `uitos`, `rtos`, `to_int(const char *)`
+    (comme en C++, `"9223372036854775808"` donne `INT64_MIN` sans erreur : le contrôle ne
+    commence qu'au 20ᵉ chiffre), `built_in_strtod`, `to_float` (4 formes), `is_numeric`,
+    `is_valid_int` / `_hex_number` / `_float`, `pad_decimals` / `pad_zeros`,
+    `split_floats(_mk)`, `hex_encode_buffer`, `md5` ;
+  - `ErrorText` pour `String` (ADR-0026 §5) ;
+  - texte des erreurs : le C++ stringifie `m_retval` après expansion des macros, donc
+    `_to_int` affiche l'`INT64_MAX` des en-têtes de glibc (propre à la plateforme de
+    référence) ;
+  - en attente : `hex_to_int`, `bin_to_int`, `to_int()`, `to_int(wchar_t)`,
+    `to_int(char32_t)`, `split_ints(_mk)`, `hex_decode`, `humanize_size`.
+- **`thirdparty/grisu2`** (ADR-0028, acceptée sous délégation, `6e41f50cb`) : portage Rust en
+  identité stricte, comme `pcg` ; `num_scientific` (double et float), `rtoss`.
+- Oracle : 4 nouveaux goldens (`numbers` : ~770 doubles × 16 nombres de décimales, floats,
+  entiers × 10 bases ; `parse` : 86 chaînes ; `number_errors` ; `scientific` : ~3 800 doubles
+  et 3 300 floats). 67 tests ; mutations : 18/20 et 10/12 détectées, les 4 autres sont
+  équivalentes (dont une vérifiée sur tous les floats positifs et 2·10⁸ doubles).
+- Tests : 525 (défaut), 525 (double), 494 (sans fonctionnalités par défaut), 519 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 36 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. `core/string/ustring` (réservée), étape e, par familles, chacune avec oracle (le vrai
+     `ustring.cpp`), tests, mutations, commit :
+     - casse : `char_lowercase` / `char_uppercase`, `to_lower` / `to_upper`, `capitalize`,
+       `_separate_compound_words`, `to_camel_case` / `to_pascal_case` / `to_snake_case` /
+       `to_kebab_case` ;
+     - comparateurs naturels et de fichiers (`naturalcasecmp_to`…, `NaturalNoCaseComparator`,
+       `FileNoCaseComparator`) ;
+     - chemins (`get_base_dir`, `get_file`, `get_extension`, `path_join`, `simplify_path`…) ;
+     - échappements et identifiants (`c_escape`, `json_escape`, `xml_*`,
+       `is_valid_*_identifier`, `validate_*`…) ;
+     chaque fonction qui peut atteindre `print_unicode_error` ou une autre unité ultérieure
+     en `@godot-wait` (ADR-0019), sauf justification ADR-0027 au site d'appel ;
+  2. proposer à l'utilisateur de lancer le pilote de l'ADR-0008 (modèle objet) : il retient
+     Variant, donc `utf8()`, `vformat`, `format`, `sprintf`… ;
+  3. ensuite : `core/os/thread`, `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4, color}`, `core/version`,
+     `core/input/default_controller_mappings`.
+  Note (ADR-0019) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/math/vector2`,
+  `core/math/vector2i`, `core/string/print_string`, `core/templates/cowdata`,
+  `core/templates/vector`, `core/templates/local_vector`. Quand une unité attendue devient
+  `ported`, `next` et `check` signalent la reprise : porter alors le symbole et retirer le
+  marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
