@@ -11,8 +11,8 @@
 
 | status | units | LOC |
 |---|---:|---:|
-| todo | 2617 | 1,444,268 |
-| claimed | 0 | 0 |
+| todo | 2615 | 1,443,529 |
+| claimed | 2 | 739 |
 | in_progress | 5 | 8,226 |
 | ported | 0 | 0 |
 | verified | 36 | 14,685 |
@@ -37,6 +37,8 @@
 | `core/error/error_macros` | in_progress |  | 4 | 0 | waiting for core/config/project_settings, core/object/object, core/object/script_language, core/os/os, core/string/print_string, core/string/ustring |
 | `core/math/math_funcs` | in_progress |  | 1 | 0 | waiting for core/math/random_pcg |
 | `core/math/random_pcg` | in_progress |  | 2 | 0 | waiting for core/os/os, core/string/ustring, core/templates/vector, core/variant/variant |
+| `core/math/vector2` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/math/vector2i` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/ustring` | in_progress |  | - | - |  |
 
@@ -50,7 +52,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (483 units; first 25 by wave)
+## Ready to start now (481 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -66,10 +68,8 @@
 | 1 | `core/variant/variant_pools` | 148 | 0 |
 | 1 | `core/os/thread` | 263 | 0 |
 | 1 | `core/string/print_string` | 411 | 0 |
-| 1 | `core/math/vector2i` | 270 | 1 |
 | 1 | `core/math/vector3i` | 362 | 1 |
 | 1 | `core/math/vector4i` | 399 | 1 |
-| 1 | `core/math/vector2` | 469 | 1 |
 | 1 | `core/math/vector4` | 470 | 1 |
 | 1 | `core/math/color` | 992 | 1 |
 | 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
@@ -79,6 +79,8 @@
 | 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
 | 0 | `servers/rendering/rendering_shader_library` | 48 | 0 |
 | 0 | `servers/audio/audio_server_enums` | 50 | 0 |
+| 0 | `servers/rendering/renderer_rd/storage_rd/forward_id_storage` | 55 | 0 |
+| 0 | `servers/navigation_2d/navigation_constants_2d` | 69 | 0 |
 
 ## Progress by layer and wave
 

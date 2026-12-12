@@ -1,0 +1,4 @@
+unit = "core/math/vector2i"
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-12T07:04:19+00:00"
+note = "Types mathématiques (cycle vector2/vector2i), conversions en String en attente d'ustring (ADR-0019)."
