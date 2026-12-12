@@ -17,6 +17,7 @@ only uses the Python standard library (plus clang for `symbols`).
   python3 port/tools/port.py verify <unit>    # run the parity tests, write evidence
   python3 port/tools/port.py check            # consistency gate (CI, hooks); exit 1 on violation
   python3 port/tools/port.py statusline       # one-line progress (Claude Code status line)
+  python3 port/tools/port.py impact <rev>     # what a newer C++ commit (fetched locally) changes for the port
 
 Unit status is never written by hand. It is DERIVED:
   todo         nothing exists
@@ -1750,6 +1751,75 @@ def cmd_check(args):
 
 # --------------------------------------------------------------------------- main
 
+def cmd_impact(args):
+    """Impact of moving the C++ reference to `args.rev` (a commit already in the local git,
+    e.g. a fetched `upstream/master` or tag): changed files mapped to units, by status.
+    Needs no network: fetch the official repository first (ADR-0001, ADR-0023)."""
+    import subprocess
+    import tomllib
+
+    base = args.base or tomllib.loads(read_text(PORT / "reference.toml"))["godot_commit"]
+
+    def git(*a):
+        r = subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"git {' '.join(a)} failed: {r.stderr.strip()}")
+        return r.stdout
+
+    target = git("rev-parse", args.rev).strip()
+    if subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", base, target]).returncode != 0:
+        print(f"warning: the reference {base[:12]} is not an ancestor of {target[:12]}")
+    merges = git("log", "--first-parent", "--format=%h %cs %s", f"{base}..{target}").splitlines()
+    rows = []
+    for line in git("diff", "--name-status", base, target).splitlines():
+        parts = line.split("\t")
+        rows.append((parts[0], parts[1:]))
+    units = load_json(INV / "units.json")
+    file2unit = {f: u for u, d in units.items() for f in d.get("files", [])}
+    tests = {t["file"]: t["units"] for t in load_json(INV / "tests_cpp.json", [])}
+    state, _, _ = derive(units)
+    touched = defaultdict(list)
+    unmapped = []
+    by_top = Counter()
+    for status, paths in rows:
+        hits = []
+        for path in paths:
+            by_top[path.split("/")[0]] += 1
+            if path in file2unit:
+                hits.append(file2unit[path])
+            for tu in tests.get(path, []):
+                hits.append(tu)
+        if hits:
+            for u in sorted(set(hits)):
+                touched[u].append(f"{status} {' -> '.join(paths)}")
+        else:
+            unmapped.append(f"{status} {' -> '.join(paths)}")
+    print(f"reference {base[:12]} -> {target[:12]}: {len(merges)} first-parent commits, {len(rows)} files changed")
+    if any("version.py" in p for _, ps in rows for p in ps):
+        print(git("diff", base, target, "--", "version.py").strip() or "version.py changed")
+    print("files by top folder:", ", ".join(f"{k} {v}" for k, v in by_top.most_common()))
+    order = ["verified", "ported", "in_progress", "claimed", "todo"]
+    for st in order:
+        us = sorted(u for u in touched if state.get(u, {}).get("status", "todo") == st)
+        what = {"verified": "must be re-verified (evidence) after the move",
+                "ported": "must be reviewed and verified",
+                "in_progress": "the work in progress must follow the change",
+                "claimed": "warn the claimer",
+                "todo": "nothing to redo (port the new C++)"}[st]
+        print(f"\n{st} units touched: {len(us)} ({what})")
+        if st != "todo" or args.all:
+            for u in us:
+                print(f"  {u}")
+                for f in touched[u]:
+                    print(f"      {f}")
+        elif us:
+            core = [u for u in us if u.startswith("core/")]
+            print("  core:", ", ".join(core) if core else "none")
+    print(f"\nfiles outside the inventory (new units, docs, tests data, build…): {len(unmapped)}")
+    for f in unmapped if args.all else unmapped[:30]:
+        print(f"  {f}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1786,6 +1856,11 @@ def main():
     p.add_argument("unit")
     p.set_defaults(fn=cmd_verify)
     sub.add_parser("statusline").set_defaults(fn=cmd_statusline)
+    p = sub.add_parser("impact")
+    p.add_argument("rev", help="a newer C++ commit present in the local git (fetch it first)")
+    p.add_argument("--base", help="the reference commit (default: port/reference.toml)")
+    p.add_argument("--all", action="store_true", help="list every touched todo unit and unmapped file")
+    p.set_defaults(fn=cmd_impact)
     p = sub.add_parser("check")
     p.add_argument("--fix", action="store_true", help="regenerate STATUS.md instead of failing on it")
     p.set_defaults(fn=cmd_check)

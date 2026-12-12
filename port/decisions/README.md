@@ -29,3 +29,4 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0020 | Statistiques mémoire (`get_mem_usage`, moniteurs `MEMORY_STATIC*`) : invariants, pas valeurs | Accepté |
 | 0021 | Unités retenues jusqu'à une décision (`port/gates.toml`) | Accepté |
 | 0022 | `thirdparty/misc/pcg` (PCG32) : portage Rust, identité stricte | Accepté |
+| 0023 | Référence C++ : passer de 4.8-rc au tag officiel `4.8-stable` | Proposé |
