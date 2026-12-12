@@ -806,3 +806,66 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 12) — référence `4.8-stable` ; chemin vers `ustring`
+- **Décision de l'utilisateur** (message relayé, 2026-12-12) : ADR-0023 et ADR-0024 acceptées ;
+  continuer le portage en privilégiant les dépendances qui débloquent le plus, notamment
+  `core/string/ustring`.
+- **ADR-0023 exécutée** :
+  - fusion du tag officiel `4.8-stable` (`efe48fc99`, 21 fichiers hors core) et
+    `reference.toml` → `6b1d9928d` ;
+  - `port.py scan` (seuls des comptes de lignes changent) ;
+  - oracle reconstruit (25 min) puis réemballé (`4.8.stable.custom_build.9fbd3603c`).
+    Piège : au redémarrage de session, le hook `prebuilt.py install` a remplacé le binaire
+    neuf par l'ancien (empreinte différente du manifeste). Il a fallu le relier (50 s), puis
+    **`prebuilt.py pack` aussitôt après une reconstruction** ;
+  - 698 goldens régénérés : 0 valeur changée, seule la métadonnée `engine` passe de `4.8.rc`
+    à `4.8.stable` ;
+  - listes de symboles régénérées (mêmes identifiants) ; 36 unités re-vérifiées (257 tests,
+    0 échec) ; `473b6f1c9`.
+- **ADR-0024** : la divergence est documentée à chaque site (accès C++, sa vérification, la
+  panique Rust), avec un test qui affirme le message de la panique. Sites : `vector2`,
+  `vector2i`, `span`, `sort_array` (insertion non gardée avec un comparateur invalide) et
+  `hashfuncs` (tampon de plus de `INT_MAX` octets).
+- `core/string/print_string` **en attente** (`70caf1435`) : tout prend une `String`. Chaque
+  symbole attend les unités qu'appelle son C++ (`ustring`, `os`, `variant`, `color`).
+  `is_printing` est porté ; `_print_func` est déclaré mais défini et utilisé nulle part
+  (n/a, ADR-0013 §2). Cela débloque `cowdata`.
+- `core/templates/cowdata` **porté, en attente** (`d54d3bbac`) :
+  - seuls `reserve` / `reserve_exact` attendent (`WARN_VERBOSE` → `is_print_verbose_enabled()`
+    → `OS::is_stdout_verbose()`) ;
+  - oracle : 3 000 opérations aléatoires sur 4 poignées qui partagent leurs tampons, 600 avec
+    un élément qui journalise son cycle de vie, script fixe, messages d'erreur, pièges
+    `CRASH_BAD_INDEX` ; 9 tests ; 5 mutations sur 6 détectées (la 6e est équivalente) ;
+  - trouvé avec l'oracle : `CowData::refcount()` ne compile pas en C++ dès qu'on l'utilise,
+    donc le moteur ne l'appelle jamais (documenté) ;
+  - nouvelle feature `asan` (`use_asan=yes`, `BUILD_OPTIONS.md`) ;
+  - **ADR-0025 (Proposé)** : les éléments que le C++ laisse non initialisés
+    (`resize<false>`…) sont initialisés en Rust (zéro ou défaut). Elle attend la décision
+    de l'utilisateur.
+- Goulot repéré : `core/os/os` (étape 20) est attendu par `print_string`, `reserve`,
+  `error_macros`, `random_pcg`… Tout ce qui appelle `reserve` (Vector, String) attendra OS.
+- Tests : 412 (défaut), 412 (double), 382 (sans fonctionnalités par défaut), 406 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. **36 unités vérifiées.**
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. décision de l'utilisateur sur l'ADR-0025 (éléments non initialisés → initialisés en
+     Rust) ;
+  2. chemin vers `ustring` (décision de l'utilisateur) : `core/templates/vector` (prête :
+     `cowdata` est en attente), puis `core/string/ustring`. Pour `ustring`, préparer un plan
+     par familles de symboles : beaucoup attendront `os`, `variant`, `translation_server`…
+     (ADR-0019). Après une reconstruction de l'oracle, toujours `prebuilt.py pack` tout de
+     suite ;
+  3. ensuite, la suite de l'étape 4 avec `@godot-wait` : `core/os/thread`,
+     `core/io/delta_encoding`, `core/variant/variant_pools`, les types mathématiques
+     `core/math/{vector3i, vector4i, vector4, color}` (modèle `vector2`), puis `core/version`
+     (générateur `build.rs`, ADR-0011, sur la `version.py` de `4.8-stable`) et
+     `core/input/default_controller_mappings`.
+  Note (ADR-0019) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/math/vector2`,
+  `core/math/vector2i`, `core/string/print_string`, `core/templates/cowdata`. Quand une
+  unité attendue devient `ported`, `next` et `check` signalent la reprise : porter alors le
+  symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
