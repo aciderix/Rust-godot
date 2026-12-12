@@ -745,3 +745,64 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 11) — dépôt officiel ; `vector2` / `vector2i`
+- **Dépôt officiel** (demande de l'utilisateur). Notre référence `3977c58c2` (4.8-rc) est un
+  ancêtre du `master` officiel. Nouvel outil `port.py impact <rev>` (`59a75a700f`) : unités
+  touchées entre la référence et une révision, par statut. Mesures (revérifiées le
+  2026-12-12) :
+  - tag officiel **`4.8-stable`** = `6b1d992` (2026-12-10) : 10 PR, 21 fichiers, aucun dans
+    `core/`, aucune unité portée touchée ; `version.py` passe à `status = "stable"` ;
+  - `master` (`f2547cf`, 2026-12-11) : 4.9-dev, 103 fusions, 211 fichiers. Aucune unité
+    vérifiée ou en cours touchée. 10 unités `todo` du core touchées (`aabb` gagne
+    `distance_to`, `array`, `dictionary`, `image`…), nouveau `core/variant/type_helpers`,
+    tiers `enet`, `r128` 1.6.3, `xatlas` ;
+  - **ADR-0023 (Proposé)** : passer la référence au tag `4.8-stable`, ne pas suivre `master`.
+    Elle attend la décision de l'utilisateur.
+- `core/math/vector2i` et `core/math/vector2` sont portées (`b82e205a8`), **en attente** de
+  `core/string/ustring` (ADR-0019), réservations libérées :
+  - attendent : les deux `operator String()` ; pour `Vector2`, aussi `slide` / `reflect` /
+    `bounce`, dont le message `MATH_CHECKS` affiche la normale avec `operator String()` ;
+    et les TEST_CASE `[Vector2] Operators` et `[Vector2] Plane methods`, dont les autres
+    vérifications tournent déjà dans deux tests non marqués ;
+  - 19 des 21 TEST_CASE C++ portés. Flottants bit à bit en simple et double précision ;
+    `+ - *` entiers qui bouclent (ADR-0016). Les conversions flottant → `int32_t`
+    (`operator Vector2i`, `snapped`, `float * Vector2i`) donnent la valeur mesurée sur la
+    build de référence ;
+  - piège Rust : une méthode inhérente `min(&self)` est masquée par `Ord::min(self)`, car
+    la recherche de méthode essaie d'abord l'appel par valeur (bug trouvé par l'oracle). Les
+    méthodes non mutantes des types `Copy` prennent donc `self` par valeur ;
+  - oracles autonomes en 5 variantes : simple, double, release (sans `DEBUG_ENABLED` :
+    `normalize` n'avertit pas), release_double, dev (`DEV_ASSERT` d'`operator[]`, vérifié
+    dans un processus fils). 166 + 49 goldens ; 4 mutations détectées.
+- **Outil partagé** pour les oracles à longs flux de sortie :
+  `port/oracle/standalone/port_oracle_stream.h` et `gd_parity::stream` (générateur
+  splitmix64, réserves de valeurs limites, n-uplets croisés, jetons hachés), à réutiliser
+  pour les autres types mathématiques.
+- **ADR-0024 (Proposé)** : un accès hors bornes que le C++ ne vérifie pas (UB) devient une
+  panique Rust. La vérification C++ (`DEV_ASSERT`…) est d'abord reproduite à l'identique.
+  L'ADR couvre aussi ce que `span` faisait déjà. Elle attend la décision de l'utilisateur.
+- Tests : 398 (défaut), 398 (double), 368 (sans fonctionnalités par défaut), 395 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. **36 unités vérifiées** (les
+  deux nouvelles sont en attente).
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. décision de l'utilisateur sur l'ADR-0023 (référence `4.8-stable`) et l'ADR-0024. Si
+     l'ADR-0023 est acceptée, l'exécuter d'abord : fusion de `6b1d992`, `reference.toml`,
+     `port.py scan`, oracle reconstruit, goldens régénérés (valeurs identiques, seule la
+     métadonnée `engine` change), re-vérification de toutes les unités. Puis porter
+     `core/version` (générateur `build.rs`, ADR-0011) et
+     `core/input/default_controller_mappings` ;
+  2. suite de l'étape 4 avec `@godot-wait` : `core/os/thread`, `core/string/print_string`,
+     `core/io/delta_encoding`, `core/variant/variant_pools`. Puis les types mathématiques
+     `core/math/{vector3i, vector4i, vector4, color}` sur le modèle de `vector2`
+     (`port_oracle_stream.h` / `gd_parity::stream`, `self` par valeur) ;
+  3. ensuite, décider avec l'utilisateur de l'attaque de `core/string/ustring` (5 677 lignes,
+     encore un simple fichier de départ), qui débloque presque tout le reste du core.
+  Note (ADR-0019) : `core/os/memory`, `core/math/math_funcs`, `core/math/random_pcg`,
+  `core/error/error_macros`, `core/math/vector2` et `core/math/vector2i` sont en attente.
+  Quand une unité attendue devient `ported`, `next` et `check` signalent la reprise :
+  porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
