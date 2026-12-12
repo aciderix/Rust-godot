@@ -1,0 +1,8 @@
+{
+  "unit": "core/variant/variant_deep_duplicate",
+  "case": "values",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"0"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"1364076727"}]},{"t":"Array","v":[{"t":"int","v":"2"},{"t":"int","v":"821347078"}]},{"t":"Array","v":[{"t":"int","v":"3"},{"t":"int","v":"2247144487"}]}]},{"t":"int","v":"4"},{"t":"bool","v":false}]}
+}

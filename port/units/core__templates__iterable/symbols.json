@@ -1,0 +1,37 @@
+{
+ "generated": "2026-12-12T06:32:35+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Iterable",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "Iterable::Iterable<I>(I &&, I &&)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Iterable::Iterable<I>(const I &, const I &)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Iterable::_begin",
+   "kind": "field"
+  },
+  {
+   "id": "Iterable::_end",
+   "kind": "field"
+  },
+  {
+   "id": "Iterable::begin()",
+   "kind": "method"
+  },
+  {
+   "id": "Iterable::end()",
+   "kind": "method"
+  }
+ ],
+ "translation_unit": "scene/main/node.cpp",
+ "unit": "core/templates/iterable"
+}

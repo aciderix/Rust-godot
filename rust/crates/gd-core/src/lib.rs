@@ -16,3 +16,4 @@ pub mod string;
 pub mod templates;
 pub mod thirdparty;
 pub mod typedefs;
+pub mod variant;

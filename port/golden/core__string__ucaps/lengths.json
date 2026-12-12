@@ -1,0 +1,8 @@
+{
+  "unit": "core/string/ucaps",
+  "case": "lengths",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"int","v":"1525"},{"t":"int","v":"1508"}]}
+}

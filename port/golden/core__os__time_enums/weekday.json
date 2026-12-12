@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/time_enums",
+  "case": "weekday",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"0"},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"int","v":"1"},{"t":"int","v":"1364076727"}]},{"t":"Array","v":[{"t":"int","v":"2"},{"t":"int","v":"821347078"}]},{"t":"Array","v":[{"t":"int","v":"3"},{"t":"int","v":"2247144487"}]},{"t":"Array","v":[{"t":"int","v":"4"},{"t":"int","v":"614249093"}]},{"t":"Array","v":[{"t":"int","v":"5"},{"t":"int","v":"3423425485"}]},{"t":"Array","v":[{"t":"int","v":"6"},{"t":"int","v":"1558924552"}]}]},{"t":"int","v":"1"},{"t":"bool","v":false}]}
+}

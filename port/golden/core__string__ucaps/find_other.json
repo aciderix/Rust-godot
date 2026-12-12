@@ -1,0 +1,8 @@
+{
+  "unit": "core/string/ucaps",
+  "case": "find_other",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"int","v":"-1"},{"t":"int","v":"-1"},{"t":"int","v":"-1"}]},{"t":"Array","v":[{"t":"int","v":"-97"},{"t":"int","v":"-97"},{"t":"int","v":"-97"}]},{"t":"Array","v":[{"t":"int","v":"1114111"},{"t":"int","v":"1114111"},{"t":"int","v":"1114111"}]},{"t":"Array","v":[{"t":"int","v":"2147483647"},{"t":"int","v":"2147483647"},{"t":"int","v":"2147483647"}]},{"t":"Array","v":[{"t":"int","v":"-2147483648"},{"t":"int","v":"-2147483648"},{"t":"int","v":"-2147483648"}]}]}
+}

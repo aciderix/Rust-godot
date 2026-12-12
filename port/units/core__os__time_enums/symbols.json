@@ -1,0 +1,93 @@
+{
+ "generated": "2026-12-12T06:32:47+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Month",
+   "kind": "enum"
+  },
+  {
+   "id": "Month::MONTH_APRIL",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_AUGUST",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_DECEMBER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_FEBRUARY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_JANUARY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_JULY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_JUNE",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_MARCH",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_MAY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_NOVEMBER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_OCTOBER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Month::MONTH_SEPTEMBER",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Weekday",
+   "kind": "enum"
+  },
+  {
+   "id": "Weekday::WEEKDAY_FRIDAY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Weekday::WEEKDAY_MONDAY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Weekday::WEEKDAY_SATURDAY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Weekday::WEEKDAY_SUNDAY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Weekday::WEEKDAY_THURSDAY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Weekday::WEEKDAY_TUESDAY",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Weekday::WEEKDAY_WEDNESDAY",
+   "kind": "enumconstant"
+  }
+ ],
+ "translation_unit": "core/os/time.cpp",
+ "unit": "core/os/time_enums"
+}

@@ -1,0 +1,8 @@
+{
+  "unit": "core/os/process_id",
+  "case": "type",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"int","v":"8"},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"int","v":"-9223372036854775808"},{"t":"int","v":"9223372036854775807"}]}
+}

@@ -1,0 +1,13 @@
+{
+ "generated": "2026-12-12T06:32:08+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "ProcessID",
+   "kind": "typedef"
+  }
+ ],
+ "translation_unit": "editor/run/editor_run.cpp",
+ "unit": "core/os/process_id"
+}

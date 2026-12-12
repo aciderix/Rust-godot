@@ -1,0 +1,33 @@
+{
+ "generated": "2026-12-12T06:33:34+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define LTU_LEN",
+   "kind": "macro"
+  },
+  {
+   "id": "#define UTL_LEN",
+   "kind": "macro"
+  },
+  {
+   "id": "_find_lower(int)",
+   "kind": "function"
+  },
+  {
+   "id": "_find_upper(int)",
+   "kind": "function"
+  },
+  {
+   "id": "caps_table",
+   "kind": "var"
+  },
+  {
+   "id": "reverse_caps_table",
+   "kind": "var"
+  }
+ ],
+ "translation_unit": "core/string/ustring.cpp",
+ "unit": "core/string/ucaps"
+}

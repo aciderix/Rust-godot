@@ -2,6 +2,7 @@
 
 pub mod bit_field;
 pub mod hashfuncs;
+pub mod iterable;
 pub mod list;
 pub mod pair;
 pub mod rb_map;
