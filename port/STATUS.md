@@ -41,7 +41,7 @@
 | `core/math/vector2i` | in_progress |  | 1 | 0 | waiting for core/string/ustring |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/print_string` | in_progress |  | 18 | 0 | waiting for core/math/color, core/os/os, core/string/ustring, core/variant/variant |
-| `core/string/ustring` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 383 | 98 |  |
+| `core/string/ustring` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 264 | 91 |  |
 | `core/templates/cowdata` | in_progress |  | 2 | 0 | waiting for core/error/error_macros, core/os/os, core/string/print_string |
 | `core/templates/vector` | in_progress |  | 2 | 2 | waiting for core/error/error_macros, core/math/color, core/math/vector3, core/math/vector4, core/os/os, core/string/print_string, core/string/ustring, core/templates/cowdata, core/variant/variant |
 

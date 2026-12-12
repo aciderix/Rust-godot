@@ -23,11 +23,19 @@ est lu en UTF-16).
    - `const char32_t *` → `&[char32_t]` lu jusqu'au premier `0` ou à la fin de la tranche
      (`strlen` sur une tranche bornée) ;
    - `const wchar_t *` → `&[wchar_t]` (`u32` hors Windows, `u16` sous Windows), avec le
-     même choix UTF-32 / UTF-16 que le C++ (`#ifdef WINDOWS_ENABLED`).
+     même choix UTF-32 / UTF-16 que le C++ (`#ifdef WINDOWS_ENABLED`) ;
+   - (précision du 2026-12-12) un paramètre pointeur que la fonction C++ teste contre
+     `nullptr` devient un `Option<…>` (`None` pour `nullptr`) ; les autres ne peuvent pas être
+     nuls en C++ non plus. Un pointeur suivi d'une longueur (`const char *p_cstr, int p_len`)
+     devient une tranche, sa longueur convertie en `int` comme aux sites d'appel C++ (règle
+     déjà suivie par `hash_djb2_buffer`) ; `char` est `c_char` (signé sur x86, non signé sur
+     ARM, comme en C++).
 4. **Conversions propres à Rust** (ajouts, sans symbole C++) :
-   - `From<&str>` : décode l'UTF-8 (toujours valide en Rust) en `char32_t`. C'est la
-     chaîne que donne `String::utf8()` pour cette entrée. La chaîne ne doit pas contenir de
-     `\0` (le C++ n'en stocke jamais) : sinon panique ;
+   - `From<&str>` : décode l'UTF-8 (toujours valide en Rust) en `char32_t` : les code points
+     du texte, comme un littéral C++ `U"..."`. Un U+FEFF initial est donc gardé (précision du
+     2026-12-12 : `String::utf8()`, lui, saute une marque d'ordre des octets en tête ; pour
+     porter un `String::utf8("\xEF\xBB\xBF…")`, utiliser le port d'`utf8()`). La chaîne ne
+     doit pas contenir de `\0` (le C++ n'en stocke jamais) : sinon panique ;
    - `Display` (UTF-8) et `Debug`, pour les messages Rust et les tests. Un code invalide (que
      le C++ peut stocker, par exemple une demi-paire de substitution) y devient U+FFFD.
      Cela n'a pas d'effet sur le moteur, dont les sorties passent par le port de `utf8()`.

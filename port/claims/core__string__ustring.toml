@@ -1,4 +1,4 @@
 unit = "core/string/ustring"
 by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
 date = "2026-12-12T12:15:34+00:00"
-note = "Décision de l'utilisateur : priorité à ustring. Plan par familles de symboles (journal suite 13) ; beaucoup attendront os, variant, translation_server, crypto_core… (ADR-0019)."
+note = "Décision de l'utilisateur : priorité à ustring. Plan par familles (journal suite 13). Étape b faite (base, oracle autonome qui compile le vrai ustring.cpp, abort() pour les unités non portées). Suite : étape c (recherche, édition). Beaucoup de fonctions attendront variant, print_string, os… (ADR-0019, ADR-0027)."

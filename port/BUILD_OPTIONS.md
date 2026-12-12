@@ -12,6 +12,7 @@ Les valeurs par défaut des features reproduisent la build oracle (`target=edito
 | `target=editor/template_debug` → `DEBUG_ENABLED` | feature `debug-features` (gd-core) | oui | core/math/math_defs (`MATH_CHECKS`) |
 | `dev_build=yes` → `DEV_ENABLED` | feature `dev` (gd-core) | non | — |
 | `use_precise_math_checks=yes` → `PRECISE_MATH_CHECKS` | feature `precise-math-checks` (gd-core) | non | core/math/math_defs (`UNIT_EPSILON`) |
+| `platform=windows` → `WINDOWS_ENABLED` | `cfg(windows)` (cible Rust, pas une feature) | selon la cible | core/string/ustring (`wchar_t` de 16 bits, lu en UTF-16) |
 | `use_asan=yes` → `ASAN_ENABLED` | feature `asan` (gd-core) | non | core/templates/cowdata (`_unref` empoisonne le `CowData` pendant la destruction et saute le contrôle `DEBUG_ENABLED`) ; exige le runtime ASan (`RUSTFLAGS=-Zsanitizer=address`, nightly), donc pas de CI |
 
 CI : toute feature qui change un résultat observable est testée dans les deux états

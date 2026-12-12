@@ -1,0 +1,9 @@
+{
+  "unit": "core/string/ustring",
+  "case": "proxy",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"67"},{"t":"String","v":"847d106e934e87d2"},{"t":"String","v":"11 83 117 103 97 114 32 67 97 110 101 0 117 11 83 117 103 97 114 32 67 97 110 101 0 11 67 117 103 97 114 32 67 97 110 101 0 0 3 81 81 11 67 117 81 97 114 32 67 97 110 101 0 0 4 97 88 99 0 4 99 88 99 0 0 2 errors=0"}]}
+}

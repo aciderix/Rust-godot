@@ -1,0 +1,1093 @@
+//! Parity tests for unit core/string/ustring, step (b): the base of `String`, `CharStringT`,
+//! `CharProxy` and the C string utilities.
+//!
+//! Goldens: port/golden/core__string__ustring/, from the standalone C++ oracle
+//! port/oracle/standalone/core__string__ustring.cpp, which compiles the real ustring.cpp and
+//! which this file mirrors step for step (same inputs, same operations, same output tokens).
+//! The C++ TEST_CASEs of tests/core/string/test_string.cpp are the `cpp_doctest_*` tests,
+//! each after its test marker; those that call a function that waits (ADR-0019) carry a
+//! wait marker instead.
+//!
+//! The oracle ran where `char` is signed (x86_64): the cases whose output depends on it (a
+//! `char` converted to `char32_t` or printed) are compared only where `c_char` is signed,
+//! as the C++ gives other values elsewhere.
+// @godot-unit: core/string/ustring
+
+use core::ffi::{CStr, c_char};
+use gd_core::core_globals::CoreGlobals;
+use gd_core::error::Error;
+use gd_core::error::error_macros::{ErrorHandlerList, ErrorHandlerType, add_error_handler};
+use gd_core::string::ustring::{
+    Char16String, CharString, NoCaseComparator, String, add_cstr_string, char16_t, cstr_chars,
+    str_compare, strlen_char16, strlen_char32, strlen_wchar, strnlen_char16, strnlen_char32,
+    strnlen_wchar, wchar_t,
+};
+use gd_core::templates::span::Span;
+use gd_core::typedefs::{Compare, char32_t, is_zero_constructible};
+use gd_parity::stream::{Out, Rng};
+use gd_parity::{Value, as_bool, as_int, as_list, as_string, golden};
+use std::ffi::CString;
+use std::sync::Mutex;
+
+const UNIT: &str = "core/string/ustring";
+
+// --- errors -------------------------------------------------------------------------------
+
+static ERRORS: Mutex<Vec<(std::thread::ThreadId, std::string::String)>> = Mutex::new(Vec::new());
+
+#[allow(clippy::too_many_arguments)]
+fn handler(
+    _ud: *mut std::ffi::c_void,
+    function: &str,
+    _file: &str,
+    _line: i32,
+    error: &str,
+    message: &str,
+    ed: bool,
+    t: ErrorHandlerType,
+) {
+    let rec = format!("{function}|{error}|{message}|{ed}|{}", t as i64);
+    ERRORS
+        .lock()
+        .unwrap()
+        .push((std::thread::current().id(), rec));
+}
+
+fn install() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        CoreGlobals::print_ready.store(true, std::sync::atomic::Ordering::Relaxed);
+        let h = Box::leak(Box::new(ErrorHandlerList {
+            errfunc: Some(handler),
+            ..Default::default()
+        }));
+        // SAFETY: the handler entry is leaked, so it outlives its registration.
+        unsafe { add_error_handler(h) };
+    });
+}
+
+/// This thread's errors since the last call.
+fn take_errors() -> Vec<std::string::String> {
+    let me = std::thread::current().id();
+    let mut log = ERRORS.lock().unwrap();
+    let (mine, rest): (Vec<_>, Vec<_>) = log.drain(..).partition(|(t, _)| *t == me);
+    *log = rest;
+    mine.into_iter().map(|(_, e)| e).collect()
+}
+
+/// `[function, error, message, editor_notify, type]` records of a golden.
+fn recs_of(v: &Value) -> Vec<std::string::String> {
+    as_list(v)
+        .iter()
+        .map(|c| {
+            let c = as_list(c);
+            format!(
+                "{}|{}|{}|{}|{}",
+                as_string(&c[0]),
+                as_string(&c[1]),
+                as_string(&c[2]),
+                as_bool(&c[3]),
+                as_int(&c[4])
+            )
+        })
+        .collect()
+}
+
+/// Whether `char` is signed here, as in the oracle build (x86_64).
+fn char_is_signed() -> bool {
+    c_char::MIN != 0
+}
+
+// --- inputs (the tables of the oracle) -----------------------------------------------------
+
+/// Code point strings (built with `utf32_unchecked`).
+fn pool() -> Vec<Vec<char32_t>> {
+    vec![
+        vec![],
+        vec![0x61],
+        vec![0x41],
+        vec![0x62],
+        vec![0x61, 0x62],
+        vec![0x61, 0x62, 0x63],
+        vec![0x61, 0x62, 0x64],
+        vec![0x41, 0x42, 0x43],
+        vec![0x61, 0x42, 0x63],
+        vec![0x48, 0x65, 0x6c, 0x6c, 0x6f],
+        vec![0x68, 0x65, 0x6c, 0x6c, 0x6f],
+        vec![0x48, 0x45, 0x4c, 0x4c, 0x4f],
+        vec![0x61, 0x62, 0xe9],
+        vec![0xe9],
+        vec![0xc9],
+        vec![0xff],
+        vec![0x80],
+        vec![0x7f],
+        vec![0x416],
+        vec![0x436],
+        vec![0x4e2d],
+        vec![0x1f600],
+        vec![0xfffd],
+        vec![0xd7ff],
+        vec![0xd800],
+        vec![0xdfff],
+        vec![0xe000],
+        vec![0x10ffff],
+        vec![0x110000],
+        vec![0xffffffff],
+        vec![0x80000000],
+        vec![0x7fffffff],
+        vec![0x61, 0, 0x62],
+        vec![0x61, 0, 0x63],
+        vec![0, 0x61],
+        vec![0x61, 0],
+        vec![
+            0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x6e,
+            0x6f, 0x70,
+        ],
+        vec![0x5f, 0x2e, 0x20, 0x7e],
+        vec![0x7a, 0x5a],
+        vec![0x1e9e],
+        vec![0xdf],
+        vec![0x130],
+        vec![0x131],
+    ]
+}
+
+/// Latin-1 C strings.
+const CPOOL: &[&CStr] = &[
+    c"",
+    c"a",
+    c"A",
+    c"b",
+    c"ab",
+    c"abc",
+    c"abd",
+    c"ABC",
+    c"aBc",
+    c"Hello",
+    c"hello",
+    c"ab\xe9",
+    c"\xe9",
+    c"\xc9",
+    c"\xff",
+    c"\x80",
+    c"\x7f",
+    c"\x01",
+    c"zZ",
+    c"_. ~",
+    c"abcdefghijklmnop",
+];
+
+/// Byte buffers with a length (NULs included).
+const BYTES: &[&[u8]] = &[
+    &[],
+    &[0x61],
+    &[0x61, 0, 0x62],
+    &[0],
+    &[0xff],
+    &[0x80, 0x7f],
+    &[0xe9, 0x61, 0, 0xe9],
+    &[
+        0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64,
+    ],
+];
+
+/// 32-bit C strings (`wchar_t` of this build, and `char32_t`), terminated inside the array.
+const WIDE: &[&[u32]] = &[
+    &[0],
+    &[0x61, 0],
+    &[0x61, 0x62, 0, 0x63, 0],
+    &[0x7fffffff, 0],
+    &[0x80000000, 0xffffffff, 0],
+    &[0x1f600, 0xd800, 0],
+    &[0x48, 0x65, 0x6c, 0x6c, 0x6f, 0],
+];
+
+/// 16-bit C strings, terminated inside the array.
+const C16: &[&[char16_t]] = &[
+    &[0],
+    &[0x61, 0],
+    &[0x61, 0x62, 0x63, 0],
+    &[0xd800, 0xdc00, 0x61, 0],
+    &[0xffff, 0],
+    &[0x78, 0, 0x79, 0],
+    &[0xe9, 0],
+];
+
+/// Random code points (random sequences).
+const ALPHA: &[char32_t] = &[
+    0x61, 0x62, 0x41, 0x42, 0x30, 0x5f, 0xe9, 0xc9, 0xff, 0x416, 0x436, 0x1f600, 0xd800, 0x110000,
+    0xffffffff, 0,
+];
+/// Random bytes of C strings (no NUL).
+const BALPHA: &[u8] = b"abAB0_\xe9\xc9\xff\x80\x01";
+
+fn mk(cp: &[char32_t]) -> String {
+    String::utf32_unchecked(Span::from_slice(cp))
+}
+
+/// A byte buffer as the C++ `const char *` sees it.
+fn chars(b: &[u8]) -> &[c_char] {
+    // SAFETY: `c_char` and `u8` have the same size and alignment.
+    unsafe { core::slice::from_raw_parts(b.as_ptr().cast::<c_char>(), b.len()) }
+}
+
+fn wide(w: &[u32]) -> Vec<wchar_t> {
+    // `wchar_t` is 32-bit outside Windows: the same values.
+    #[allow(clippy::unnecessary_cast)]
+    w.iter().map(|&c| c as wchar_t).collect()
+}
+
+// --- output helpers -----------------------------------------------------------------------
+
+/// `size()`, then every character of the buffer (its terminating 0 included).
+fn put_str(o: &mut Out, s: &String) {
+    o.put(s.size());
+    for i in 0..s.size() as usize {
+        o.put(s.get_data_slice()[i]);
+    }
+}
+
+fn put_cs(o: &mut Out, s: &CharString) {
+    o.put(s.size());
+    for i in 0..s.size() as usize {
+        o.put(s.get_data_slice()[i] as i64);
+    }
+}
+
+fn put_cs16(o: &mut Out, s: &Char16String) {
+    o.put(s.size());
+    for i in 0..s.size() as usize {
+        o.put(s.get_data_slice()[i] as i64);
+    }
+}
+
+fn rc<T>(c: &gd_core::templates::cowdata::CowData<T>) -> u64 {
+    if c.ptr().is_null() { 0 } else { c.refcount() }
+}
+
+// --- cases --------------------------------------------------------------------------------
+
+#[test]
+fn layout_matches_cpp() {
+    let g = golden(UNIT, "layout");
+    let e = as_list(&g["value"]);
+    let got: [i64; 12] = [
+        size_of::<String>() as i64,
+        size_of::<CharString>() as i64,
+        size_of::<Char16String>() as i64,
+        String::npos as i64,
+        String::EMPTY.get_data_slice()[0] as i64,
+        String::_replacement_char as i64,
+        String::EMPTY.is_empty() as i64,
+        String::EMPTY.size() as i64,
+        <String as is_zero_constructible>::VALUE as i64,
+        <CharString as is_zero_constructible>::VALUE as i64,
+        <Char16String as is_zero_constructible>::VALUE as i64,
+        size_of::<wchar_t>() as i64,
+    ];
+    // e[12] is MAX_DECIMALS, compared with the numbers (step d).
+    let exp: Vec<i64> = e[..12]
+        .iter()
+        .map(|v| match v["t"].as_str() {
+            Some("bool") => as_bool(v) as i64,
+            _ => as_int(v),
+        })
+        .collect();
+    assert_eq!(got.to_vec(), exp);
+}
+
+#[test]
+fn base_matches_cpp() {
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    let mut errors = 0;
+    for cp in pool() {
+        o.row(&cp);
+        let s = mk(&cp);
+        let c = &s;
+        o.put(c.size());
+        o.put(c.length());
+        o.put(c.is_empty());
+        o.put(c.hash());
+        o.put(c.hash64());
+        o.put(c.is_valid_string());
+        for i in 0..=c.size() {
+            o.put(c[i]);
+        }
+        o.put(c.get_data_slice()[0]);
+        o.put(c.span().size());
+        for i in -1..=c.length() {
+            o.put(c.unicode_at(i));
+        }
+        let copy = s.clone();
+        o.put(copy == s);
+        o.put(copy.ptr() == s.ptr());
+        errors += take_errors().len();
+    }
+    o.check("base", errors);
+}
+
+#[test]
+fn compare_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    let p = pool();
+    for a in &p {
+        for b in &p {
+            o.row(&(a, b));
+            let sa = mk(a);
+            let sb = mk(b);
+            o.put(sa == sb);
+            o.put(sa != sb);
+            o.put(sa < sb);
+            o.put(sa <= sb);
+            o.put(sa > sb);
+            o.put(sa >= sb);
+            o.put(sa.casecmp_to(&sb));
+            o.put(sa.nocasecmp_to(&sb));
+            o.put(sa == sb.span());
+            o.put(sa.eq_char32(sb.get_data_slice()));
+            o.put(sa.ne_char32(sb.get_data_slice()));
+            o.put(sa.lt_char32(sb.get_data_slice()));
+            o.put(NoCaseComparator.compare(&sa, &sb));
+        }
+    }
+    o.check("compare", 0);
+}
+
+#[test]
+fn compare_cstr_matches_cpp() {
+    if !char_is_signed() {
+        return; // `sa < c` converts the bytes 0x80-0xff of `c` as signed `char`s in the golden
+    }
+    let mut o = Out::new(UNIT);
+    for a in pool() {
+        for &c in CPOOL {
+            o.row(&(&a, c));
+            let sa = mk(&a);
+            o.put(sa == c);
+            o.put(sa != c);
+            o.put(c == sa);
+            o.put(c != sa);
+            o.put(sa.lt_cstr(c));
+        }
+    }
+    o.check("compare_cstr", 0);
+}
+
+#[test]
+fn cstr_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    let p = pool();
+    for (k, &c) in CPOOL.iter().enumerate() {
+        o.row(&c);
+        let s = String::from_cstr(Some(c));
+        put_str(&mut o, &s);
+        let mut t = mk(&p[k % p.len()]);
+        t.assign_cstr(Some(c));
+        put_str(&mut o, &t);
+    }
+    let n = String::from_cstr(None);
+    put_str(&mut o, &n);
+    let mut m = String::from(c"abc");
+    m.assign_cstr(None);
+    put_str(&mut o, &m);
+    o.check("cstr", 0);
+}
+
+#[test]
+fn concat_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    let p = pool();
+    for a in &p {
+        for b in &p {
+            o.row(&(a, b));
+            let sa = mk(a);
+            let sb = mk(b);
+            let r1 = &sa + &sb;
+            put_str(&mut o, &r1);
+            let mut r2 = sa.clone();
+            r2 += &sb;
+            put_str(&mut o, &r2);
+            o.put(r2.ptr() == sb.ptr());
+            put_str(&mut o, &sa);
+        }
+    }
+    for a in &p {
+        for &c in CPOOL {
+            o.row(&(a, c));
+            let sa = mk(a);
+            put_str(&mut o, &(&sa + c));
+            put_str(&mut o, &(c + &sa));
+            let mut r = sa.clone();
+            r += c;
+            put_str(&mut o, &r);
+        }
+        o.row(&(a, "nullptr"));
+        let sa = mk(a);
+        put_str(&mut o, &sa.add_cstr(None));
+        put_str(&mut o, &add_cstr_string(None, &sa));
+        let mut r = sa.clone();
+        r.add_assign_cstr(None);
+        put_str(&mut o, &r);
+    }
+    o.check("concat", 0);
+}
+
+#[test]
+fn hash_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    for &c in CPOOL {
+        o.row(&c);
+        o.put(String::hash_cstr(c));
+        o.put(CharString::from(c).hash());
+    }
+    for &b in BYTES {
+        o.row(&b);
+        o.put(String::hash_cstr_len(chars(b)));
+    }
+    for &w in WIDE {
+        o.row(&w);
+        let ww = wide(w);
+        o.put(String::hash_wchar(&ww));
+        o.put(String::hash_wchar_len(&ww));
+        o.put(String::hash_char32(w));
+        o.put(String::hash_char32_len(w));
+    }
+    o.check("hash", 0);
+}
+
+#[test]
+fn c_strings_match_cpp() {
+    if !char_is_signed() {
+        return; // str_compare converts `char`s 0x80-0xff as signed in the golden
+    }
+    let mut o = Out::new(UNIT);
+    for &a in C16 {
+        o.row(&a);
+        o.put(strlen_char16(a));
+        for clip in 0..6 {
+            o.put(strnlen_char16(a, clip));
+        }
+    }
+    for &w in WIDE {
+        o.row(&w);
+        let ww = wide(w);
+        o.put(strlen_char32(w));
+        o.put(strlen_wchar(&ww));
+        for clip in 0..6 {
+            o.put(strnlen_char32(w, clip));
+            o.put(strnlen_wchar(&ww, clip));
+        }
+    }
+    for &ci in CPOOL {
+        for &cj in CPOOL {
+            o.row(&(ci, cj));
+            o.put(str_compare(cstr_chars(ci), cstr_chars(cj)));
+        }
+    }
+    for &w in WIDE {
+        for &c in CPOOL {
+            o.row(&(w, c));
+            o.put(str_compare(w, cstr_chars(c)));
+            o.put(str_compare(cstr_chars(c), w));
+        }
+        for &a in C16 {
+            o.row(&(w, a));
+            o.put(str_compare(a, w));
+            o.put(str_compare(w, a));
+        }
+        for &v in WIDE {
+            o.row(&(w, v));
+            o.put(str_compare(w, v));
+        }
+    }
+    for &a in C16 {
+        for &b in C16 {
+            o.row(&(a, b));
+            o.put(str_compare(a, b));
+        }
+        for &c in CPOOL {
+            o.row(&(a, c));
+            o.put(str_compare(a, cstr_chars(c)));
+        }
+    }
+    o.check("c_strings", 0);
+}
+
+#[test]
+fn charstring_matches_cpp() {
+    if !char_is_signed() {
+        return; // the characters are printed as signed `char`s in the golden
+    }
+    let mut o = Out::new(UNIT);
+    for &k in CPOOL {
+        o.row(&k);
+        let cs = CharString::from(k);
+        let c = &cs;
+        o.put(c.size());
+        o.put(c.length());
+        o.put(c.is_empty());
+        o.put(c.hash());
+        for i in 0..=c.size() {
+            o.put(c[i] as i64);
+        }
+        o.put(c.get_data_slice()[0] as i64);
+        o.put(c.span().size());
+        let mut t = cs.clone();
+        t += b'x' as c_char;
+        t += 0xe9u8 as c_char;
+        t += 0 as c_char;
+        put_cs(&mut o, &t);
+        put_cs(&mut o, &cs);
+        o.put(t.hash());
+    }
+    for &ci in CPOOL {
+        for &cj in CPOOL {
+            o.row(&(ci, cj));
+            let a = CharString::from(ci);
+            let b = CharString::from(cj);
+            o.put(a == b);
+            o.put(a != b);
+            o.put(a < b);
+        }
+    }
+    let n = CharString::from_cstr(None);
+    put_cs(&mut o, &n);
+    let mut m = CharString::from(c"abc");
+    m.assign_cstr(None);
+    put_cs(&mut o, &m);
+    let mut e = CharString::new();
+    e.assign_cstr(Some(cstr_chars(c"xyz")));
+    put_cs(&mut o, &e);
+    // A string that starts with a NUL character, against the empty string.
+    let mut z = CharString::new();
+    z += 0 as c_char;
+    let empty = CharString::new();
+    put_cs(&mut o, &z);
+    o.put(z < empty);
+    o.put(empty < z);
+    o.put(z == empty);
+    for &a in C16 {
+        o.row(&a);
+        let s = Char16String::from_cstr(Some(a));
+        put_cs16(&mut o, &s);
+        let c = &s;
+        o.put(c[c.size()] as i64);
+        let mut t = s.clone();
+        t += 0x263a;
+        put_cs16(&mut o, &t);
+        for &b in C16 {
+            let u = Char16String::from_cstr(Some(b));
+            o.put(s == u);
+            o.put(s != u);
+            o.put(s < u);
+        }
+    }
+    o.check("charstring", 0);
+}
+
+#[test]
+fn access_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    for cp in pool() {
+        o.row(&cp);
+        let s = mk(&cp);
+        for i in 0..s.length() {
+            let mut t = s.clone();
+            t.remove_at(i);
+            put_str(&mut o, &t);
+            put_str(&mut o, &s);
+        }
+        let mut t = s.clone();
+        if t.length() > 0 {
+            t.set(0, &('Z' as char32_t));
+            o.put(t.get(0));
+        }
+        put_str(&mut o, &t);
+        put_str(&mut o, &s);
+        t.clear();
+        put_str(&mut o, &t);
+    }
+    let mut r = String::new();
+    o.put(r.resize_uninitialized(4) as i64);
+    r.set(0, &('a' as char32_t));
+    r.set(1, &('b' as char32_t));
+    r.set(2, &('c' as char32_t));
+    r.set(3, &0);
+    put_str(&mut o, &r);
+    o.put(r.resize_uninitialized(2) as i64);
+    r.set(1, &0);
+    put_str(&mut o, &r);
+    o.put(r.resize_uninitialized(0) as i64);
+    put_str(&mut o, &r);
+    o.check("access", 0);
+}
+
+#[test]
+fn proxy_matches_cpp() {
+    if !char_is_signed() {
+        return; // the CharString characters are printed as signed `char`s in the golden
+    }
+    let mut o = Out::new(UNIT);
+    let mut a = String::from(c"Kugar Sane");
+    a.proxy(0).set(&('S' as char32_t));
+    a.proxy(6).set(&('C' as char32_t));
+    put_str(&mut o, &a);
+    o.put(a.proxy(1).get());
+    let mut b = a.clone();
+    b.proxy(0).assign(&a.proxy(6));
+    put_str(&mut o, &a);
+    put_str(&mut o, &b);
+    let size = b.size();
+    o.put(b.proxy(size).get());
+    let p3 = b.proxy(3).as_ptr();
+    // SAFETY: both point into the buffer of `b`.
+    o.put(unsafe { p3.offset_from(b.ptr()) } as i64);
+    {
+        let p = b.proxy(2);
+        let q = p.clone();
+        q.set(&('Q' as char32_t));
+        o.put(p.get());
+        p.assign(&q);
+        o.put(q.get());
+    }
+    put_str(&mut o, &b);
+    let mut e = String::new();
+    o.put(e.proxy(0).get());
+    let mut cs = CharString::from(c"abc");
+    cs.proxy(1).set(&(b'X' as c_char));
+    let mut cs2 = cs.clone();
+    cs2.proxy(0).assign(&cs.proxy(2));
+    put_cs(&mut o, &cs);
+    put_cs(&mut o, &cs2);
+    let size = cs.size();
+    o.put(cs.proxy(size).get() as i64);
+    let p2 = cs.proxy(2).as_ptr();
+    // SAFETY: both point into the buffer of `cs`.
+    o.put(unsafe { p2.offset_from(cs.ptr()) } as i64);
+    o.check("proxy", 0);
+}
+
+#[test]
+fn error_messages_match_cpp() {
+    install();
+    take_errors();
+    let g = golden(UNIT, "error_messages");
+    let e = as_list(&g["value"]);
+    let mut s = String::from(c"abc");
+    let r0 = s.unicode_at(-1);
+    let r1 = s.unicode_at(3);
+    let em = String::new();
+    let r2 = em.unicode_at(0);
+    s.remove_at(5);
+    s.set(-1, &('x' as char32_t));
+    let r3 = s.resize_uninitialized(-1);
+    let mut cs = CharString::from(c"abc");
+    cs.set(4, &(b'x' as c_char));
+    let r4 = cs.resize_uninitialized(-2);
+    assert_eq!(
+        [r0 as i64, r1 as i64, r2 as i64, r3 as i64, r4 as i64],
+        [
+            as_int(&e[0]),
+            as_int(&e[1]),
+            as_int(&e[2]),
+            as_int(&e[3]),
+            as_int(&e[4])
+        ]
+    );
+    assert_eq!(take_errors(), recs_of(&e[5]));
+    let _ = Error::Ok;
+}
+
+// --- random sequences on 4 String and 2 CharString handles ------------------------------
+
+fn rnd_string(r: &mut Rng) -> String {
+    let len = (r.next() % 7) as i32;
+    let cp: Vec<char32_t> = (0..len)
+        .map(|_| ALPHA[(r.next() % ALPHA.len() as u64) as usize])
+        .collect();
+    mk(&cp)
+}
+
+fn rnd_cstr(r: &mut Rng) -> CString {
+    let len = (r.next() % 6) as i32;
+    let bytes: Vec<u8> = (0..len)
+        .map(|_| BALPHA[(r.next() % BALPHA.len() as u64) as usize])
+        .collect();
+    CString::new(bytes).unwrap()
+}
+
+fn random_op(
+    o: &mut Out,
+    h: &mut [String; 4],
+    c: &mut [CharString; 2],
+    r: &mut Rng,
+    errors: &mut usize,
+) {
+    let op = (r.next() % 16) as i32;
+    let x = (r.next() % 4) as usize;
+    let y = (r.next() % 4) as usize;
+    o.row(&(op, x, y));
+    o.put(op);
+    match op {
+        0 => h[x] = rnd_string(r),
+        1 => {
+            let cs = rnd_cstr(r);
+            h[x].assign_cstr(Some(&cs));
+        }
+        2 => {
+            let t = h[y].clone();
+            h[x].assign(&t);
+        }
+        3 => {
+            // Through a copy, as in the oracle.
+            let t = h[y].clone();
+            h[x] += &t;
+        }
+        4 => {
+            let res = &h[x] + &h[y];
+            h[x] = res;
+        }
+        5 => {
+            let cs = rnd_cstr(r);
+            h[x] += cs.as_c_str();
+        }
+        6 => {
+            let cs = rnd_cstr(r);
+            let res = add_cstr_string(Some(&cs), &h[y]);
+            h[x] = res;
+        }
+        7 => {
+            let len = h[x].length();
+            if len > 0 {
+                let i = (r.next() % len as u64) as i32;
+                let v = ALPHA[(r.next() % ALPHA.len() as u64) as usize];
+                h[x].set(i, &v);
+            }
+        }
+        8 => {
+            let len = h[x].length();
+            if len > 0 {
+                h[x].remove_at((r.next() % len as u64) as i32);
+            }
+        }
+        9 => {
+            let len = h[x].length();
+            if len > 0 {
+                let i = (r.next() % len as u64) as i32;
+                let j = if h[y].length() > 0 {
+                    (r.next() % h[y].length() as u64) as i32
+                } else {
+                    h[y].size()
+                };
+                let v = h[y].proxy(j).get();
+                h[x].proxy(i).set(&v);
+            }
+        }
+        10 => h[x].clear(),
+        11 => {
+            o.put(h[x] == h[y]);
+            o.put(h[x] < h[y]);
+            o.put(h[x].casecmp_to(&h[y]));
+            o.put(h[x].nocasecmp_to(&h[y]));
+        }
+        12 => {
+            let cs = rnd_cstr(r);
+            o.put(h[x] == cs.as_c_str());
+            o.put(h[x].lt_cstr(&cs));
+        }
+        13 => {
+            let cs = rnd_cstr(r);
+            c[x % 2].assign_cstr(Some(cstr_chars(&cs)));
+        }
+        14 => {
+            let b = BALPHA[(r.next() % BALPHA.len() as u64) as usize];
+            c[x % 2] += b as c_char;
+        }
+        15 => {
+            let t = c[y % 2].clone();
+            c[x % 2].assign(&t);
+            drop(t);
+            o.put(c[0] == c[1]);
+            o.put(c[0] < c[1]);
+        }
+        _ => unreachable!(),
+    }
+    for s in h.iter() {
+        put_str(o, s);
+        o.put(s.hash());
+        o.put(rc(s._cowdata()));
+        o.put(s._cowdata().capacity());
+    }
+    for s in c.iter() {
+        put_cs(o, s);
+        o.put(rc(s._cowdata()));
+    }
+    *errors += take_errors().len();
+    o.put(*errors as i64);
+}
+
+#[test]
+fn random_matches_cpp() {
+    if !char_is_signed() {
+        return; // CharString characters are printed as signed `char`s in the golden
+    }
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    let mut errors = 0;
+    {
+        let mut h: [String; 4] = Default::default();
+        let mut c: [CharString; 2] = Default::default();
+        let mut r = Rng(1203);
+        for _ in 0..3000 {
+            random_op(&mut o, &mut h, &mut c, &mut r, &mut errors);
+        }
+    }
+    o.check("random", errors);
+}
+
+// --- C++ TEST_CASEs (tests/core/string/test_string.cpp) ----------------------------------
+
+/// `u32scmp` of test_string.cpp: `*l - *r` at the first difference or NUL.
+fn u32scmp(l: &[char32_t], r: &[char32_t]) -> i64 {
+    let mut i = 0;
+    loop {
+        let (a, b) = (
+            l.get(i).copied().unwrap_or(0),
+            r.get(i).copied().unwrap_or(0),
+        );
+        if !(a == b && a != 0 && b != 0) {
+            return a as i64 - b as i64;
+        }
+        i += 1;
+    }
+}
+
+fn u32(text: &str) -> Vec<char32_t> {
+    let mut v: Vec<char32_t> = text.chars().map(|c| c as char32_t).collect();
+    v.push(0);
+    v
+}
+
+// @godot-test: [String] Assign Latin-1 char string
+#[test]
+fn cpp_doctest_assign_latin1_char_string() {
+    let s = String::from(c"Hello");
+    assert!(u32scmp(s.get_data_slice(), &u32("Hello")) == 0);
+}
+
+// @godot-test: [String] Assign from Latin-1 char string (operator=)
+#[test]
+fn cpp_doctest_assign_from_latin1_char_string_operator_eq() {
+    let s = String::from(c"Dolly");
+    let t = &s;
+    assert!(u32scmp(t.get_data_slice(), &u32("Dolly")) == 0);
+}
+
+// @godot-wait: [String] Assign from Latin-1 char string (copycon) -- core/variant/variant, core/string/print_string : String::latin1(Span("Sheep", 3)), whose span may hold a NUL character
+// @godot-wait: [String] Assign from wchar_t string (operator=) -- core/variant/variant, core/string/print_string : String(const wchar_t *)
+// @godot-wait: [String] Assign from wchar_t string (copycon) -- core/variant/variant, core/string/print_string : String(const wchar_t *)
+// @godot-wait: [String] Assign from char32_t string (operator=) -- core/variant/variant, core/string/print_string : String(const char32_t *)
+// @godot-wait: [String] Assign from char32_t string (copycon) -- core/variant/variant, core/string/print_string : String(const char32_t *)
+// @godot-wait: [String] Comparisons (equal) -- core/variant/variant, core/string/print_string : s == L"Test Compare" (the wchar_t operator==)
+// @godot-wait: [String] Comparisons (not equal) -- core/variant/variant, core/string/print_string : s != L"Coconut" (the wchar_t operator!=)
+// @godot-wait: [String] Comparisons (operator <) -- core/variant/variant, core/string/print_string : s < L"Amber" (the wchar_t operator<)
+// @godot-wait: [String] Concatenation -- core/variant/variant, core/string/print_string : s += ' ' and s + U"Nice" (the char32_t operators)
+
+// @godot-test: [String] Testing size and length of string
+#[test]
+fn cpp_doctest_size_and_length() {
+    // todo: expand this test to do more tests on size() as it is complicated under the hood.
+    assert!(String::from(c"Mellon").size() == 7);
+    assert!(String::from(c"Mellon1").size() == 8);
+
+    // length works fine and is easier to test
+    assert!(String::from(c"Mellon").length() == 6);
+    assert!(String::from(c"Mellon1").length() == 7);
+    assert!(String::from(c"Mellon2").length() == 7);
+    assert!(String::from(c"Mellon3").length() == 7);
+}
+
+// @godot-test: [String] Testing for empty string
+#[test]
+fn cpp_doctest_empty_string() {
+    assert!(!String::from(c"Mellon").is_empty());
+    // do this more than once, to check for string corruption
+    assert!(String::from(c"").is_empty());
+    assert!(String::from(c"").is_empty());
+    assert!(String::from(c"").is_empty());
+}
+
+// @godot-test: [String] Operator []
+#[test]
+fn cpp_doctest_operator_index() {
+    let mut a = String::from(c"Kugar Sane");
+    a.proxy(0).set(&('S' as char32_t));
+    a.proxy(6).set(&('C' as char32_t));
+    assert!(a == c"Sugar Cane");
+    assert!(a.proxy(1).get() == 'u' as char32_t);
+    assert!(a.unicode_at(1) == 'u' as char32_t);
+}
+
+// @godot-test: [String] Case compare function test
+#[test]
+fn cpp_doctest_case_compare() {
+    let a = String::from(c"MoMoNgA");
+
+    assert!(a.casecmp_to(&String::from(c"momonga")) != 0);
+    assert!(a.nocasecmp_to(&String::from(c"momonga")) == 0);
+}
+
+// @godot-test: [String] hash
+#[test]
+fn cpp_doctest_hash() {
+    let a = String::from(c"Test");
+    let b = String::from(c"Test");
+    let c = String::from(c"West");
+    assert!(a.hash() == b.hash());
+    assert!(a.hash() != c.hash());
+
+    assert!(a.hash64() == b.hash64());
+    assert!(a.hash64() != c.hash64());
+}
+
+// --- Rust-only behavior ----------------------------------------------------------------------
+
+/// ADR-0026 §4: `From<&str>` holds the code points of the text (a leading U+FEFF is kept, as in
+/// a C++ `U"..."` literal); `Display` writes them back as UTF-8, U+FFFD for an invalid one.
+#[test]
+fn from_str_and_display() {
+    let s = String::from("h\u{e9}llo \u{1f600} \u{feff}x");
+    assert_eq!(
+        s.span().as_slice(),
+        &[
+            0x68, 0xe9, 0x6c, 0x6c, 0x6f, 0x20, 0x1f600, 0x20, 0xfeff, 0x78
+        ]
+    );
+    assert_eq!(s.to_string(), "h\u{e9}llo \u{1f600} \u{feff}x");
+    assert_eq!(
+        format!("{s:?}"),
+        format!("{:?}", "h\u{e9}llo \u{1f600} \u{feff}x")
+    );
+    let bom = String::from("\u{feff}");
+    assert_eq!(bom.length(), 1);
+    let bad = mk(&[0x61, 0xd800, 0x110000, 0x62]);
+    assert_eq!(bad.to_string(), "a\u{fffd}\u{fffd}b");
+    assert!(String::from("").is_empty());
+    assert_eq!(String::from("").size(), 0);
+}
+
+#[test]
+#[should_panic(expected = "a String cannot hold a NUL character")]
+fn from_str_with_nul_panics() {
+    let _ = String::from("a\0b");
+}
+
+/// ADR-0026 §3: a C string slice without a terminating `0` ends at the end of the slice, and
+/// so does a buffer whose terminating `0` a caller overwrote (the C++ reads past it).
+#[test]
+fn bounded_c_strings() {
+    assert_eq!(strlen_char32(&[0x61, 0x62]), 2);
+    assert_eq!(strnlen_char16(&[0x61, 0x62], 5), 2);
+    assert_eq!(
+        str_compare::<char32_t, char32_t>(&[0x61], &[0x61, 0x62]),
+        -0x62
+    );
+    assert_eq!(
+        String::hash_char32(&[0x61]),
+        String::hash_char32(&[0x61, 0])
+    );
+    let s = String::from(c"ab");
+    assert!(s.eq_char32(&[0x61, 0x62]));
+    assert!(!s.lt_char32(&[0x61, 0x62]));
+    let cs = CharString::from_cstr(Some(&[b'a' as c_char, b'b' as c_char]));
+    assert_eq!(cs.size(), 3);
+    assert_eq!(cs.get_data_slice(), &[b'a' as c_char, b'b' as c_char, 0]);
+
+    let mut t = String::from(c"ab");
+    t.set(2, &(b'c' as char32_t));
+    assert_eq!(t.hash(), String::from(c"abc").hash());
+    let mut u = CharString::from(c"ab");
+    u.set(2, &(b'c' as c_char));
+    assert_eq!(u.hash(), CharString::from(c"abc").hash());
+}
+
+// --- ADR-0024: a write after a failed resize ------------------------------------------------
+
+const CHILD_ENV: &str = "GD_USTRING_CHILD";
+
+/// Lowers this process's address space limit to its current size plus `headroom` bytes, so
+/// that a larger allocation fails (malloc returns null, as when memory is exhausted).
+#[cfg(target_os = "linux")]
+fn limit_address_space(headroom: u64) {
+    let status = std::fs::read_to_string("/proc/self/status").unwrap();
+    let vm_kb: u64 = status
+        .lines()
+        .find(|l| l.starts_with("VmSize:"))
+        .unwrap()
+        .split_whitespace()
+        .nth(1)
+        .unwrap()
+        .parse()
+        .unwrap();
+    let limit = vm_kb * 1024 + headroom;
+    unsafe extern "C" {
+        fn setrlimit(resource: i32, rlim: *const [u64; 2]) -> i32;
+    }
+    const RLIMIT_AS: i32 = 9;
+    // SAFETY: `struct rlimit { rlim_t rlim_cur, rlim_max; }` with a 64-bit `rlim_t`.
+    let r = unsafe { setrlimit(RLIMIT_AS, &[limit, limit]) };
+    assert_eq!(r, 0, "setrlimit");
+}
+
+/// Child side of `write_after_failed_resize_panics` (a no-op test in the normal run).
+#[cfg(target_os = "linux")]
+#[test]
+fn child_write_after_failed_resize() {
+    if std::env::var_os(CHILD_ENV).is_none() {
+        return;
+    }
+    install();
+    let big = CString::new(vec![b'a'; 64 << 20]).unwrap();
+    limit_address_space(64 << 20);
+    // `String(const char *)` needs 4 bytes per character: 256 MiB, more than the limit.
+    let _s = String::from_cstr(Some(&big));
+    println!("RETURNED");
+}
+
+/// ADR-0024 (module notes of ustring.rs): when `resize_uninitialized` fails, which only an
+/// allocation failure does (CowData reports it first), the C++ still writes the characters
+/// (here through the null `ptrw()` of an empty string: undefined behavior); the Rust writes
+/// through a bounds-checked slice and panics.
+#[cfg(target_os = "linux")]
+#[test]
+fn write_after_failed_resize_panics() {
+    let out = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "child_write_after_failed_resize",
+            "--nocapture",
+            "--test-threads=1",
+        ])
+        .env(CHILD_ENV, "1")
+        .output()
+        .unwrap();
+    let stdout = std::string::String::from_utf8_lossy(&out.stdout);
+    let stderr = std::string::String::from_utf8_lossy(&out.stderr);
+    assert!(
+        !stdout.contains("RETURNED"),
+        "must not return:\n{stdout}\n{stderr}"
+    );
+    // Memory then CowData report the allocation failure, then the write panics.
+    let at = |text: &str| {
+        stderr
+            .find(text)
+            .unwrap_or_else(|| panic!("missing {text:?} in:\n{stderr}"))
+    };
+    let memory = at("ERROR: Parameter \"mem\" is null.\n   at: alloc_static (");
+    let cowdata = at("ERROR: Parameter \"mem_new\" is null.\n   at: _alloc_exact (");
+    let panic = at("index out of bounds: the len is 0 but the index is 67108864");
+    assert!(memory < cowdata && cowdata < panic, "order:\n{stderr}");
+}

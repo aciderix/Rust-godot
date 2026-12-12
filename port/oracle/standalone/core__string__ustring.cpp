@@ -1,0 +1,731 @@
+// Standalone C++ oracle for core/string/ustring, step (b): the base. Strings from Latin-1 C
+// strings and from code points, size and access, comparisons (with String, Span, char and
+// char32_t C strings), concatenation, hashing, CharStringT, CharProxy, strlen / strnlen /
+// str_compare, error messages, and random sequences on handles that share buffers.
+// Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
+//
+// The real core/string/ustring.cpp is compiled into the program, with memory.cpp. What it
+// references from units that are not ported yet (Variant, StringName, TranslationServer,
+// RefCounted, Object, print_error) is defined below as abort(): the cases never reach those
+// paths, which wait in the port (ADR-0019). -ffunction-sections -Wl,--gc-sections drops
+// the code that is not used. Engine errors are recorded. Strings holding any code point
+// (surrogates, values above 0x10ffff, interior NULs) are built with utf32_unchecked. No case
+// reads a character that resize_uninitialized leaves uninitialized (ADR-0025).
+// The `char` of this build is signed (x86_64): the conversions of `char` to `char32_t` in
+// str_compare sign-extend the bytes 0x80-0xff.
+// Mirrored by rust/crates/gd-core/tests/core__string__ustring.rs.
+// oracle: defines -fno-access-control -ffunction-sections -Wl,--gc-sections
+
+#include "port_oracle_stream.h"
+
+#include "core/os/memory.cpp"
+#include "core/string/ustring.cpp"
+
+#include "core/object/ref_counted.h"
+#include "core/string/translation_server.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+using namespace PortOracleStream;
+
+static const char *U = "core/string/ustring";
+
+// --- engine errors ------------------------------------------------------------------------
+
+// [function, error, message, editor_notify, type] of every engine error.
+static std::vector<Val> calls;
+
+void _err_print_error(const char *p_function, const char *, int, const char *p_error, bool p_editor_notify, ErrorHandlerType p_type) {
+	error_count++;
+	calls.push_back(enc_list({ enc_string(p_function), enc_string(p_error), enc_string(""), enc_bool(p_editor_notify), enc_int(p_type) }));
+}
+void _err_print_error(const char *p_function, const char *, int, const char *p_error, const char *p_message, bool p_editor_notify, ErrorHandlerType p_type) {
+	error_count++;
+	calls.push_back(enc_list({ enc_string(p_function), enc_string(p_error), enc_string(p_message), enc_bool(p_editor_notify), enc_int(p_type) }));
+}
+void _err_print_error(const char *p_function, const char *p_file, int p_line, const char *p_error, const String &p_message, bool p_editor_notify, ErrorHandlerType p_type) {
+	_err_print_error(p_function, p_file, p_line, p_error, p_message.utf8().get_data(), p_editor_notify, p_type);
+}
+// The text of core/error/error_macros.cpp.
+void _err_print_index_error(const char *p_function, const char *p_file, int p_line, int64_t p_index, int64_t p_size, const char *p_index_str, const char *p_size_str, const char *p_message, bool p_editor_notify, bool p_fatal) {
+	std::string err = std::string(p_fatal ? "FATAL: " : "") + "Index " + p_index_str + " = " + std::to_string(p_index) + " is out of bounds (" + p_size_str + " = " + std::to_string(p_size) + ").";
+	_err_print_error(p_function, p_file, p_line, err.c_str(), p_message, p_editor_notify, ERR_HANDLER_ERROR);
+}
+void _err_flush_stdout() {}
+
+static Val take_calls() {
+	Val v = enc_list(calls);
+	calls.clear();
+	error_count = 0;
+	return v;
+}
+
+// --- code of units that are not ported: never reached by the cases ------------------------
+
+void print_error(const String &) { abort(); }
+void StringName::unref() { abort(); }
+StringName::StringName(const String &, bool) { abort(); }
+void Variant::_clear_internal() { abort(); }
+Variant::operator int() const { abort(); }
+Variant::operator String() const { abort(); }
+Variant::operator int64_t() const { abort(); }
+Variant::operator double() const { abort(); }
+Variant::operator char32_t() const { abort(); }
+Variant::operator Vector4() const { abort(); }
+Variant::Variant(uint32_t) { abort(); }
+Variant::Variant(const String &) { abort(); }
+bool predelete_handler(Object *) { abort(); }
+bool RefCounted::reference() { abort(); }
+bool RefCounted::unreference() { abort(); }
+StringName TranslationServer::translate(const StringName &, const StringName &) const { abort(); }
+StringName TranslationDomain::translate(const StringName &, const StringName &) const { abort(); }
+
+// --- inputs (the Rust test holds the same tables) -----------------------------------------
+
+// Code point strings (built with utf32_unchecked).
+static const std::vector<std::vector<char32_t>> POOL = {
+	{},
+	{ 0x61 },
+	{ 0x41 },
+	{ 0x62 },
+	{ 0x61, 0x62 },
+	{ 0x61, 0x62, 0x63 },
+	{ 0x61, 0x62, 0x64 },
+	{ 0x41, 0x42, 0x43 },
+	{ 0x61, 0x42, 0x63 },
+	{ 0x48, 0x65, 0x6c, 0x6c, 0x6f },
+	{ 0x68, 0x65, 0x6c, 0x6c, 0x6f },
+	{ 0x48, 0x45, 0x4c, 0x4c, 0x4f },
+	{ 0x61, 0x62, 0xe9 },
+	{ 0xe9 },
+	{ 0xc9 },
+	{ 0xff },
+	{ 0x80 },
+	{ 0x7f },
+	{ 0x416 },
+	{ 0x436 },
+	{ 0x4e2d },
+	{ 0x1f600 },
+	{ 0xfffd },
+	{ 0xd7ff },
+	{ 0xd800 },
+	{ 0xdfff },
+	{ 0xe000 },
+	{ 0x10ffff },
+	{ 0x110000 },
+	{ 0xffffffff },
+	{ 0x80000000 },
+	{ 0x7fffffff },
+	{ 0x61, 0, 0x62 },
+	{ 0x61, 0, 0x63 },
+	{ 0, 0x61 },
+	{ 0x61, 0 },
+	{ 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x6e, 0x6f, 0x70 },
+	{ 0x5f, 0x2e, 0x20, 0x7e },
+	{ 0x7a, 0x5a },
+	{ 0x1e9e },
+	{ 0xdf },
+	{ 0x130 },
+	{ 0x131 },
+};
+
+// Latin-1 C strings.
+static const char *const CPOOL[] = {
+	"",
+	"a",
+	"A",
+	"b",
+	"ab",
+	"abc",
+	"abd",
+	"ABC",
+	"aBc",
+	"Hello",
+	"hello",
+	"ab\xe9",
+	"\xe9",
+	"\xc9",
+	"\xff",
+	"\x80",
+	"\x7f",
+	"\x01",
+	"zZ",
+	"_. ~",
+	"abcdefghijklmnop",
+};
+static const int NCPOOL = sizeof(CPOOL) / sizeof(CPOOL[0]);
+
+// Byte buffers with a length (NULs included).
+static const std::vector<std::vector<uint8_t>> BYTES = {
+	{},
+	{ 0x61 },
+	{ 0x61, 0, 0x62 },
+	{ 0 },
+	{ 0xff },
+	{ 0x80, 0x7f },
+	{ 0xe9, 0x61, 0, 0xe9 },
+	{ 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64 },
+};
+
+// 32-bit C strings (wchar_t of this build, and char32_t), terminated inside the array.
+static const std::vector<std::vector<uint32_t>> WIDE = {
+	{ 0 },
+	{ 0x61, 0 },
+	{ 0x61, 0x62, 0, 0x63, 0 },
+	{ 0x7fffffff, 0 },
+	{ 0x80000000, 0xffffffff, 0 },
+	{ 0x1f600, 0xd800, 0 },
+	{ 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0 },
+};
+
+// 16-bit C strings, terminated inside the array.
+static const std::vector<std::vector<char16_t>> C16 = {
+	{ 0 },
+	{ 0x61, 0 },
+	{ 0x61, 0x62, 0x63, 0 },
+	{ 0xd800, 0xdc00, 0x61, 0 },
+	{ 0xffff, 0 },
+	{ 0x78, 0, 0x79, 0 },
+	{ 0xe9, 0 },
+};
+
+// Random code points (random sequences).
+static const char32_t ALPHA[] = { 0x61, 0x62, 0x41, 0x42, 0x30, 0x5f, 0xe9, 0xc9, 0xff, 0x416, 0x436, 0x1f600, 0xd800, 0x110000, 0xffffffff, 0 };
+// Random bytes of C strings (no NUL).
+static const char BALPHA[] = { 'a', 'b', 'A', 'B', '0', '_', '\xe9', '\xc9', '\xff', '\x80', '\x01' };
+
+// Typed copies of a WIDE entry (no access through a pointer of another type).
+static std::vector<wchar_t> as_wchar(const std::vector<uint32_t> &p_w) {
+	return std::vector<wchar_t>(p_w.begin(), p_w.end());
+}
+static std::vector<char32_t> as_char32(const std::vector<uint32_t> &p_w) {
+	return std::vector<char32_t>(p_w.begin(), p_w.end());
+}
+
+static String mk(const std::vector<char32_t> &p_cp) {
+	return String::utf32_unchecked(Span<char32_t>(p_cp.data(), p_cp.size()));
+}
+
+// --- output helpers -----------------------------------------------------------------------
+
+// size(), then every character of the buffer (its terminating 0 included).
+static void put_str(Out &o, const String &p_s) {
+	o.i(p_s.size());
+	for (int i = 0; i < p_s.size(); i++) {
+		o.u(p_s.ptr()[i]);
+	}
+}
+template <typename T>
+static void put_cs(Out &o, const CharStringT<T> &p_s) {
+	o.i(p_s.size());
+	for (int i = 0; i < p_s.size(); i++) {
+		o.i(p_s.ptr()[i]);
+	}
+}
+
+// --- cases --------------------------------------------------------------------------------
+
+static Val layout() {
+	return enc_list({
+			enc_uint(sizeof(String)),
+			enc_uint(sizeof(CharString)),
+			enc_uint(sizeof(Char16String)),
+			enc_int(String::npos),
+			enc_uint(String::_null),
+			enc_uint(String::_replacement_char),
+			enc_bool(String::EMPTY.is_empty()),
+			enc_int(String::EMPTY.size()),
+			enc_bool(is_zero_constructible_v<String>),
+			enc_bool(is_zero_constructible_v<CharString>),
+			enc_bool(is_zero_constructible_v<Char16String>),
+			enc_uint(sizeof(wchar_t)),
+			enc_int(MAX_DECIMALS),
+	});
+}
+
+static void case_base() {
+	Out o(U);
+	for (const std::vector<char32_t> &cp : POOL) {
+		String s = mk(cp);
+		const String &c = s;
+		o.i(c.size());
+		o.i(c.length());
+		o.b(c.is_empty());
+		o.u(c.hash());
+		o.u(c.hash64());
+		o.b(c.is_valid_string());
+		for (int i = 0; i <= c.size(); i++) {
+			o.u(c[i]);
+		}
+		o.u(c.get_data()[0]);
+		o.u(c.span().size());
+		for (int i = -1; i <= c.length(); i++) {
+			o.u(c.unicode_at(i));
+		}
+		String copy = s;
+		o.b(copy == s);
+		o.b(copy.ptr() == s.ptr());
+	}
+	o.emit("base");
+	calls.clear();
+}
+
+static void case_compare() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : POOL) {
+		for (const std::vector<char32_t> &b : POOL) {
+			String sa = mk(a);
+			String sb = mk(b);
+			o.b(sa == sb);
+			o.b(sa != sb);
+			o.b(sa < sb);
+			o.b(sa <= sb);
+			o.b(sa > sb);
+			o.b(sa >= sb);
+			o.i(sa.casecmp_to(sb));
+			o.i(sa.nocasecmp_to(sb));
+			o.b(sa == sb.span());
+			o.b(sa == sb.get_data());
+			o.b(sa != sb.get_data());
+			o.b(sa < sb.get_data());
+			o.b(NoCaseComparator()(sa, sb));
+		}
+	}
+	o.emit("compare");
+}
+
+static void case_compare_cstr() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : POOL) {
+		for (int k = 0; k < NCPOOL; k++) {
+			const char *c = CPOOL[k];
+			String sa = mk(a);
+			o.b(sa == c);
+			o.b(sa != c);
+			o.b(c == sa);
+			o.b(c != sa);
+			o.b(sa < c);
+		}
+	}
+	o.emit("compare_cstr");
+}
+
+static void case_cstr() {
+	Out o(U);
+	for (int k = 0; k < NCPOOL; k++) {
+		String s(CPOOL[k]);
+		put_str(o, s);
+		String t = mk(POOL[k % POOL.size()]);
+		t = CPOOL[k];
+		put_str(o, t);
+	}
+	String n((const char *)nullptr);
+	put_str(o, n);
+	String m("abc");
+	m = (const char *)nullptr;
+	put_str(o, m);
+	o.emit("cstr");
+}
+
+static void case_concat() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : POOL) {
+		for (const std::vector<char32_t> &b : POOL) {
+			String sa = mk(a);
+			String sb = mk(b);
+			String r1 = sa + sb;
+			put_str(o, r1);
+			String r2 = sa;
+			r2 += sb;
+			put_str(o, r2);
+			o.b(r2.ptr() == sb.ptr());
+			put_str(o, sa);
+		}
+	}
+	for (const std::vector<char32_t> &a : POOL) {
+		for (int k = 0; k < NCPOOL; k++) {
+			const char *c = CPOOL[k];
+			String sa = mk(a);
+			put_str(o, sa + c);
+			put_str(o, c + sa);
+			String r = sa;
+			r += c;
+			put_str(o, r);
+		}
+		String sa = mk(a);
+		put_str(o, sa + (const char *)nullptr);
+		put_str(o, (const char *)nullptr + sa);
+		String r = sa;
+		r += (const char *)nullptr;
+		put_str(o, r);
+	}
+	o.emit("concat");
+}
+
+static void case_hash() {
+	Out o(U);
+	for (int k = 0; k < NCPOOL; k++) {
+		o.u(String::hash(CPOOL[k]));
+		o.u(CharString(CPOOL[k]).hash());
+	}
+	for (const std::vector<uint8_t> &b : BYTES) {
+		o.u(String::hash((const char *)b.data(), (int)b.size()));
+	}
+	for (const std::vector<uint32_t> &w : WIDE) {
+		const std::vector<wchar_t> ww = as_wchar(w);
+		const std::vector<char32_t> w32 = as_char32(w);
+		o.u(String::hash(ww.data()));
+		o.u(String::hash(ww.data(), (int)ww.size()));
+		o.u(String::hash(w32.data()));
+		o.u(String::hash(w32.data(), (int)w32.size()));
+	}
+	o.emit("hash");
+}
+
+static void case_c_strings() {
+	Out o(U);
+	for (const std::vector<char16_t> &a : C16) {
+		o.u(strlen(a.data()));
+		for (size_t clip = 0; clip < 6; clip++) {
+			o.u(strnlen(a.data(), clip));
+		}
+	}
+	for (const std::vector<uint32_t> &w : WIDE) {
+		const std::vector<wchar_t> ww = as_wchar(w);
+		const std::vector<char32_t> w32 = as_char32(w);
+		o.u(strlen(w32.data()));
+		o.u(strlen(ww.data()));
+		for (size_t clip = 0; clip < 6; clip++) {
+			o.u(strnlen(w32.data(), clip));
+			o.u(strnlen(ww.data(), clip));
+		}
+	}
+	for (int i = 0; i < NCPOOL; i++) {
+		for (int j = 0; j < NCPOOL; j++) {
+			o.i(str_compare(CPOOL[i], CPOOL[j]));
+		}
+	}
+	for (const std::vector<uint32_t> &w : WIDE) {
+		const std::vector<char32_t> wv = as_char32(w);
+		const char32_t *w32 = wv.data();
+		for (int k = 0; k < NCPOOL; k++) {
+			o.i(str_compare(w32, CPOOL[k]));
+			o.i(str_compare(CPOOL[k], w32));
+		}
+		for (const std::vector<char16_t> &a : C16) {
+			o.i(str_compare(a.data(), w32));
+			o.i(str_compare(w32, a.data()));
+		}
+		for (const std::vector<uint32_t> &v : WIDE) {
+			o.i(str_compare(w32, as_char32(v).data()));
+		}
+	}
+	for (const std::vector<char16_t> &a : C16) {
+		for (const std::vector<char16_t> &b : C16) {
+			o.i(str_compare(a.data(), b.data()));
+		}
+		for (int k = 0; k < NCPOOL; k++) {
+			o.i(str_compare(a.data(), CPOOL[k]));
+		}
+	}
+	o.emit("c_strings");
+}
+
+static void case_charstring() {
+	Out o(U);
+	for (int k = 0; k < NCPOOL; k++) {
+		CharString cs(CPOOL[k]);
+		const CharString &c = cs;
+		o.i(c.size());
+		o.i(c.length());
+		o.b(c.is_empty());
+		o.u(c.hash());
+		for (int i = 0; i <= c.size(); i++) {
+			o.i(c[i]);
+		}
+		o.i(c.get_data()[0]);
+		o.u(c.span().size());
+		CharString t = cs;
+		t += 'x';
+		t += '\xe9';
+		t += '\0';
+		put_cs(o, t);
+		put_cs(o, cs);
+		o.u(t.hash());
+	}
+	for (int i = 0; i < NCPOOL; i++) {
+		for (int j = 0; j < NCPOOL; j++) {
+			CharString a(CPOOL[i]);
+			CharString b(CPOOL[j]);
+			o.b(a == b);
+			o.b(a != b);
+			o.b(a < b);
+		}
+	}
+	CharString n((const char *)nullptr);
+	put_cs(o, n);
+	CharString m("abc");
+	m = (const char *)nullptr;
+	put_cs(o, m);
+	CharString e;
+	e = "xyz";
+	put_cs(o, e);
+	// A string that starts with a NUL character, against the empty string.
+	CharString z;
+	z += '\0';
+	CharString empty;
+	put_cs(o, z);
+	o.b(z < empty);
+	o.b(empty < z);
+	o.b(z == empty);
+	for (const std::vector<char16_t> &a : C16) {
+		Char16String s(a.data());
+		put_cs(o, s);
+		const Char16String &c = s;
+		o.i(c[c.size()]);
+		Char16String t = s;
+		t += (char16_t)0x263a;
+		put_cs(o, t);
+		for (const std::vector<char16_t> &b : C16) {
+			Char16String u(b.data());
+			o.b(s == u);
+			o.b(s != u);
+			o.b(s < u);
+		}
+	}
+	o.emit("charstring");
+}
+
+static void case_access() {
+	Out o(U);
+	for (const std::vector<char32_t> &cp : POOL) {
+		String s = mk(cp);
+		for (int i = 0; i < s.length(); i++) {
+			String t = s;
+			t.remove_at(i);
+			put_str(o, t);
+			put_str(o, s);
+		}
+		String t = s;
+		if (t.length() > 0) {
+			t.set(0, U'Z');
+			o.u(t.get(0));
+		}
+		put_str(o, t);
+		put_str(o, s);
+		t.clear();
+		put_str(o, t);
+	}
+	String r;
+	o.i(r.resize_uninitialized(4));
+	r.set(0, 'a');
+	r.set(1, 'b');
+	r.set(2, 'c');
+	r.set(3, 0);
+	put_str(o, r);
+	o.i(r.resize_uninitialized(2));
+	r.set(1, 0);
+	put_str(o, r);
+	o.i(r.resize_uninitialized(0));
+	put_str(o, r);
+	o.emit("access");
+}
+
+static void case_proxy() {
+	Out o(U);
+	String a = "Kugar Sane";
+	a[0] = 'S';
+	a[6] = 'C';
+	put_str(o, a);
+	o.u(a[1]);
+	String b = a;
+	b[0] = a[6];
+	put_str(o, a);
+	put_str(o, b);
+	o.u(b[b.size()]);
+	o.i(&b[3] - b.ptr());
+	CharProxy<char32_t> p = b[2];
+	CharProxy<char32_t> q = p;
+	q = U'Q';
+	o.u(p);
+	p = q;
+	o.u(q);
+	put_str(o, b);
+	String e;
+	o.u(e[0]);
+	CharString cs("abc");
+	cs[1] = 'X';
+	CharString cs2 = cs;
+	cs2[0] = cs[2];
+	put_cs(o, cs);
+	put_cs(o, cs2);
+	o.i(cs[cs.size()]);
+	o.i(&cs[2] - cs.ptr());
+	o.emit("proxy");
+}
+
+static Val error_messages() {
+	calls.clear();
+	error_count = 0;
+	String s("abc");
+	std::vector<Val> r;
+	r.push_back(enc_uint(s.unicode_at(-1)));
+	r.push_back(enc_uint(s.unicode_at(3)));
+	String e;
+	r.push_back(enc_uint(e.unicode_at(0)));
+	s.remove_at(5);
+	s.set(-1, 'x');
+	r.push_back(enc_int(s.resize_uninitialized(-1)));
+	CharString cs("abc");
+	cs.set(4, 'x');
+	r.push_back(enc_int(cs.resize_uninitialized(-2)));
+	r.push_back(take_calls());
+	return enc_list(r);
+}
+
+// --- random sequences on 4 String and 2 CharString handles ------------------------------
+
+static String rnd_string(Rng &r) {
+	std::vector<char32_t> cp;
+	int len = r.next() % 7;
+	for (int i = 0; i < len; i++) {
+		cp.push_back(ALPHA[r.next() % (sizeof(ALPHA) / sizeof(ALPHA[0]))]);
+	}
+	return mk(cp);
+}
+
+static std::string rnd_cstr(Rng &r) {
+	std::string s;
+	int len = r.next() % 6;
+	for (int i = 0; i < len; i++) {
+		s.push_back(BALPHA[r.next() % sizeof(BALPHA)]);
+	}
+	return s;
+}
+
+static void random_op(Out &o, String *h, CharString *c, Rng &r) {
+	int op = r.next() % 16;
+	int x = r.next() % 4;
+	int y = r.next() % 4;
+	o.i(op);
+	switch (op) {
+		case 0:
+			h[x] = rnd_string(r);
+			break;
+		case 1: {
+			std::string cs = rnd_cstr(r);
+			h[x] = cs.c_str();
+		} break;
+		case 2:
+			h[x] = h[y];
+			break;
+		case 3: {
+			// Through a copy: `h[x] += h[x]` would read the buffer that it reallocates (UB).
+			String t = h[y];
+			h[x] += t;
+		} break;
+		case 4:
+			h[x] = h[x] + h[y];
+			break;
+		case 5: {
+			std::string cs = rnd_cstr(r);
+			h[x] += cs.c_str();
+		} break;
+		case 6: {
+			std::string cs = rnd_cstr(r);
+			h[x] = cs.c_str() + h[y];
+		} break;
+		case 7: {
+			int len = h[x].length();
+			if (len > 0) {
+				int i = r.next() % len;
+				h[x].set(i, ALPHA[r.next() % (sizeof(ALPHA) / sizeof(ALPHA[0]))]);
+			}
+		} break;
+		case 8: {
+			int len = h[x].length();
+			if (len > 0) {
+				h[x].remove_at(r.next() % len);
+			}
+		} break;
+		case 9: {
+			int len = h[x].length();
+			if (len > 0) {
+				int i = r.next() % len;
+				int j = h[y].length() > 0 ? (int)(r.next() % h[y].length()) : h[y].size();
+				char32_t v = h[y][j];
+				h[x][i] = v;
+			}
+		} break;
+		case 10:
+			h[x].clear();
+			break;
+		case 11:
+			o.b(h[x] == h[y]);
+			o.b(h[x] < h[y]);
+			o.i(h[x].casecmp_to(h[y]));
+			o.i(h[x].nocasecmp_to(h[y]));
+			break;
+		case 12: {
+			std::string cs = rnd_cstr(r);
+			o.b(h[x] == cs.c_str());
+			o.b(h[x] < cs.c_str());
+		} break;
+		case 13: {
+			std::string cs = rnd_cstr(r);
+			c[x % 2] = cs.c_str();
+		} break;
+		case 14:
+			c[x % 2] += BALPHA[r.next() % sizeof(BALPHA)];
+			break;
+		case 15:
+			c[x % 2] = c[y % 2];
+			o.b(c[0] == c[1]);
+			o.b(c[0] < c[1]);
+			break;
+	}
+	for (int k = 0; k < 4; k++) {
+		put_str(o, h[k]);
+		o.u(h[k].hash());
+		o.u(h[k]._cowdata._ptr ? h[k]._cowdata._get_refcount()->get() : 0);
+		o.u(h[k]._cowdata.capacity());
+	}
+	for (int k = 0; k < 2; k++) {
+		put_cs(o, c[k]);
+		o.u(c[k]._cowdata._ptr ? c[k]._cowdata._get_refcount()->get() : 0);
+	}
+	o.i(error_count);
+}
+
+static void random_case(const char *p_name, int p_steps, uint64_t p_seed) {
+	Out o(U);
+	{
+		String h[4];
+		CharString c[2];
+		Rng r(p_seed);
+		for (int s = 0; s < p_steps; s++) {
+			random_op(o, h, c, r);
+		}
+	}
+	o.emit(p_name);
+	calls.clear();
+}
+
+int main() {
+	write(U, "layout", layout());
+	case_base();
+	case_compare();
+	case_compare_cstr();
+	case_cstr();
+	case_concat();
+	case_hash();
+	case_c_strings();
+	case_charstring();
+	case_access();
+	case_proxy();
+	write(U, "error_messages", error_messages());
+	random_case("random", 3000, 1203);
+	return 0;
+}
