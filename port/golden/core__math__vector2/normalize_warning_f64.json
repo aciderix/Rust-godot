@@ -1,0 +1,9 @@
+{
+  "unit": "core/math/vector2",
+  "case": "normalize_warning_f64",
+  "engine": "4.8.rc.double.custom_build",
+  "precision": "double",
+  "source": "cpp_standalone",
+  "defines": "-DREAL_T_IS_DOUBLE -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"normalize"},{"t":"String","v":"Vector2 cannot be normalized, the elements must be finite. Making (0, 0) as a fallback."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"1"}]},{"t":"Array","v":[{"t":"String","v":"normalize"},{"t":"String","v":"Vector2 cannot be normalized, the elements must be finite. Making (0, 0) as a fallback."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"1"}]},{"t":"Array","v":[{"t":"String","v":"normalize"},{"t":"String","v":"Vector2 cannot be normalized, the elements must be finite. Making (0, 0) as a fallback."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"1"}]}]}
+}

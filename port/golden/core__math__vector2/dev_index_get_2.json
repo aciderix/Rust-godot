@@ -1,0 +1,9 @@
+{
+  "unit": "core/math/vector2",
+  "case": "dev_index_get_2",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"operator[]"},{"t":"String","v":"FATAL: DEV_ASSERT failed  \"(unsigned int)p_axis < 2\" is false."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]}]},{"t":"int","v":"4"}]}
+}

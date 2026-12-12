@@ -1,0 +1,265 @@
+{
+ "generated": "2026-12-12T07:06:31+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Point2i",
+   "kind": "typedef"
+  },
+  {
+   "id": "Size2i",
+   "kind": "typedef"
+  },
+  {
+   "id": "Vector2i",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "Vector2i::AXIS_COUNT",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2i::Axis",
+   "kind": "enum"
+  },
+  {
+   "id": "Vector2i::Axis::AXIS_X",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Vector2i::Axis::AXIS_Y",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Vector2i::DOWN",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2i::LEFT",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2i::RIGHT",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2i::UP",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2i::Vector2i()",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector2i::Vector2i(int32_t, int32_t)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector2i::abs() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::aspect() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::clamp(const Vector2i &, const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::clampi(int32_t, int32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::distance_squared_to(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::distance_to(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::hash() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::height",
+   "kind": "field"
+  },
+  {
+   "id": "Vector2i::length() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::length_squared() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::max(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::max_axis_index() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::maxi(int32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::min(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::min_axis_index() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::mini(int32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator String() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "Vector2i::operator Vector2() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "Vector2i::operator!=(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator%(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator%(int32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator%=(int32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator*(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator*(int32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator*=(int32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator+(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator+=(const Vector2i &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator-() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator-(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator-=(const Vector2i &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator/(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator/(int32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator/=(int32_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator<(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator<=(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator==(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator>(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator>=(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator[](int)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::operator[](int) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::sign() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::snapped(const Vector2i &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::snappedi(int32_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2i::width",
+   "kind": "field"
+  },
+  {
+   "id": "Vector2i::x",
+   "kind": "field"
+  },
+  {
+   "id": "Vector2i::y",
+   "kind": "field"
+  },
+  {
+   "id": "is_zero_constructible<Vector2i>",
+   "kind": "specialization"
+  },
+  {
+   "id": "operator*(double, const Vector2i &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator*(float, const Vector2i &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator*(int32_t, const Vector2i &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator*(int64_t, const Vector2i &)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/math/vector2i.cpp",
+ "unit": "core/math/vector2i"
+}

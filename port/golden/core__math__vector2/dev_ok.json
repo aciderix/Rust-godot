@@ -1,0 +1,9 @@
+{
+  "unit": "core/math/vector2",
+  "case": "dev_ok",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-DDEV_ENABLED -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"int","v":"1073741824"},{"t":"int","v":"1084227584"},{"t":"Array","v":[]}]}
+}

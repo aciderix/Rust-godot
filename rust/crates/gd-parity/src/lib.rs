@@ -19,6 +19,8 @@
 //! | `Dictionary` | `{"t":"Dictionary","v":[[k,v],...]}` (insertion order) |
 //! | anything else | `{"t":"<type_string>","v":"<var_to_str>"}` |
 
+pub mod stream;
+
 pub use serde_json::Value;
 use std::path::PathBuf;
 

@@ -1,0 +1,405 @@
+{
+ "generated": "2026-12-12T07:06:35+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Point2",
+   "kind": "typedef"
+  },
+  {
+   "id": "Size2",
+   "kind": "typedef"
+  },
+  {
+   "id": "Vector2",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "Vector2::AXIS_COUNT",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2::Axis",
+   "kind": "enum"
+  },
+  {
+   "id": "Vector2::Axis::AXIS_X",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Vector2::Axis::AXIS_Y",
+   "kind": "enumconstant"
+  },
+  {
+   "id": "Vector2::DOWN",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2::LEFT",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2::RIGHT",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2::UP",
+   "kind": "var"
+  },
+  {
+   "id": "Vector2::Vector2() noexcept",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector2::Vector2(real_t, real_t)",
+   "kind": "constructor"
+  },
+  {
+   "id": "Vector2::abs() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::angle() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::angle_to(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::angle_to_point(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::aspect() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::bezier_derivative(const Vector2 &, const Vector2 &, const Vector2 &, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::bezier_interpolate(const Vector2 &, const Vector2 &, const Vector2 &, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::bounce(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::ceil() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::clamp(const Vector2 &, const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::clampf(real_t, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::cross(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::cubic_interpolate(const Vector2 &, const Vector2 &, const Vector2 &, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::cubic_interpolate_in_time(const Vector2 &, const Vector2 &, const Vector2 &, real_t, real_t, real_t, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::direction_to(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::distance_squared_to(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::distance_to(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::dot(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::floor() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::from_angle(real_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::hash() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::height",
+   "kind": "field"
+  },
+  {
+   "id": "Vector2::inverse() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::is_equal_approx(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::is_finite() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::is_normalized() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::is_same(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::is_zero_approx() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::length() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::length_squared() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::lerp(const Vector2 &, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::limit_length(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::max(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::max_axis_index() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::maxf(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::min(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::min_axis_index() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::minf(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::move_toward(const Vector2 &, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::normalize()",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::normalized() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator String() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "Vector2::operator Vector2i() const",
+   "kind": "conversion"
+  },
+  {
+   "id": "Vector2::operator!=(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator*(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator*(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator*=(const Vector2 &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator*=(real_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator+(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator+=(const Vector2 &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator-() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator-(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator-=(const Vector2 &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator/(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator/(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator/=(const Vector2 &)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator/=(real_t)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator<(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator<=(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator==(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator>(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator>=(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator[](int)",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::operator[](int) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::orthogonal() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::plane_project(real_t, const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::posmod(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::posmodv(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::project(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::reflect(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::rotated(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::round() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::sign() const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::slerp(const Vector2 &, real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::slide(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::snapped(const Vector2 &) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::snappedf(real_t) const",
+   "kind": "method"
+  },
+  {
+   "id": "Vector2::width",
+   "kind": "field"
+  },
+  {
+   "id": "Vector2::x",
+   "kind": "field"
+  },
+  {
+   "id": "Vector2::y",
+   "kind": "field"
+  },
+  {
+   "id": "Vector2::zero()",
+   "kind": "method"
+  },
+  {
+   "id": "is_zero_constructible<Vector2>",
+   "kind": "specialization"
+  },
+  {
+   "id": "operator*(double, const Vector2 &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator*(float, const Vector2 &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator*(int32_t, const Vector2 &)",
+   "kind": "function"
+  },
+  {
+   "id": "operator*(int64_t, const Vector2 &)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/math/vector2.cpp",
+ "unit": "core/math/vector2"
+}
