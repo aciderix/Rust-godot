@@ -3914,6 +3914,207 @@ pub fn rtoss(val: f64) -> String {
     String::num_scientific(val)
 }
 
+// --- Case ---------------------------------------------------------------------------------------
+
+impl String {
+    /// `_find_upper(p_char)`.
+    // @godot-symbol: String::char_uppercase(char32_t)
+    #[inline]
+    pub fn char_uppercase(char: char32_t) -> char32_t {
+        _find_upper(char as i32) as char32_t
+    }
+
+    /// `_find_lower(p_char)`.
+    // @godot-symbol: String::char_lowercase(char32_t)
+    #[inline]
+    pub fn char_lowercase(char: char32_t) -> char32_t {
+        _find_lower(char as i32) as char32_t
+    }
+
+    /// The characters up to the first NUL through `_find_upper`. The buffer keeps the
+    /// original size: after a NUL inside, the C++ leaves the rest uninitialized, the Rust
+    /// zeroes it (ADR-0025).
+    // @godot-symbol: String::to_upper() const
+    pub fn to_upper(&self) -> String {
+        if self.is_empty() {
+            return self.clone();
+        }
+
+        let mut upper = String::new();
+        let _ = upper.resize_uninitialized(self.size() as i64);
+        {
+            let old_ptr = self.get_data_slice();
+            let upper_ptrw = upper._buffer_mut();
+            let mut i = 0;
+
+            while at(old_ptr, i) != 0 {
+                upper_ptrw[i] = _find_upper(old_ptr[i] as i32) as char32_t;
+                i += 1;
+            }
+
+            upper_ptrw[i] = 0;
+        }
+
+        upper
+    }
+
+    /// Like [`String::to_upper`], through `_find_lower`.
+    // @godot-symbol: String::to_lower() const
+    pub fn to_lower(&self) -> String {
+        if self.is_empty() {
+            return self.clone();
+        }
+
+        let mut lower = String::new();
+        let _ = lower.resize_uninitialized(self.size() as i64);
+        {
+            let old_ptr = self.get_data_slice();
+            let lower_ptrw = lower._buffer_mut();
+            let mut i = 0;
+
+            while at(old_ptr, i) != 0 {
+                lower_ptrw[i] = _find_lower(old_ptr[i] as i32) as char32_t;
+                i += 1;
+            }
+
+            lower_ptrw[i] = 0;
+        }
+
+        lower
+    }
+
+    /// The words of the string separated by spaces (`aA`, `AAa`, `2Aa`, `2aa`, `A2`, `a2`
+    /// boundaries; whitespace, `_` and `-` become spaces), in lowercase.
+    // @godot-symbol: String::_separate_compound_words() const
+    fn _separate_compound_words(&self) -> String {
+        use crate::string::char_utils::{
+            is_digit, is_hyphen, is_underscore, is_unicode_lower_case, is_whitespace,
+        };
+        if self.length() == 0 {
+            return self.clone();
+        }
+
+        let cstr = self.get_data_slice();
+        let mut start_index = 0;
+        let mut new_string = String::new();
+
+        let mut is_prev_upper = is_unicode_upper_case(cstr[0]);
+        let mut is_prev_lower = is_unicode_lower_case(cstr[0]);
+        let mut is_prev_digit = is_digit(cstr[0]);
+
+        for i in 1..self.length() {
+            let is_curr_upper = is_unicode_upper_case(cstr[i as usize]);
+            let is_curr_lower = is_unicode_lower_case(cstr[i as usize]);
+            let is_curr_digit = is_digit(cstr[i as usize]);
+
+            let mut is_next_lower = false;
+            if i + 1 < self.length() {
+                is_next_lower = is_unicode_lower_case(cstr[i as usize + 1]);
+            }
+
+            let cond_a = is_prev_lower && is_curr_upper; // aA
+            let cond_b = (is_prev_upper || is_prev_digit) && is_curr_upper && is_next_lower; // AAa, 2Aa
+            let cond_c = is_prev_digit && is_curr_lower && is_next_lower; // 2aa
+            let cond_d = (is_prev_upper || is_prev_lower) && is_curr_digit; // A2, a2
+
+            if cond_a || cond_b || cond_c || cond_d {
+                new_string += &self
+                    .substr(start_index, i - start_index)
+                    .add_cstr(Some(c" "));
+                start_index = i;
+            }
+
+            is_prev_upper = is_curr_upper;
+            is_prev_lower = is_curr_lower;
+            is_prev_digit = is_curr_digit;
+        }
+
+        new_string += &self.substr(start_index, self.size() - start_index);
+
+        for i in 0..new_string.size() {
+            let c = new_string.proxy(i).get();
+            let whitespace = is_whitespace(c);
+            let underscore = is_underscore(c);
+            let hyphen = is_hyphen(c);
+
+            if whitespace || underscore || hyphen {
+                new_string.proxy(i).set(&(' ' as char32_t));
+            }
+        }
+
+        new_string.to_lower()
+    }
+
+    /// The words with their first letter in uppercase, separated by a space.
+    // @godot-symbol: String::capitalize() const
+    pub fn capitalize(&self) -> String {
+        let words = self._separate_compound_words().strip_edges(true, true);
+        let mut ret = String::new();
+        for i in 0..words.get_slice_count_cstr(Some(c" ")) {
+            let mut slice = words.get_slicec(' ' as char32_t, i);
+            if slice.length() > 0 {
+                let first = slice.proxy(0).get();
+                slice.proxy(0).set(&(_find_upper(first as i32) as char32_t));
+                if i > 0 {
+                    ret += c" ";
+                }
+                ret += &slice;
+            }
+        }
+        ret
+    }
+
+    /// The words joined, the first in lowercase, the others capitalized.
+    // @godot-symbol: String::to_camel_case() const
+    pub fn to_camel_case(&self) -> String {
+        let words = self._separate_compound_words().strip_edges(true, true);
+        let mut ret = String::new();
+        for i in 0..words.get_slice_count_cstr(Some(c" ")) {
+            let mut slice = words.get_slicec(' ' as char32_t, i);
+            if slice.length() > 0 {
+                let first = slice.proxy(0).get();
+                if i == 0 {
+                    slice.proxy(0).set(&(_find_lower(first as i32) as char32_t));
+                } else {
+                    slice.proxy(0).set(&(_find_upper(first as i32) as char32_t));
+                }
+                ret += &slice;
+            }
+        }
+        ret
+    }
+
+    /// The words joined, each capitalized.
+    // @godot-symbol: String::to_pascal_case() const
+    pub fn to_pascal_case(&self) -> String {
+        let words = self._separate_compound_words().strip_edges(true, true);
+        let mut ret = String::new();
+        for i in 0..words.get_slice_count_cstr(Some(c" ")) {
+            let mut slice = words.get_slicec(' ' as char32_t, i);
+            if slice.length() > 0 {
+                let first = slice.proxy(0).get();
+                slice.proxy(0).set(&(_find_upper(first as i32) as char32_t));
+                ret += &slice;
+            }
+        }
+        ret
+    }
+
+    /// The lowercase words separated by `_`.
+    // @godot-symbol: String::to_snake_case() const
+    pub fn to_snake_case(&self) -> String {
+        self._separate_compound_words()
+            .replace_char(' ' as char32_t, '_' as char32_t)
+    }
+
+    /// The lowercase words separated by `-`.
+    // @godot-symbol: String::to_kebab_case() const
+    pub fn to_kebab_case(&self) -> String {
+        self._separate_compound_words()
+            .replace_char(' ' as char32_t, '-' as char32_t)
+    }
+}
+
 // --- Slices ------------------------------------------------------------------------------------
 
 impl String {

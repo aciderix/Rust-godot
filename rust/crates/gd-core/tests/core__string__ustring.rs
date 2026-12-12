@@ -2526,3 +2526,141 @@ fn cpp_doctest_number_to_string() {
     assert!(String::num(0.00000123456789987654321123456789987654321, 42).length() == 34); // Should enforce MAX_DECIMALS.
     assert!(String::num(10000.00000123456789987654321123456789987654321, 42).length() == 38); // 32 decimals + "10000.".
 }
+
+// --- step (e): case ---------------------------------------------------------------------------
+
+/// Strings for the case conversions (see the oracle).
+const CASES: &[&str] = &[
+    "",
+    " ",
+    "_",
+    "-",
+    "a",
+    "A",
+    "HelloWorld",
+    "helloWorld",
+    "hello_world",
+    "HELLO_WORLD",
+    "Hello World",
+    "hello-world",
+    "  leading and trailing  ",
+    "HTTPServer",
+    "Mixed123Numbers45and6",
+    "2D3D",
+    "PascalCase",
+    "camelCase",
+    "snake_case_string",
+    "kebab-case-string",
+    "ÉtéÀÏ",
+    "straße",
+    "ΣΑΣ",
+    "ǅungla",
+    "İstanbul",
+    "ı",
+    "ŉ",
+    "ﬀ",
+    "😀Emoji😀",
+    "a1b2c3",
+    "ABC1def",
+    "abc_DEF-ghi jkl",
+    "__init__",
+    "--x--",
+    "\tTab\tSeparated",
+    "Node2D",
+    "AnimationPlayer3D",
+    "XMLHttpRequest",
+    "already lower",
+    "ALL CAPS",
+    "123",
+    "2aa",
+    "2Aa",
+    "aA",
+    "A2",
+    "a2",
+    "AAa",
+    "Ǆǅǆ",
+    "ꞫꞬ",
+    "𐐀𐐨",
+    "\u{a0}nbsp\u{3000}ideographic",
+    "x\u{300}y",
+    "словоСлово_слово слово",
+    "λέξηΛέξη_λέξη λέξη",
+    "բառԲառ_բառ բառ",
+    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",
+    "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+    "2db",
+    "HTML5 Html5 html5 html_5",
+    "Node2D Node2d NODE2D NODE_2D node_2d",
+    "Node2DPosition",
+    "Number2Digits",
+    "bytes2var",
+    "linear2db",
+    "vector3",
+    "sha256",
+    "PascalPascalCase",
+    "snake_snake_case",
+    "kebab-kebab-case",
+    "sha256sum",
+    "cat2dog",
+    "function(name)",
+    "snake_case_function(snake_case_arg)",
+    "snake_case_function( snake_case_arg )",
+    "kebab-case-function( kebab-case-arg )",
+    "kebab_case_function( kebab_case_arg )",
+    "RichTextLabel",
+    "get_property_list",
+    "get_camera_2d",
+    "_physics_process",
+    "Test TEST test",
+];
+
+#[test]
+fn case_matches_cpp() {
+    let mut o = Out::new(UNIT);
+    for &c in CASES {
+        o.row(&c);
+        let s = String::from(c);
+        put_str(&mut o, &s.to_upper());
+        put_str(&mut o, &s.to_lower());
+        put_str(&mut o, &s.capitalize());
+        put_str(&mut o, &s.to_camel_case());
+        put_str(&mut o, &s.to_pascal_case());
+        put_str(&mut o, &s.to_snake_case());
+        put_str(&mut o, &s.to_kebab_case());
+    }
+    for cp in spool() {
+        if cp.contains(&0) {
+            continue;
+        }
+        o.row(&cp);
+        let s = mk(&cp);
+        put_str(&mut o, &s.to_upper());
+        put_str(&mut o, &s.to_lower());
+        put_str(&mut o, &s.capitalize());
+        put_str(&mut o, &s.to_snake_case());
+    }
+    for c in 0..0x2000u32 {
+        o.put(String::char_uppercase(c));
+        o.put(String::char_lowercase(c));
+    }
+    for c in [
+        0x10400u32, 0x10428, 0x1E900, 0x1E922, 0xD800, 0x110000, 0xFFFFFFFF, 0x80000000,
+    ] {
+        o.put(String::char_uppercase(c));
+        o.put(String::char_lowercase(c));
+    }
+    o.check("case", 0);
+}
+
+// @godot-test: [String] Case function test
+#[test]
+fn cpp_doctest_case_function() {
+    let a = String::from(c"MoMoNgA");
+
+    assert!(a.to_upper() == c"MOMONGA");
+    assert!(a.to_lower() == c"momonga");
+}
+
+// @godot-wait: [String] Capitalize against many strings -- core/variant/variant, core/string/print_string : its last inputs are assigned from U"..." strings (operator=(const char32_t *)); every input is in the oracle's case golden
+// @godot-wait: [String] Checking case conversion methods -- core/variant/variant, core/string/print_string : String(const char32_t *) of each input; every input is in the oracle's case golden
+// @godot-wait: [String] Cyrillic to_lower() -- core/variant/variant, core/string/print_string : String(const char32_t *); both alphabets are in the oracle's case golden

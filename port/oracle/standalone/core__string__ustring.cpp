@@ -1236,6 +1236,61 @@ static Val number_errors() {
 	return enc_list(r);
 }
 
+// --- step (e): case ----------------------------------------------------------------------
+
+// Strings for the case conversions (no NUL inside: after one, to_lower / to_upper leave the
+// rest of the buffer uninitialized, ADR-0025).
+static const char32_t *const CASES[] = { U"", U" ", U"_", U"-", U"a", U"A", U"HelloWorld", U"helloWorld",
+	U"hello_world", U"HELLO_WORLD", U"Hello World", U"hello-world", U"  leading and trailing  ", U"HTTPServer",
+	U"Mixed123Numbers45and6", U"2D3D", U"PascalCase", U"camelCase", U"snake_case_string", U"kebab-case-string",
+	U"ÉtéÀÏ", U"straße", U"ΣΑΣ", U"ǅungla", U"İstanbul", U"ı", U"ŉ", U"ﬀ", U"😀Emoji😀", U"a1b2c3", U"ABC1def",
+	U"abc_DEF-ghi jkl", U"__init__", U"--x--", U"\tTab\tSeparated", U"Node2D", U"AnimationPlayer3D", U"XMLHttpRequest",
+	U"already lower", U"ALL CAPS", U"123", U"2aa", U"2Aa", U"aA", U"A2", U"a2", U"AAa", U"Ǆǅǆ", U"ꞫꞬ", U"𐐀𐐨",
+	U" nbsp　ideographic", U"x̀y", U"словоСлово_слово слово", U"λέξηΛέξη_λέξη λέξη", U"բառԲառ_բառ բառ",
+	U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ", U"абвгдеёжзийклмнопрстуфхцчшщъыьэюя", U"2db", U"HTML5 Html5 html5 html_5",
+	U"Node2D Node2d NODE2D NODE_2D node_2d", U"Node2DPosition", U"Number2Digits", U"bytes2var", U"linear2db", U"vector3",
+	U"sha256", U"PascalPascalCase", U"snake_snake_case", U"kebab-kebab-case", U"sha256sum", U"cat2dog", U"function(name)",
+	U"snake_case_function(snake_case_arg)", U"snake_case_function( snake_case_arg )", U"kebab-case-function( kebab-case-arg )",
+	U"kebab_case_function( kebab_case_arg )", U"RichTextLabel", U"get_property_list", U"get_camera_2d", U"_physics_process",
+	U"Test TEST test" };
+
+static void case_case() {
+	Out o(U);
+	for (const char32_t *c : CASES) {
+		String s = String::utf32_unchecked(Span<char32_t>(c, strlen(c)));
+		put_str(o, s.to_upper());
+		put_str(o, s.to_lower());
+		put_str(o, s.capitalize());
+		put_str(o, s.to_camel_case());
+		put_str(o, s.to_pascal_case());
+		put_str(o, s.to_snake_case());
+		put_str(o, s.to_kebab_case());
+	}
+	for (const std::vector<char32_t> &cp : SPOOL) {
+		bool has_nul = false;
+		for (char32_t c : cp) {
+			has_nul = has_nul || c == 0;
+		}
+		if (has_nul) {
+			continue;
+		}
+		String s = mk(cp);
+		put_str(o, s.to_upper());
+		put_str(o, s.to_lower());
+		put_str(o, s.capitalize());
+		put_str(o, s.to_snake_case());
+	}
+	for (char32_t c = 0; c < 0x2000; c++) {
+		o.u(String::char_uppercase(c));
+		o.u(String::char_lowercase(c));
+	}
+	for (char32_t c : { 0x10400u, 0x10428u, 0x1E900u, 0x1E922u, 0xD800u, 0x110000u, 0xFFFFFFFFu, 0x80000000u }) {
+		o.u(String::char_uppercase(c));
+		o.u(String::char_lowercase(c));
+	}
+	o.emit("case");
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -1390,6 +1445,7 @@ int main() {
 	case_parse();
 	write(U, "number_errors", number_errors());
 	case_scientific();
+	case_case();
 	random_case("random", 3000, 1203);
 	return 0;
 }
