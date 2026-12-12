@@ -2374,3 +2374,155 @@ fn cpp_doctest_hex_encode_buffer() {
     let s = String::hex_encode_buffer(&u8str);
     assert!(s.eq_char32(&u32("45e3818a8fe3")));
 }
+
+#[test]
+fn scientific_matches_cpp() {
+    use gd_core::string::ustring::rtoss;
+    let mut o = Out::new(UNIT);
+    let mut ds = number_doubles();
+    let mut r = Rng(4444);
+    for _ in 0..3000 {
+        ds.push(f64::from_bits(r.next()));
+    }
+    for d in ds {
+        o.row(&d);
+        put_str(&mut o, &String::num_scientific(d));
+        put_str(&mut o, &rtoss(d));
+    }
+    let mut fs = number_floats();
+    for _ in 0..3000 {
+        fs.push(f32::from_bits(r.next() as u32));
+    }
+    for f in fs {
+        o.row(&f);
+        put_str(&mut o, &String::num_scientific_f32(f));
+    }
+    o.check("scientific", 0);
+}
+
+// @godot-test: [String] Number to string
+#[test]
+#[allow(clippy::approx_constant)] // the literals of the C++ test (3.141593…), not π
+fn cpp_doctest_number_to_string() {
+    use gd_core::math::math_defs::real_t;
+    use std::sync::atomic::Ordering;
+    /// `String::num_real(real_t)`: the overload of the build's `real_t`.
+    fn num_real_t(x: real_t) -> String {
+        #[cfg(feature = "double-precision")]
+        {
+            String::num_real(x, true)
+        }
+        #[cfg(not(feature = "double-precision"))]
+        {
+            String::num_real_f32(x, true)
+        }
+    }
+
+    assert!(String::num(0.0, -1) == c"0.0"); // The method takes double, so always add zeros.
+    assert!(String::num(0.0, -1) == c"0.0");
+    assert!(String::num(-0.0, -1) == c"-0.0"); // Includes sign even for zero.
+    assert!(String::num(3.141593, -1) == c"3.141593");
+    assert!(String::num(3.141593, 3) == c"3.142");
+    assert!(String::num(42.100023, 4) == c"42.1"); // No trailing zeros.
+
+    // String::num_int64 tests.
+    assert!(String::num_int64(3141593, 10, false) == c"3141593");
+    assert!(String::num_int64(-3141593, 10, false) == c"-3141593");
+    assert!(String::num_int64(0xA141593, 16, false) == c"a141593");
+    assert!(String::num_int64(0xA141593, 16, true) == c"A141593");
+    CoreGlobals::print_error_enabled.store(false, Ordering::Relaxed); // ERR_PRINT_OFF
+    assert!(String::num_int64(3141593, 1, false) == c""); // Invalid base < 2.
+    assert!(String::num_int64(3141593, 37, false) == c""); // Invalid base > 36.
+    CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
+
+    // String::num_uint64 tests.
+    assert!(String::num_uint64(4294967295, 10, false) == c"4294967295");
+    assert!(String::num_uint64(0xF141593, 16, false) == c"f141593");
+    assert!(String::num_uint64(0xF141593, 16, true) == c"F141593");
+    CoreGlobals::print_error_enabled.store(false, Ordering::Relaxed); // ERR_PRINT_OFF
+    assert!(String::num_uint64(4294967295, 1, false) == c""); // Invalid base < 2.
+    assert!(String::num_uint64(4294967295, 37, false) == c""); // Invalid base > 36.
+    CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
+
+    // String::num_scientific tests.
+    assert!(String::num_scientific(30000000.0) == c"30000000");
+    assert!(String::num_scientific(1234567890.0) == c"1234567890");
+    assert!(String::num_scientific(3e100) == c"3e+100");
+    assert!(String::num_scientific(7e-100) == c"7e-100");
+    assert!(String::num_scientific(std::f64::consts::TAU) == c"6.283185307179586");
+    assert!(String::num_scientific(f64::INFINITY) == c"inf");
+    assert!(String::num_scientific(-f64::INFINITY) == c"-inf");
+    assert!(String::num_scientific(f64::NAN) == c"nan");
+    assert!(String::num_scientific(2.0) == c"2");
+    assert!(String::num_scientific(1.0) == c"1");
+    assert!(String::num_scientific(0.0) == c"0");
+    assert!(String::num_scientific(-0.0) == c"-0");
+
+    // String::num_real tests.
+    assert!(String::num_real(1.0, true) == c"1.0");
+    assert!(String::num_real(1.0, false) == c"1");
+    assert!(String::num_real(9.9, true) == c"9.9");
+    assert!(String::num_real(9.99, true) == c"9.99");
+    assert!(String::num_real(9.999, true) == c"9.999");
+    assert!(String::num_real(9.9999, true) == c"9.9999");
+    assert!(String::num_real(3.141593, true) == c"3.141593");
+    assert!(String::num_real(3.141, true) == c"3.141"); // No trailing zeros.
+    #[cfg(feature = "double-precision")]
+    {
+        assert!(
+            num_real_t(123.456789 as real_t) == c"123.456789",
+            "Prints the appropriate amount of digits for real_t = double."
+        );
+        assert!(
+            num_real_t(-123.456789 as real_t) == c"-123.456789",
+            "Prints the appropriate amount of digits for real_t = double."
+        );
+        assert!(
+            num_real_t(std::f64::consts::PI as real_t) == c"3.14159265358979",
+            "Prints the appropriate amount of digits for real_t = double."
+        );
+        assert!(
+            num_real_t(3.1415f32 as real_t) == c"3.1414999961853",
+            "Prints more digits of 32-bit float when real_t = double (ones that would be reliable for double) and no trailing zero."
+        );
+    }
+    #[cfg(not(feature = "double-precision"))]
+    {
+        assert!(
+            num_real_t(123.456789 as real_t) == c"123.4568",
+            "Prints the appropriate amount of digits for real_t = float."
+        );
+        assert!(
+            num_real_t(-123.456789 as real_t) == c"-123.4568",
+            "Prints the appropriate amount of digits for real_t = float."
+        );
+        assert!(
+            num_real_t(std::f64::consts::PI as real_t) == c"3.141593",
+            "Prints the appropriate amount of digits for real_t = float."
+        );
+        assert!(
+            num_real_t(3.1415f32 as real_t) == c"3.1415",
+            "Prints only reliable digits of 32-bit float when real_t = float."
+        );
+    }
+
+    // Checks doubles with many decimal places.
+    assert!(String::num(0.0000012345432123454321, -1) == c"0.00000123454321"); // -1 uses 14 as sane default.
+    assert!(String::num(0.0000012345432123454321, -1) == c"0.00000123454321"); // -1 is the default value.
+    assert!(String::num(-0.0000012345432123454321, -1) == c"-0.00000123454321");
+    assert!(String::num(-10000.0000012345432123454321, -1) == c"-10000.0000012345");
+    assert!(String::num(0.0000000000012345432123454321, -1) == c"0.00000000000123");
+    assert!(String::num(0.0000000000012345432123454321, 3) == c"0.0");
+
+    // Note: When relevant (remainder > 0.5), the last digit gets rounded up,
+    // which can also lead to not include a trailing zero, e.g. "...89" -> "...9".
+    assert!(String::num(0.0000056789876567898765, -1) == c"0.00000567898766"); // Should round last digit.
+    assert!(String::num(10000.000005678999999999, -1) == c"10000.000005679"); // We cut at ...789|99 which is rounded to ...79, so only 13 decimals.
+    assert!(String::num(42.12999999, 6) == c"42.13"); // Also happens with lower decimals count.
+
+    // 32 is MAX_DECIMALS. We can't reliably store that many so we can't compare against a string,
+    // but we can check that the string length is 34 (32 + 2 for "0.").
+    assert!(String::num(0.00000123456789987654321123456789987654321, 32).length() == 34);
+    assert!(String::num(0.00000123456789987654321123456789987654321, 42).length() == 34); // Should enforce MAX_DECIMALS.
+    assert!(String::num(10000.00000123456789987654321123456789987654321, 42).length() == 38); // 32 decimals + "10000.".
+}

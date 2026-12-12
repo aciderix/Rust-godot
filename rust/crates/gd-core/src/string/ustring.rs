@@ -3491,6 +3491,37 @@ impl String {
         String::num(num as f64, decimals)
     }
 
+    /// The shortest-ish decimal text of the number (Grisu2, `thirdparty/grisu2`, ADR-0028):
+    /// fixed notation from 10^-4 to 10^15, else `d.ddde+NN`; `nan`, `inf`, `-inf`.
+    // @godot-symbol: String::num_scientific(double)
+    pub fn num_scientific(num: f64) -> String {
+        if crate::math::math_funcs::is_nan(num) || crate::math::math_funcs::is_inf(num) {
+            return String::num(num, 0);
+        }
+        let mut buffer = [0u8; 256];
+        let last = crate::thirdparty::grisu2::to_chars(&mut buffer, num);
+        // `String::ascii(Span(buffer, last - buffer))`. ADR-0027: grisu2 writes only ASCII
+        // digits, '.', 'e', '+' and '-', so the error paths of `append_ascii` (NUL, above 127)
+        // are unreachable, and it copies like `append_latin1` without its NUL path.
+        let mut s = String::new();
+        s._append_latin1_without_nul(&buffer[..last]);
+        s
+    }
+
+    /// `num_scientific(float)`: Grisu2 on the `float` itself (its own boundaries).
+    // @godot-symbol: String::num_scientific(float)
+    pub fn num_scientific_f32(num: f32) -> String {
+        if crate::math::math_funcs::is_nan(num) || crate::math::math_funcs::is_inf(num) {
+            return String::num(num as f64, 0);
+        }
+        let mut buffer = [0u8; 256];
+        let last = crate::thirdparty::grisu2::to_chars(&mut buffer, num);
+        // ADR-0027: as in the `double` overload.
+        let mut s = String::new();
+        s._append_latin1_without_nul(&buffer[..last]);
+        s
+    }
+
     /// The number of characters of the integer in base 10 (with its sign).
     // @godot-symbol: String::num_characters(int64_t)
     pub fn num_characters(int: i64) -> u32 {
@@ -3875,6 +3906,12 @@ pub fn uitos(val: u64) -> String {
 // @godot-symbol: rtos(double)
 pub fn rtos(val: f64) -> String {
     String::num(val, -1)
+}
+
+/// `rtoss(double p_val)` (scientific version): `String::num_scientific(p_val)`.
+// @godot-symbol: rtoss(double)
+pub fn rtoss(val: f64) -> String {
+    String::num_scientific(val)
 }
 
 // --- Slices ------------------------------------------------------------------------------------

@@ -142,10 +142,10 @@ candidate = "portage (utilisé par harfbuzz)"
 adr = ""
 
 [grisu2]
-strategy = "undecided"
+strategy = "port"
 status = "todo"
-candidate = "portage (824 LOC)"
-adr = ""
+candidate = "portage Rust, identité stricte (ADR-0028), suit core/string/ustring"
+adr = "ADR-0028"
 
 [harfbuzz]
 strategy = "undecided"

@@ -9,7 +9,7 @@
 // get_slice_count / get_slice / get_slicec, split / rsplit / split_spaces, join. Step (d),
 // numbers: num (all decimals), num_real, num_int64 / num_uint64 (all bases), itos / uitos /
 // rtos, to_int / to_float of C strings and Strings, is_valid_*, pad_*, split_floats(_mk),
-// hex_encode_buffer, md5, their error messages.
+// hex_encode_buffer, md5, their error messages; num_scientific / rtoss (the real grisu2.h).
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
@@ -1200,6 +1200,27 @@ static void case_parse() {
 	calls.clear();
 }
 
+static void case_scientific() {
+	Out o(U);
+	std::vector<double> ds = number_doubles();
+	Rng r(4444);
+	for (int i = 0; i < 3000; i++) {
+		ds.push_back(dbits(r.next()));
+	}
+	for (double d : ds) {
+		put_str(o, String::num_scientific(d));
+		put_str(o, rtoss(d));
+	}
+	std::vector<float> fs = number_floats();
+	for (int i = 0; i < 3000; i++) {
+		fs.push_back(fbits((uint32_t)r.next()));
+	}
+	for (float f : fs) {
+		put_str(o, String::num_scientific(f));
+	}
+	o.emit("scientific");
+}
+
 static Val number_errors() {
 	calls.clear();
 	error_count = 0;
@@ -1368,6 +1389,7 @@ int main() {
 	case_numbers();
 	case_parse();
 	write(U, "number_errors", number_errors());
+	case_scientific();
 	random_case("random", 3000, 1203);
 	return 0;
 }

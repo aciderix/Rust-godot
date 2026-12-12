@@ -68,7 +68,7 @@
 | angle | 2,469 | modules/openxr, platform/android, platform/linuxbsd, platform/macos … | undecided | todo | bindings |  |
 | mingw-std-threads | 1,883 | core/os | undecided | todo | n/a en Rust (std::thread) |  |
 | gamepadmotionhelpers | 1,116 | core/input | undecided | todo | portage |  |
-| grisu2 | 824 | core/string | undecided | todo | portage (824 LOC) |  |
+| grisu2 | 824 | core/string | port | todo | portage Rust, identité stricte (ADR-0028), suit core/string/ustring | ADR-0028 |
 | swappy-frame-pacing | 709 | drivers/vulkan | undecided | todo | bindings Android |  |
 | offset_allocator | 492 | drivers/metal | undecided | todo | offset-allocator crate (portage Rust existant) |  |
 | certs | 0 |  | undecided | todo | données (bundle CA) — réutilisé tel quel |  |

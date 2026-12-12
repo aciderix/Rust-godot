@@ -41,3 +41,4 @@ observable, la portée du portage ou la référence C++ reste soumise à l'utili
 | 0025 | Éléments que le C++ laisse non initialisés : initialisés en Rust | Accepté |
 | 0026 | `String` en Rust : représentation identique, chaînes C, conversions propres à Rust | Accepté |
 | 0027 | Appels à une fonction en attente dont le chemin d'erreur est inatteignable | Accepté |
+| 0028 | `thirdparty/grisu2` : portage Rust, identité stricte | Accepté |
