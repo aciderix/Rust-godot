@@ -824,11 +824,34 @@ def load_claims():
     return out
 
 
+_CASE_OVERRIDES = None
+
+
+def case_overrides() -> dict:
+    """`[cases]` of port/test_map.toml: `"<file>::<TEST_CASE>" = [units]`, for a file that
+    tests several units (e.g. test_rid.cpp, whose `[RID_Owner]` case tests rid_owner)."""
+    global _CASE_OVERRIDES
+    if _CASE_OVERRIDES is None:
+        try:
+            import tomllib
+
+            _CASE_OVERRIDES = tomllib.loads(read_text(PORT / "test_map.toml")).get("cases", {})
+        except Exception:
+            _CASE_OVERRIDES = {}
+    return _CASE_OVERRIDES
+
+
 def cpp_test_cases_for(unit: str, tests_index) -> list[str]:
+    overrides = case_overrides()
     out = []
     for t in tests_index:
-        if unit in t["units"]:
-            out += t["test_cases"]
+        for case in t["test_cases"]:
+            owners = overrides.get(f"{t['file']}::{case}")
+            if owners is not None:
+                if unit in owners:
+                    out.append(case)
+            elif unit in t["units"]:
+                out.append(case)
     return out
 
 

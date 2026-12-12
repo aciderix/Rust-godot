@@ -16,3 +16,8 @@
 "tests/scene/test_path_follow_3d.cpp" = ["scene/3d/path_3d"]
 "tests/scene/test_primitives.cpp" = ["scene/resources/3d/primitive_meshes"]
 "tests/core/test_validate_testing.cpp" = []
+
+# Per TEST_CASE mapping, when one file tests several units: "<file>::<TEST_CASE>" = [units].
+# The other cases of the file keep the units of [files] (or of the heuristics).
+[cases]
+"tests/core/templates/test_rid.cpp::[RID_Owner] Thread safety" = ["core/templates/rid_owner"]
