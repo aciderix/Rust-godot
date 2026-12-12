@@ -43,7 +43,7 @@
 | `core/string/print_string` | in_progress |  | 18 | 0 | waiting for core/math/color, core/os/os, core/string/ustring, core/variant/variant |
 | `core/string/ustring` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 179 | 69 |  |
 | `core/templates/cowdata` | in_progress |  | 2 | 0 | waiting for core/error/error_macros, core/os/os, core/string/print_string |
-| `core/templates/local_vector` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 1 | 1 | waiting for core/os/os, core/string/print_string |
+| `core/templates/local_vector` | in_progress |  | 1 | 1 | waiting for core/os/os, core/string/print_string |
 | `core/templates/vector` | in_progress |  | 2 | 2 | waiting for core/error/error_macros, core/math/color, core/math/vector3, core/math/vector4, core/os/os, core/string/print_string, core/string/ustring, core/templates/cowdata, core/variant/variant |
 
 ## Verified units (36)

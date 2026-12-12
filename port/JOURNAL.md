@@ -1055,3 +1055,52 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 16) — `local_vector` ; `replace` / `replacen`
+
+- **`core/templates/local_vector`** (`2dbb7db46`, réservation libérée : elle n'attend plus que
+  l'OS, ADR-0019 §5) :
+  - `LocalVector<T, U, TIGHT>` (index `uint32_t` ou `uint64_t`, arithmétique modulaire comme
+    l'entier non signé du C++ ; `force_trivial` omis : un `static_assert` n'admet que
+    `false`), `TightLocalVector`, itérateurs, toutes les méthodes ; bloc alloué par
+    `Memory::realloc_static` (ADR-0020) ;
+  - `reserve` attend l'OS (`WARN_VERBOSE`) ; `push_back`, `_resize` et les constructeurs
+    utilisent le reste de `reserve`, où l'avertissement est inatteignable (ADR-0027) ;
+  - les déplacements suivent les libérations du C++ (une affectation par déplacement libère
+    sa cible) ; `operator=(Vector &&)` copie en fait les éléments (`Vector::operator[]` est
+    `const`) : la forme Rust prend une référence ;
+  - nouvelle fonctionnalité Cargo `deprecated` (par défaut, `DISABLE_DEPRECATED` non
+    défini) pour `invert()`, ligne ajoutée dans `port/BUILD_OPTIONS.md` ;
+  - oracle : capacités (normale et serrée), erreurs, 3 plantages d'index (processus
+    enfants), script d'éléments suivis, 3 000 + 800 opérations aléatoires, index 64 bits,
+    itérateurs ; 7 TEST_CASE sur 8 (le 8ᵉ appelle `reserve`) ; 18/18 mutations détectées.
+- **`ustring`** (`0f6b543ec`) : `_replace_common`, `replace`, `replacen` (String et chaîne C ;
+  la version C accepte `nullptr` comme remplacement, via `String(p_with)`). Nouveau golden
+  `replace` ; 5/5 mutations détectées. L'oracle d'`ustring` définit aussi
+  `is_print_verbose_enabled()` par `abort()`.
+- Tests : 516 (défaut), 516 (double), 485 (sans fonctionnalités par défaut), 510 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 36 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. `core/string/ustring` (réservée), étapes suivantes, chacune avec oracle (le vrai
+     `ustring.cpp`), tests, mutations, commit :
+     d) nombres : `num*`, `to_int` / `to_float`, `itos` / `rtos`, `pad_decimals` /
+        `pad_zeros`, `split_floats` / `split_ints`… ; porter `thirdparty/grisu2` pour
+        `num_scientific` ;
+     e) casse, chemins, échappements, comparateurs naturels et de fichiers ;
+     chaque fonction qui peut atteindre `print_unicode_error` ou une autre unité ultérieure
+     en `@godot-wait` (ADR-0019), sauf justification ADR-0027 au site d'appel ;
+  2. proposer à l'utilisateur de lancer le pilote de l'ADR-0008 (modèle objet) : il retient
+     Variant, donc `utf8()`, `vformat`, `format`, `sprintf`… ;
+  3. ensuite : `core/os/thread`, `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4, color}`, `core/version`,
+     `core/input/default_controller_mappings`.
+  Note (ADR-0019) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/math/vector2`,
+  `core/math/vector2i`, `core/string/print_string`, `core/templates/cowdata`,
+  `core/templates/vector`, `core/templates/local_vector`. Quand une unité attendue devient
+  `ported`, `next` et `check` signalent la reprise : porter alors le symbole et retirer le
+  marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.

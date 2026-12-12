@@ -1,4 +1,0 @@
-unit = "core/templates/local_vector"
-by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
-date = "2026-12-12T16:51:31+00:00"
-note = "Dépendance d'ustring (replace / replacen) ; utilisée par 85 unités. reserve attend l'OS (WARN_VERBOSE), inatteignable depuis push_back / _resize / constructeurs (ADR-0027)."
