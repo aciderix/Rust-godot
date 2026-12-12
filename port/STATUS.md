@@ -12,8 +12,8 @@
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2613 | 1,442,680 |
-| claimed | 2 | 875 |
-| in_progress | 7 | 8,965 |
+| claimed | 1 | 464 |
+| in_progress | 8 | 9,376 |
 | ported | 0 | 0 |
 | verified | 36 | 14,685 |
 
@@ -40,7 +40,7 @@
 | `core/math/vector2` | in_progress |  | 4 | 2 | waiting for core/string/ustring |
 | `core/math/vector2i` | in_progress |  | 1 | 0 | waiting for core/string/ustring |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
-| `core/string/print_string` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/string/print_string` | in_progress |  | 18 | 0 | waiting for core/math/color, core/os/os, core/string/ustring, core/variant/variant |
 | `core/string/ustring` | in_progress |  | - | - |  |
 | `core/templates/cowdata` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 
@@ -54,7 +54,7 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (482 units; first 25 by wave)
+## Ready to start now (485 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -71,7 +71,10 @@
 | 1 | `core/os/thread` | 263 | 0 |
 | 1 | `core/math/vector3i` | 362 | 1 |
 | 1 | `core/math/vector4i` | 399 | 1 |
+| 1 | `core/templates/hash_set` | 449 | 1 |
 | 1 | `core/math/vector4` | 470 | 1 |
+| 1 | `core/templates/hash_map` | 596 | 1 |
+| 1 | `core/templates/a_hash_map` | 633 | 1 |
 | 1 | `core/math/color` | 992 | 1 |
 | 1 | `core/math/rect2i` | 246 | 1 |
 | 1 | `core/math/rect2` | 714 | 1 |
@@ -80,9 +83,6 @@
 | 0 | `servers/audio/audio_server_types` | 38 | 0 |
 | 0 | `servers/audio/audio_server_constants` | 40 | 0 |
 | 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
-| 0 | `servers/rendering/rendering_shader_library` | 48 | 0 |
-| 0 | `servers/audio/audio_server_enums` | 50 | 0 |
-| 0 | `servers/rendering/renderer_rd/storage_rd/forward_id_storage` | 55 | 0 |
 
 ## Progress by layer and wave
 

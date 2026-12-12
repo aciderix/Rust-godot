@@ -1,0 +1,89 @@
+{
+ "generated": "2026-12-12T11:37:01+00:00",
+ "godot_commit": "6b1d9928daae3867beddb1110a99468b4b09cf34",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "#define print_verbose",
+   "kind": "macro"
+  },
+  {
+   "id": "PrintHandlerFunc",
+   "kind": "typedef"
+  },
+  {
+   "id": "PrintHandlerList",
+   "kind": "cxxrecord"
+  },
+  {
+   "id": "PrintHandlerList::next",
+   "kind": "field"
+  },
+  {
+   "id": "PrintHandlerList::printfunc",
+   "kind": "field"
+  },
+  {
+   "id": "PrintHandlerList::userdata",
+   "kind": "field"
+  },
+  {
+   "id": "__print_fallback(const String &, bool, bool)",
+   "kind": "function"
+  },
+  {
+   "id": "__print_line(const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "__print_line_rich(const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "_print_func",
+   "kind": "var"
+  },
+  {
+   "id": "add_print_handler(PrintHandlerList *)",
+   "kind": "function"
+  },
+  {
+   "id": "is_print_verbose_enabled()",
+   "kind": "function"
+  },
+  {
+   "id": "is_printing",
+   "kind": "var"
+  },
+  {
+   "id": "print_error(const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "print_handler_list",
+   "kind": "var"
+  },
+  {
+   "id": "print_line(Args...)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "print_line_rich(Args...)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "print_raw(const String &)",
+   "kind": "function"
+  },
+  {
+   "id": "remove_print_handler(const PrintHandlerList *)",
+   "kind": "function"
+  },
+  {
+   "id": "stringify_variants(const Span<Variant> &)",
+   "kind": "function"
+  }
+ ],
+ "translation_unit": "core/string/print_string.cpp",
+ "unit": "core/string/print_string"
+}
