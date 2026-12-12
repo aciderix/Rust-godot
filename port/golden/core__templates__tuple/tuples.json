@@ -1,0 +1,8 @@
+{
+  "unit": "core/templates/tuple",
+  "case": "tuples",
+  "engine": "4.8.rc.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "value": {"t":"Array","v":[{"t":"int","v":"1"},{"t":"float","v":"0000000000000440","s":"2.5"},{"t":"int","v":"255"},{"t":"int","v":"-7"},{"t":"String","v":"abc"},{"t":"float","v":"0000000000000e40","s":"3.75"},{"t":"int","v":"3"},{"t":"String","v":"abcd"},{"t":"int","v":"0"},{"t":"float","v":"0000000000000000","s":"0"},{"t":"int","v":"8"},{"t":"int","v":"16"},{"t":"bool","v":true},{"t":"bool","v":true},{"t":"bool","v":false}]}
+}

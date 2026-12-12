@@ -1,0 +1,65 @@
+{
+ "generated": "2026-12-12T06:43:53+00:00",
+ "godot_commit": "3977c58c202fc13f62a41b0899656714d87844d7",
+ "note": "Every id must be covered in Rust by `@godot-symbol: <id>` or `@godot-na: <id> -- <reason citing ADR-xxxx>`.",
+ "symbols": [
+  {
+   "id": "Tuple",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "Tuple<>",
+   "kind": "specialization"
+  },
+  {
+   "id": "Tuple<T, Rest...>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "Tuple<T, Rest...>::Tuple<type-parameter-0-0, type-parameter-0-1...>()",
+   "kind": "constructor"
+  },
+  {
+   "id": "Tuple<T, Rest...>::Tuple<type-parameter-0-0, type-parameter-0-1...>(F &&, R &&...)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "Tuple<T, Rest...>::value",
+   "kind": "field"
+  },
+  {
+   "id": "TupleGet",
+   "kind": "classtemplate"
+  },
+  {
+   "id": "TupleGet<0, Tuple<First, Rest...>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "TupleGet<0, Tuple<First, Rest...>>::tuple_get(Tuple<First, Rest...> &)",
+   "kind": "method"
+  },
+  {
+   "id": "TupleGet<I, Tuple<First, Rest...>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "TupleGet<I, Tuple<First, Rest...>>::tuple_get(Tuple<First, Rest...> &)",
+   "kind": "method"
+  },
+  {
+   "id": "is_zero_constructible<Tuple<Types...>>",
+   "kind": "partial_specialization"
+  },
+  {
+   "id": "tuple_get(Tuple<Types...> &)",
+   "kind": "functiontemplate"
+  },
+  {
+   "id": "tuple_get(const Tuple<Types...> &)",
+   "kind": "functiontemplate"
+  }
+ ],
+ "translation_unit": "modules/texture_streaming/texture_streaming.cpp",
+ "unit": "core/templates/tuple"
+}

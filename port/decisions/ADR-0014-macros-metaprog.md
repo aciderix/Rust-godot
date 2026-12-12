@@ -48,6 +48,16 @@ le compilateur C++ ; d'autres ont un comportement qui doit être porté.
    de rôle : `@godot-na` (§3). Les types caractère C++ hachent comme leur entier
    (`char16_t` = `u16`, `char32_t` = `u32`, `wchar_t` = `i32` sous Linux/macOS, `u16` sous
    Windows) ; une clé chaîne C (`const char *`) est un `&CStr`.
+   Ajout du 2026-12-12 (`core/templates/tuple`) : le tuple variadique récursif
+   `Tuple<Types...>` (`Tuple<T, Rest...> : Tuple<Rest...>`, champ `value`) est le **tuple
+   natif** de Rust `(T1, …, Tn)` (`Tuple<>` = `()`), construit par littéral (le constructeur
+   qui transmet ses arguments) ; son constructeur par défaut est `Default` (bibliothèque
+   standard : arité ≤ 12). `TupleGet<I, …>` / `tuple_get<I>` deviennent le trait
+   `TupleGet<const I: usize>` et les fonctions `tuple_get::<I>` / `tuple_get_mut::<I>`,
+   implémentés par macro pour les arités 1 à 16 (le moteur va jusqu'à 15 arguments :
+   `FUNC15`, `servers/server_wrap_mt_common.h`) ; `is_zero_constructible` d'un tuple est la
+   conjonction de ses éléments (arités 0 à 16). La disposition mémoire des éléments (inversée
+   en C++ par l'héritage) n'est pas observable.
 5. **Nommage** : le nommage mécanique de l'ADR-0005 garde les noms C++ (`MIN`, `SIGN`,
    `_global_mutex`) ; les lints `non_snake_case`, `non_upper_case_globals` et
    `non_camel_case_types` sont donc autorisés au niveau du workspace.
