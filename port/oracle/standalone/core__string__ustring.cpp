@@ -3,7 +3,9 @@
 // char32_t C strings), concatenation, hashing, CharStringT, CharProxy, strlen / strnlen /
 // str_compare, error messages, and random sequences on handles that share buffers. Step (c),
 // search: find* / rfind* / findmk, begins_with / ends_with, contains*, count*, substr, match,
-// subsequences, bigrams, similarity, with the int bounds of every position argument.
+// subsequences, bigrams, similarity, with the int bounds of every position argument; and
+// edition: insert, remove_char(s), replace_first / replace_char(s), repeat, reverse, left /
+// right, l/r/strip_edges, trim_*, l/rpad, quote / unquote, indent / dedent.
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
@@ -792,6 +794,131 @@ static void case_findmk() {
 	o.emit("findmk");
 }
 
+// --- step (c): edition -------------------------------------------------------------------
+
+// Replacement strings (code points) and C strings.
+static const std::vector<std::vector<char32_t>> WITH = { {}, { 0x78 }, { 0x58, 0x59, 0x5a }, { 0xe9, 0x1f600 } };
+static const char *const WITH_C[] = { "", "x", "XYZ", "\xe9" };
+static const char32_t WITH_CHARS[] = { 0x78, 0xe9, 0x1f600, 0 };
+static const int REPEATS[] = { INT32_MIN, -1, 0, 1, 2, 3, 5, 7 };
+static const int PADS[] = { INT32_MIN + 1000, -1, 0, 3, 5, 8, 12, 20 };
+
+// Multi-line and whitespace strings (indent, dedent, strip_edges).
+static const std::vector<std::vector<char32_t>> LINES = {
+	{},
+	{ 0x0a },
+	{ 0x61, 0x0a, 0x62 },
+	{ 0x20, 0x20, 0x61, 0x0a, 0x20, 0x20, 0x62 },
+	{ 0x20, 0x20, 0x61, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x62, 0x0a, 0x20, 0x20, 0x63 },
+	{ 0x09, 0x61, 0x0a, 0x09, 0x62, 0x0a },
+	{ 0x20, 0x20, 0x61, 0x0a, 0x0a, 0x20, 0x20, 0x62 },
+	{ 0x0a, 0x20, 0x20, 0x78, 0x0a },
+	{ 0x20, 0x20, 0x61, 0x0a, 0x20, 0x62 },
+	{ 0x20, 0x0a, 0x20, 0x20, 0x61 },
+	{ 0x20, 0x61, 0x20 },
+	{ 0x09, 0x0a, 0x61, 0x20, 0x62, 0x0d, 0x0a },
+	{ 0x20, 0x20, 0x20 },
+	{ 0x01, 0x61, 0x1f },
+	{ 0x20, 0x7f, 0x20 },
+	{ 0x20, 0xa0, 0x61, 0x3000 },
+};
+static const std::vector<std::vector<char32_t>> PREFIXES = { {}, { 0x09 }, { 0x3e, 0x20 }, { 0x1f600 } };
+
+static void put_edit_common(Out &o, const String &sa) {
+	for (int at : FROMS) {
+		put_str(o, sa.insert(at, mk(WITH[2])));
+	}
+	put_str(o, sa.insert(1, String()));
+	for (char32_t c : SCHARS) {
+		put_str(o, sa.remove_char(c));
+	}
+	for (const std::vector<char32_t> &b : SPOOL) {
+		put_str(o, sa.remove_chars(mk(b)));
+		put_str(o, sa.lstrip(mk(b)));
+		put_str(o, sa.rstrip(mk(b)));
+		put_str(o, sa.trim_prefix(mk(b)));
+		put_str(o, sa.trim_suffix(mk(b)));
+		for (const std::vector<char32_t> &w : WITH) {
+			put_str(o, sa.replace_first(mk(b), mk(w)));
+		}
+		for (char32_t w : WITH_CHARS) {
+			put_str(o, sa.replace_chars(mk(b), w));
+		}
+	}
+	for (int k = 0; k < NSCPOOL; k++) {
+		put_str(o, sa.remove_chars(SCPOOL[k]));
+		put_str(o, sa.trim_prefix(SCPOOL[k]));
+		put_str(o, sa.trim_suffix(SCPOOL[k]));
+		for (const char *w : WITH_C) {
+			put_str(o, sa.replace_first(SCPOOL[k], w));
+		}
+		for (char32_t w : WITH_CHARS) {
+			put_str(o, sa.replace_chars(SCPOOL[k], w));
+		}
+	}
+	put_str(o, sa.trim_prefix((const char *)nullptr));
+	put_str(o, sa.trim_suffix((const char *)nullptr));
+	for (char32_t k : SCHARS) {
+		for (char32_t w : WITH_CHARS) {
+			put_str(o, sa.replace_char(k, w));
+		}
+	}
+	for (int n : REPEATS) {
+		put_str(o, sa.repeat(n));
+	}
+	put_str(o, sa.reverse());
+	for (int n : FROMS) {
+		put_str(o, sa.left(n));
+		put_str(o, sa.right(n));
+	}
+	for (int n : PADS) {
+		for (const std::vector<char32_t> &w : WITH) {
+			put_str(o, sa.lpad(n, mk(w)));
+			put_str(o, sa.rpad(n, mk(w)));
+		}
+	}
+	for (const std::vector<char32_t> &q : WITH) {
+		put_str(o, sa.quote(mk(q)));
+	}
+	put_str(o, sa.quote());
+	put_str(o, sa.unquote());
+	for (int l = 0; l < 2; l++) {
+		for (int r = 0; r < 2; r++) {
+			put_str(o, sa.strip_edges(l, r));
+		}
+	}
+	for (const std::vector<char32_t> &p : PREFIXES) {
+		put_str(o, sa.indent(mk(p)));
+	}
+	put_str(o, sa.dedent());
+	o.i(error_count);
+}
+
+static void case_edit() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : SPOOL) {
+		put_edit_common(o, mk(a));
+	}
+	for (const std::vector<char32_t> &a : LINES) {
+		put_edit_common(o, mk(a));
+	}
+	o.emit("edit");
+	calls.clear();
+}
+
+static Val edit_errors() {
+	calls.clear();
+	error_count = 0;
+	String s("abc");
+	std::vector<Val> r;
+	r.push_back(enc_string(s.replace_char('a', 0).utf8().get_data()));
+	r.push_back(enc_string(s.replace_chars(String("ab"), 0).utf8().get_data()));
+	r.push_back(enc_string(s.replace_chars("ab", 0).utf8().get_data()));
+	r.push_back(enc_int(s.repeat(-1).size()));
+	r.push_back(take_calls());
+	return enc_list(r);
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -938,6 +1065,8 @@ int main() {
 	case_count();
 	case_substr();
 	case_findmk();
+	case_edit();
+	write(U, "edit_errors", edit_errors());
 	random_case("random", 3000, 1203);
 	return 0;
 }

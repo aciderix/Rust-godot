@@ -1,8 +1,10 @@
 //! Port of `core/string/ustring.h` / `ustring.cpp`: `String` (UTF-32 text with copy-on-write
 //! semantics), `CharStringT` (`CharString`, `Char16String`), `CharProxy` and the C string
 //! utilities — IN PROGRESS, by families of symbols (port/JOURNAL.md, suite 13). Ported so
-//! far: the base (constructors, size and access, comparisons, concatenation, hashing) and
-//! the search functions (`substr`, `find*`, `begins_with`, `count*`, `match`, …).
+//! far: the base (constructors, size and access, comparisons, concatenation, hashing), the
+//! search functions (`substr`, `find*`, `begins_with`, `count*`, `match`, …) and the
+//! edition functions (`insert`, `remove_char(s)`, `replace_first`, `replace_char(s)`,
+//! `repeat`, `left` / `right`, `strip_edges`, `l/rpad`, `indent` / `dedent`, …).
 //!
 //! - **Representation** (ADR-0026): `String { _cowdata: CowData<char32_t> }` holds the
 //!   characters then a terminating `0`; `size()` counts it, `length() = size() - 1`, an
@@ -1957,6 +1959,765 @@ impl String {
     }
 }
 
+// --- Edition ---------------------------------------------------------------------------------
+
+/// Whether `c` is one of `chars` (each converted to `char32_t` as in C++: a `char` is
+/// sign-extended where it is signed).
+// @godot-symbol: _contains_char(char32_t, const T *, int)
+fn _contains_char<T: StrChar>(c: char32_t, chars: &[T]) -> bool {
+    for &ch in chars {
+        if c == ch.to_char32() {
+            return true;
+        }
+    }
+
+    false
+}
+
+/// `remove_chars` of `p_chars_len` characters (a slice of them).
+// @godot-symbol: _remove_chars_common(const String &, const T *, int)
+fn _remove_chars_common<T: StrChar>(this: &String, chars: &[T]) -> String {
+    // Delegate if p_chars has a single element.
+    if chars.len() == 1 {
+        return this.remove_char(chars[0].to_char32());
+    } else if chars.is_empty() {
+        return this.clone();
+    }
+
+    let len = this.length() as usize;
+
+    if len == 0 {
+        return this.clone();
+    }
+
+    let old_ptr = this.span().as_slice();
+    let mut index = 0;
+    while index < len {
+        if _contains_char(old_ptr[index], chars) {
+            break;
+        }
+        index += 1;
+    }
+
+    // If no occurrence of `chars` was found, return this.
+    if index == len {
+        return this.clone();
+    }
+
+    // If we found at least one occurrence of `chars`, create new string, allocating enough
+    // space for the current length minus one.
+    let mut new_string = String::new();
+    let _ = new_string.resize_uninitialized(len as i64);
+    let new_size = {
+        let new_ptr = new_string._buffer_mut();
+
+        // Copy part of input before `char`.
+        new_ptr[..index].copy_from_slice(&old_ptr[..index]);
+
+        let mut new_size = index;
+
+        // Copy rest, skipping `chars`.
+        index += 1;
+        while index < len {
+            let old_char = old_ptr[index];
+            if !_contains_char(old_char, chars) {
+                new_ptr[new_size] = old_char;
+                new_size += 1;
+            }
+            index += 1;
+        }
+
+        new_ptr[new_size] = 0;
+        new_size
+    };
+
+    // Shrink new string to fit.
+    let _ = new_string.resize_uninitialized(new_size as i64 + 1);
+
+    new_string
+}
+
+/// `replace_chars` of `p_keys_len` keys (a slice of them).
+// @godot-symbol: _replace_chars_common(const String &, const T *, int, char32_t)
+fn _replace_chars_common<T: StrChar>(this: &String, keys: &[T], with: char32_t) -> String {
+    crate::err_fail_cond_v_msg!(with == 0 => "p_with == 0", this.clone() => "p_this", "`with` must not be the NUL character.");
+
+    // Delegate if p_keys is a single element.
+    if keys.len() == 1 {
+        return this.replace_char(keys[0].to_char32(), with);
+    } else if keys.is_empty() {
+        return this.clone();
+    }
+
+    let len = this.length() as usize;
+    if len == 0 {
+        return this.clone();
+    }
+
+    let old_ptr = this.span().as_slice();
+    let mut index = 0;
+    while index < len {
+        if _contains_char(old_ptr[index], keys) {
+            break;
+        }
+        index += 1;
+    }
+
+    // If no occurrence of `keys` was found, return this.
+    if index == len {
+        return this.clone();
+    }
+
+    // If we found at least one occurrence of `keys`, create new string.
+    let mut new_string = String::new();
+    let _ = new_string.resize_uninitialized(len as i64 + 1);
+    {
+        let new_ptr = new_string._buffer_mut();
+
+        // Copy part of input before `key`.
+        new_ptr[..index].copy_from_slice(&old_ptr[..index]);
+
+        new_ptr[index] = with;
+
+        // Copy or replace rest of input.
+        index += 1;
+        while index < len {
+            let old_char = old_ptr[index];
+            if _contains_char(old_char, keys) {
+                new_ptr[index] = with;
+            } else {
+                new_ptr[index] = old_char;
+            }
+            index += 1;
+        }
+
+        new_ptr[index] = 0;
+    }
+
+    new_string
+}
+
+impl String {
+    /// A copy with `p_string` inserted at `p_at_pos` (clamped to the length); unchanged for a
+    /// negative position or an empty `p_string`.
+    // @godot-symbol: String::insert(int, const String &) const
+    pub fn insert(&self, at_pos: i32, string: &String) -> String {
+        if string.is_empty() || at_pos < 0 {
+            return self.clone();
+        }
+
+        let mut at_pos = at_pos;
+        if at_pos > self.length() {
+            at_pos = self.length();
+        }
+
+        let mut ret = String::new();
+        let _ = ret.resize_uninitialized(
+            self.length().wrapping_add(string.length()).wrapping_add(1) as i64,
+        );
+        {
+            let ret_ptrw = ret._buffer_mut();
+            let this_ptr = self.span().as_slice();
+            let (at, slen, len) = (
+                at_pos as usize,
+                string.length() as usize,
+                self.length() as usize,
+            );
+            let mut w = 0;
+
+            if at > 0 {
+                ret_ptrw[..at].copy_from_slice(&this_ptr[..at]);
+                w += at;
+            }
+
+            ret_ptrw[w..w + slen].copy_from_slice(string.span().as_slice());
+            w += slen;
+
+            if at < len {
+                ret_ptrw[w..w + (len - at)].copy_from_slice(&this_ptr[at..]);
+                w += len - at;
+            }
+
+            ret_ptrw[w] = 0;
+        }
+
+        ret
+    }
+
+    /// A copy without the character (unchanged for `0`). When at least one is removed, the
+    /// buffer keeps its terminating `0` even if no character is left (`size() == 1`).
+    // @godot-symbol: String::remove_char(char32_t) const
+    pub fn remove_char(&self, char: char32_t) -> String {
+        if char == 0 {
+            return self.clone();
+        }
+
+        let len = self.length() as usize;
+        if len == 0 {
+            return self.clone();
+        }
+
+        let old_ptr = self.span().as_slice();
+        let mut index = 0;
+        while index < len {
+            if old_ptr[index] == char {
+                break;
+            }
+            index += 1;
+        }
+
+        // If no occurrence of `char` was found, return this.
+        if index == len {
+            return self.clone();
+        }
+
+        // If we found at least one occurrence of `char`, create new string, allocating enough
+        // space for the current length minus one.
+        let mut new_string = String::new();
+        let _ = new_string.resize_uninitialized(len as i64);
+        let new_size = {
+            let new_ptr = new_string._buffer_mut();
+
+            // Copy part of input before `char`.
+            new_ptr[..index].copy_from_slice(&old_ptr[..index]);
+
+            let mut new_size = index;
+
+            // Copy rest, skipping `char`.
+            index += 1;
+            while index < len {
+                let old_char = old_ptr[index];
+                if old_char != char {
+                    new_ptr[new_size] = old_char;
+                    new_size += 1;
+                }
+                index += 1;
+            }
+
+            new_ptr[new_size] = _NULL;
+            new_size
+        };
+
+        // Shrink new string to fit.
+        let _ = new_string.resize_uninitialized(new_size as i64 + 1);
+
+        new_string
+    }
+
+    /// A copy without any of the characters of `p_chars` (its `length()` characters, NULs
+    /// included).
+    // @godot-symbol: String::remove_chars(const String &) const
+    pub fn remove_chars(&self, chars: &String) -> String {
+        _remove_chars_common(self, chars.span().as_slice())
+    }
+
+    /// `remove_chars(const char *)`: the `char`s compared as `char32_t`s (sign-extended where
+    /// `char` is signed).
+    // @godot-symbol: String::remove_chars(const char *) const
+    pub fn remove_chars_cstr(&self, chars: &CStr) -> String {
+        let chars = cstr_chars(chars);
+        _remove_chars_common(self, &chars[..chars.len() - 1])
+    }
+
+    /// A copy where the first occurrence of `p_key` is replaced with `p_with`.
+    // @godot-symbol: String::replace_first(const String &, const String &) const
+    pub fn replace_first(&self, key: &String, with: &String) -> String {
+        let mut pos = self.find(key, 0);
+        if pos >= 0 {
+            let old_length = self.length();
+            let key_length = key.length();
+            let with_length = with.length();
+
+            let mut new_string = String::new();
+            let _ = new_string.resize_uninitialized(
+                old_length
+                    .wrapping_add(with_length.wrapping_sub(key_length))
+                    .wrapping_add(1) as i64,
+            );
+            {
+                let new_ptrw = new_string._buffer_mut();
+                let old_ptr = self.span().as_slice();
+                let with_ptr = with.span().as_slice();
+                let mut w = 0;
+
+                if pos > 0 {
+                    new_ptrw[..pos as usize].copy_from_slice(&old_ptr[..pos as usize]);
+                    w += pos as usize;
+                }
+
+                if with_length != 0 {
+                    new_ptrw[w..w + with_length as usize].copy_from_slice(with_ptr);
+                    w += with_length as usize;
+                }
+                pos += key_length;
+
+                if pos != old_length {
+                    let rest = (old_length - pos) as usize;
+                    new_ptrw[w..w + rest].copy_from_slice(&old_ptr[pos as usize..]);
+                    w += rest;
+                }
+
+                new_ptrw[w] = 0;
+            }
+
+            return new_string;
+        }
+
+        self.clone()
+    }
+
+    /// `replace_first(const char *, const char *)`: the key is searched as by
+    /// [`String::find_cstr`], and the `char`s of `p_with` are written as `char32_t`s
+    /// (sign-extended where `char` is signed).
+    // @godot-symbol: String::replace_first(const char *, const char *) const
+    pub fn replace_first_cstr(&self, key: &CStr, with: &CStr) -> String {
+        let mut pos = self.find_cstr(key, 0);
+        if pos >= 0 {
+            let old_length = self.length();
+            let key_length = key.to_bytes().len() as i32;
+            let with = cstr_chars(with);
+            let with_length = (with.len() - 1) as i32;
+
+            let mut new_string = String::new();
+            let _ = new_string.resize_uninitialized(
+                old_length
+                    .wrapping_add(with_length.wrapping_sub(key_length))
+                    .wrapping_add(1) as i64,
+            );
+            {
+                let new_ptrw = new_string._buffer_mut();
+                let old_ptr = self.span().as_slice();
+                let mut w = 0;
+
+                if pos > 0 {
+                    new_ptrw[..pos as usize].copy_from_slice(&old_ptr[..pos as usize]);
+                    w += pos as usize;
+                }
+
+                for &c in &with[..with_length as usize] {
+                    new_ptrw[w] = c.to_char32();
+                    w += 1;
+                }
+                pos += key_length;
+
+                if pos != old_length {
+                    let rest = (old_length - pos) as usize;
+                    new_ptrw[w..w + rest].copy_from_slice(&old_ptr[pos as usize..]);
+                    w += rest;
+                }
+
+                new_ptrw[w] = 0;
+            }
+
+            return new_string;
+        }
+
+        self.clone()
+    }
+
+    /// A copy where every `p_key` character is replaced with `p_with` (an error for a NUL
+    /// `p_with`; unchanged for a NUL `p_key`).
+    // @godot-symbol: String::replace_char(char32_t, char32_t) const
+    pub fn replace_char(&self, key: char32_t, with: char32_t) -> String {
+        crate::err_fail_cond_v_msg!(with == 0 => "p_with == 0", self.clone() => "*this", "`with` must not be the NUL character.");
+
+        if key == 0 {
+            return self.clone();
+        }
+
+        let len = self.length() as usize;
+        if len == 0 {
+            return self.clone();
+        }
+
+        let old_ptr = self.span().as_slice();
+        let mut index = 0;
+        while index < len {
+            if old_ptr[index] == key {
+                break;
+            }
+            index += 1;
+        }
+
+        // If no occurrence of `key` was found, return this.
+        if index == len {
+            return self.clone();
+        }
+
+        // If we found at least one occurrence of `key`, create new string.
+        let mut new_string = String::new();
+        let _ = new_string.resize_uninitialized(len as i64 + 1);
+        {
+            let new_ptr = new_string._buffer_mut();
+
+            // Copy part of input before `key`.
+            new_ptr[..index].copy_from_slice(&old_ptr[..index]);
+
+            new_ptr[index] = with;
+
+            // Copy or replace rest of input.
+            index += 1;
+            while index < len {
+                if old_ptr[index] == key {
+                    new_ptr[index] = with;
+                } else {
+                    new_ptr[index] = old_ptr[index];
+                }
+                index += 1;
+            }
+
+            new_ptr[index] = _NULL;
+        }
+
+        new_string
+    }
+
+    /// A copy where every character of `p_keys` (its `length()` characters) is replaced with
+    /// `p_with`.
+    // @godot-symbol: String::replace_chars(const String &, char32_t) const
+    pub fn replace_chars(&self, keys: &String, with: char32_t) -> String {
+        _replace_chars_common(self, keys.span().as_slice(), with)
+    }
+
+    /// `replace_chars(const char *, char32_t)`: the `char`s compared as `char32_t`s
+    /// (sign-extended where `char` is signed).
+    // @godot-symbol: String::replace_chars(const char *, char32_t) const
+    pub fn replace_chars_cstr(&self, keys: &CStr, with: char32_t) -> String {
+        let keys = cstr_chars(keys);
+        _replace_chars_common(self, &keys[..keys.len() - 1], with)
+    }
+
+    /// The string repeated `p_count` times (an error for a negative count).
+    ///
+    /// ADR-0016: the sizes and offsets wrap as in the C++ build. ADR-0024: when
+    /// `p_count * length() + 1` wraps (a result above `INT_MAX` characters), the resize fails
+    /// with CowData's error and the C++ copies past the buffer (measured: a crash); the Rust
+    /// panics on the bounds of the slice.
+    // @godot-symbol: String::repeat(int) const
+    pub fn repeat(&self, count: i32) -> String {
+        crate::err_fail_cond_v_msg!(count < 0 => "p_count < 0", String::from(c"") => "\"\"", "Parameter count should be a positive number.");
+
+        if count == 0 {
+            return String::from(c"");
+        }
+
+        if count == 1 {
+            return self.clone();
+        }
+
+        let len = self.length();
+        let mut new_string = self.clone();
+        let _ = new_string.resize_uninitialized(count.wrapping_mul(len).wrapping_add(1) as i64);
+
+        {
+            let dst = new_string._buffer_mut();
+            let mut offset: i32 = 1;
+            let mut stride: i32 = 1;
+            while offset < count {
+                dst.copy_within(
+                    ..stride.wrapping_mul(len) as usize,
+                    offset.wrapping_mul(len) as usize,
+                );
+                offset = offset.wrapping_add(stride);
+                stride = stride.wrapping_mul(2).min(count.wrapping_sub(offset));
+            }
+            dst[count.wrapping_mul(len) as usize] = _NULL;
+        }
+        new_string
+    }
+
+    /// The characters in reverse order.
+    // @godot-symbol: String::reverse() const
+    pub fn reverse(&self) -> String {
+        let len = self.length() as usize;
+        if len <= 1 {
+            return self.clone();
+        }
+        let mut new_string = String::new();
+        let _ = new_string.resize_uninitialized(len as i64 + 1);
+        {
+            let src = self.span().as_slice();
+            let dst = new_string._buffer_mut();
+            for i in 0..len {
+                dst[i] = src[len - i - 1];
+            }
+            dst[len] = _NULL;
+        }
+        new_string
+    }
+
+    /// The first `p_len` characters (a negative `p_len` counts from the end).
+    // @godot-symbol: String::left(int) const
+    pub fn left(&self, len: i32) -> String {
+        let mut len = len;
+        if len < 0 {
+            len += self.length();
+        }
+
+        if len <= 0 {
+            return String::from(c"");
+        }
+
+        if len >= self.length() {
+            return self.clone();
+        }
+
+        let mut s = String::new();
+        s.append_utf32_unchecked(Span::from_slice(&self.span().as_slice()[..len as usize]));
+        s
+    }
+
+    /// The last `p_len` characters (a negative `p_len` counts from the start).
+    // @godot-symbol: String::right(int) const
+    pub fn right(&self, len: i32) -> String {
+        let mut len = len;
+        if len < 0 {
+            len += self.length();
+        }
+
+        if len <= 0 {
+            return String::from(c"");
+        }
+
+        if len >= self.length() {
+            return self.clone();
+        }
+
+        let mut s = String::new();
+        s.append_utf32_unchecked(Span::from_slice(
+            &self.span().as_slice()[(self.length() - len) as usize..],
+        ));
+        s
+    }
+
+    /// Every line that is not empty prefixed with `p_prefix`.
+    // @godot-symbol: String::indent(const String &) const
+    pub fn indent(&self, prefix: &String) -> String {
+        let mut new_string = String::new();
+        let mut line_start = 0;
+
+        for i in 0..self.length() {
+            let c = self[i];
+            if c == '\n' as char32_t {
+                if i == line_start {
+                    // `new_string += c;` (leave empty lines empty). ADR-0027: `c` is '\n', not
+                    // NUL, a surrogate or above 0x10ffff, so `append_utf32` copies it as
+                    // `append_utf32_unchecked` does.
+                    new_string.append_utf32_unchecked(Span::from_slice(&[c]));
+                } else {
+                    new_string += &(prefix + &self.substr(line_start, i - line_start + 1));
+                }
+                line_start = i + 1;
+            }
+        }
+        if line_start != self.length() {
+            new_string += &(prefix + &self.substr(line_start, -1));
+        }
+        new_string
+    }
+
+    /// The lines without the indentation of the first line that has text, where the other
+    /// lines share it.
+    // @godot-symbol: String::dedent() const
+    pub fn dedent(&self) -> String {
+        let mut new_string = String::new();
+        let mut indent = String::new();
+        let mut has_indent = false;
+        let mut has_text = false;
+        let mut line_start = 0;
+        let mut indent_stop = -1;
+
+        for i in 0..self.length() {
+            let c = self[i];
+            if c == '\n' as char32_t {
+                if has_text {
+                    new_string += &self.substr(indent_stop, i - indent_stop);
+                }
+                new_string += c"\n";
+                has_text = false;
+                line_start = i + 1;
+                indent_stop = -1;
+            } else if !has_text {
+                if c > 32 {
+                    has_text = true;
+                    if !has_indent {
+                        has_indent = true;
+                        indent = self.substr(line_start, i - line_start);
+                        indent_stop = i;
+                    }
+                }
+                if has_indent && indent_stop < 0 {
+                    let j = i - line_start;
+                    if j >= indent.length() || c != indent[j] {
+                        indent_stop = i;
+                    }
+                }
+            }
+        }
+
+        if has_text {
+            new_string += &self.substr(indent_stop, self.length() - indent_stop);
+        }
+
+        new_string
+    }
+
+    /// Without the characters `<= 32` at the start (`p_left`) and the end (`p_right`).
+    // @godot-symbol: String::strip_edges(bool, bool) const
+    pub fn strip_edges(&self, left: bool, right: bool) -> String {
+        let len = self.length();
+        let (mut beg, mut end) = (0, len);
+
+        if left {
+            for i in 0..len {
+                if self[i] <= 32 {
+                    beg += 1;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        if right {
+            for i in (0..len).rev() {
+                if self[i] <= 32 {
+                    end -= 1;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        if beg == 0 && end == len {
+            return self.clone();
+        }
+
+        self.substr(beg, end - beg)
+    }
+
+    /// Without the leading characters that are in `p_chars`.
+    // @godot-symbol: String::lstrip(const String &) const
+    pub fn lstrip(&self, chars: &String) -> String {
+        let len = self.length();
+        let mut beg = 0;
+
+        while beg < len {
+            if chars.find_char(self.get(beg), 0) == -1 {
+                break;
+            }
+            beg += 1;
+        }
+
+        if beg == 0 {
+            return self.clone();
+        }
+
+        self.substr(beg, len - beg)
+    }
+
+    /// Without the trailing characters that are in `p_chars`.
+    // @godot-symbol: String::rstrip(const String &) const
+    pub fn rstrip(&self, chars: &String) -> String {
+        let len = self.length();
+        let mut end = len - 1;
+
+        while end >= 0 {
+            if chars.find_char(self.get(end), 0) == -1 {
+                break;
+            }
+            end -= 1;
+        }
+
+        if end == len - 1 {
+            return self.clone();
+        }
+
+        self.substr(0, end + 1)
+    }
+
+    // @godot-symbol: String::trim_prefix(const String &) const
+    pub fn trim_prefix(&self, prefix: &String) -> String {
+        let s = self.clone();
+        if s.begins_with(prefix) {
+            return s.substr(prefix.length(), -1);
+        }
+        s
+    }
+
+    /// `trim_prefix(const char *)` (`None` for `nullptr`: unchanged, as `begins_with` is
+    /// false).
+    // @godot-symbol: String::trim_prefix(const char *) const
+    pub fn trim_prefix_cstr(&self, prefix: Option<&CStr>) -> String {
+        let s = self.clone();
+        if s.begins_with_cstr(prefix) {
+            let prefix_length = prefix.map_or(0, |p| p.to_bytes().len()) as i32;
+            return s.substr(prefix_length, -1);
+        }
+        s
+    }
+
+    // @godot-symbol: String::trim_suffix(const String &) const
+    pub fn trim_suffix(&self, suffix: &String) -> String {
+        let s = self.clone();
+        if s.ends_with(suffix) {
+            return s.substr(0, s.length() - suffix.length());
+        }
+        s
+    }
+
+    /// `trim_suffix(const char *)` (`None` for `nullptr`: unchanged, as `ends_with` is
+    /// false).
+    // @godot-symbol: String::trim_suffix(const char *) const
+    pub fn trim_suffix_cstr(&self, suffix: Option<&CStr>) -> String {
+        let s = self.clone();
+        if s.ends_with_cstr(suffix) {
+            let suffix_length = suffix.map_or(0, |p| p.to_bytes().len());
+            return s.substr(0, (s.length() as usize).wrapping_sub(suffix_length) as i32);
+        }
+        s
+    }
+
+    /// Right-padded with `p_character` repeated up to `p_min_length` characters.
+    /// ADR-0016: `p_min_length - length()` wraps as in the C++ build (a `p_min_length` near
+    /// `INT_MIN` then asks for a huge padding, as in C++).
+    // @godot-symbol: String::rpad(int, const String &) const
+    pub fn rpad(&self, min_length: i32, character: &String) -> String {
+        let mut s = self.clone();
+        let padding = min_length.wrapping_sub(s.length());
+        if padding > 0 {
+            s += &character.repeat(padding);
+        }
+        s
+    }
+
+    /// Left-pad with a character (see [`String::rpad`]).
+    // @godot-symbol: String::lpad(int, const String &) const
+    pub fn lpad(&self, min_length: i32, character: &String) -> String {
+        let mut s = self.clone();
+        let padding = min_length.wrapping_sub(s.length());
+        if padding > 0 {
+            s = &character.repeat(padding) + &s;
+        }
+        s
+    }
+
+    /// `p_quotechar + *this + p_quotechar`.
+    // @godot-symbol: String::quote(const String &) const
+    pub fn quote(&self, quotechar: &String) -> String {
+        &(quotechar + self) + quotechar
+    }
+
+    /// Without the enclosing quotes, if [`String::is_quoted`].
+    // @godot-symbol: String::unquote() const
+    pub fn unquote(&self) -> String {
+        if !self.is_quoted() {
+            return self.clone();
+        }
+
+        self.substr(1, self.length() - 2)
+    }
+}
+
 // Functions that wait (ADR-0019): their error paths report through `print_unicode_error`, or
 // they call such a function with arguments that can reach it (ADR-0027 §4).
 // @godot-wait: String::print_unicode_error(const String &, bool) const -- core/variant/variant, core/string/print_string : print_error(vformat(...))
@@ -1987,6 +2748,14 @@ impl String {
 // @godot-wait: operator==(const wchar_t *, const String &) -- core/variant/variant, core/string/print_string : under Windows, compares with String::utf16(p_chr)
 // @godot-wait: operator!=(const wchar_t *, const String &) -- core/variant/variant, core/string/print_string : compares with String((const char32_t *)p_chr) (String::utf16 under Windows)
 // @godot-wait: String::reserve(int64_t) -- core/templates/cowdata, core/error/error_macros, core/string/print_string, core/os/os : ERR_FAIL_COND_V(p_size < 0), then _cowdata.reserve(p_size)
+// @godot-wait: String::erase(int, int) const -- core/variant/variant : vformat in the messages of its ERR_FAIL_COND_V_MSG
+// @godot-wait: String::strip_escapes() const -- core/variant/variant, core/string/print_string : new_string += c (append_utf32) of characters that may be surrogates or invalid code points
+// @godot-wait: _replace_common(const String &, const String &, const String &, bool, int) -- core/templates/local_vector : collects the positions in a LocalVector<int>
+// @godot-wait: _replace_common(const String &, const char *, const char *, bool, int) -- core/templates/local_vector : collects the positions in a LocalVector<int>
+// @godot-wait: String::replace(const String &, const String &) const -- core/templates/local_vector : _replace_common
+// @godot-wait: String::replace(const char *, const char *) const -- core/templates/local_vector : _replace_common
+// @godot-wait: String::replacen(const String &, const String &) const -- core/templates/local_vector : _replace_common
+// @godot-wait: String::replacen(const char *, const char *) const -- core/templates/local_vector : _replace_common
 
 /// `operator+(const char *p_chr, const String &p_str)`: the Latin-1 C string (`None` for
 /// `nullptr`) followed by `str`.

@@ -1490,3 +1490,307 @@ fn cpp_doctest_similarity() {
     let c = String::from(c"Toad");
     assert!(a.similarity(&b) > a.similarity(&c));
 }
+
+// --- step (c): edition ------------------------------------------------------------------------
+
+/// Replacement strings (code points) and C strings.
+fn with() -> Vec<Vec<char32_t>> {
+    vec![
+        vec![],
+        vec![0x78],
+        vec![0x58, 0x59, 0x5a],
+        vec![0xe9, 0x1f600],
+    ]
+}
+const WITH_C: &[&CStr] = &[c"", c"x", c"XYZ", c"\xe9"];
+const WITH_CHARS: &[char32_t] = &[0x78, 0xe9, 0x1f600, 0];
+const REPEATS: &[i32] = &[i32::MIN, -1, 0, 1, 2, 3, 5, 7];
+const PADS: &[i32] = &[i32::MIN + 1000, -1, 0, 3, 5, 8, 12, 20];
+
+/// Multi-line and whitespace strings (indent, dedent, strip_edges).
+fn lines() -> Vec<Vec<char32_t>> {
+    vec![
+        vec![],
+        vec![0x0a],
+        vec![0x61, 0x0a, 0x62],
+        vec![0x20, 0x20, 0x61, 0x0a, 0x20, 0x20, 0x62],
+        vec![
+            0x20, 0x20, 0x61, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x62, 0x0a, 0x20, 0x20, 0x63,
+        ],
+        vec![0x09, 0x61, 0x0a, 0x09, 0x62, 0x0a],
+        vec![0x20, 0x20, 0x61, 0x0a, 0x0a, 0x20, 0x20, 0x62],
+        vec![0x0a, 0x20, 0x20, 0x78, 0x0a],
+        vec![0x20, 0x20, 0x61, 0x0a, 0x20, 0x62],
+        vec![0x20, 0x0a, 0x20, 0x20, 0x61],
+        vec![0x20, 0x61, 0x20],
+        vec![0x09, 0x0a, 0x61, 0x20, 0x62, 0x0d, 0x0a],
+        vec![0x20, 0x20, 0x20],
+        vec![0x01, 0x61, 0x1f],
+        vec![0x20, 0x7f, 0x20],
+        vec![0x20, 0xa0, 0x61, 0x3000],
+    ]
+}
+fn prefixes() -> Vec<Vec<char32_t>> {
+    vec![vec![], vec![0x09], vec![0x3e, 0x20], vec![0x1f600]]
+}
+
+fn put_edit_common(o: &mut Out, sa: &String, errors: &mut usize) {
+    let sp = spool();
+    let wi = with();
+    for &at in FROMS {
+        put_str(o, &sa.insert(at, &mk(&wi[2])));
+    }
+    put_str(o, &sa.insert(1, &String::new()));
+    for &c in SCHARS {
+        put_str(o, &sa.remove_char(c));
+    }
+    for b in &sp {
+        o.row(&(sa, b));
+        let sb = mk(b);
+        put_str(o, &sa.remove_chars(&sb));
+        put_str(o, &sa.lstrip(&sb));
+        put_str(o, &sa.rstrip(&sb));
+        put_str(o, &sa.trim_prefix(&sb));
+        put_str(o, &sa.trim_suffix(&sb));
+        for w in &wi {
+            put_str(o, &sa.replace_first(&sb, &mk(w)));
+        }
+        for &w in WITH_CHARS {
+            put_str(o, &sa.replace_chars(&sb, w));
+        }
+    }
+    for &k in SCPOOL {
+        o.row(&(sa, k));
+        put_str(o, &sa.remove_chars_cstr(k));
+        put_str(o, &sa.trim_prefix_cstr(Some(k)));
+        put_str(o, &sa.trim_suffix_cstr(Some(k)));
+        for &w in WITH_C {
+            put_str(o, &sa.replace_first_cstr(k, w));
+        }
+        for &w in WITH_CHARS {
+            put_str(o, &sa.replace_chars_cstr(k, w));
+        }
+    }
+    o.row(&(sa, "nullptr"));
+    put_str(o, &sa.trim_prefix_cstr(None));
+    put_str(o, &sa.trim_suffix_cstr(None));
+    for &k in SCHARS {
+        for &w in WITH_CHARS {
+            put_str(o, &sa.replace_char(k, w));
+        }
+    }
+    for &n in REPEATS {
+        put_str(o, &sa.repeat(n));
+    }
+    put_str(o, &sa.reverse());
+    for &n in FROMS {
+        put_str(o, &sa.left(n));
+        put_str(o, &sa.right(n));
+    }
+    for &n in PADS {
+        for w in &wi {
+            put_str(o, &sa.lpad(n, &mk(w)));
+            put_str(o, &sa.rpad(n, &mk(w)));
+        }
+    }
+    for q in &wi {
+        put_str(o, &sa.quote(&mk(q)));
+    }
+    put_str(o, &sa.quote(&String::from(c"\"")));
+    put_str(o, &sa.unquote());
+    for l in [false, true] {
+        for r in [false, true] {
+            put_str(o, &sa.strip_edges(l, r));
+        }
+    }
+    for p in prefixes() {
+        put_str(o, &sa.indent(&mk(&p)));
+    }
+    put_str(o, &sa.dedent());
+    *errors += take_errors().len();
+    o.put(*errors as i64);
+}
+
+#[test]
+fn edit_matches_cpp() {
+    if !char_is_signed() {
+        return; // the `char`s of the C strings convert sign-extended in the golden
+    }
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    let mut errors = 0;
+    for a in spool() {
+        put_edit_common(&mut o, &mk(&a), &mut errors);
+    }
+    for a in lines() {
+        put_edit_common(&mut o, &mk(&a), &mut errors);
+    }
+    o.check("edit", errors);
+}
+
+#[test]
+fn edit_errors_match_cpp() {
+    install();
+    take_errors();
+    let g = golden(UNIT, "edit_errors");
+    let e = as_list(&g["value"]);
+    let s = String::from(c"abc");
+    let r0 = s.replace_char('a' as char32_t, 0);
+    let r1 = s.replace_chars(&String::from(c"ab"), 0);
+    let r2 = s.replace_chars_cstr(c"ab", 0);
+    let r3 = s.repeat(-1);
+    assert_eq!(r0.to_string(), as_string(&e[0]));
+    assert_eq!(r1.to_string(), as_string(&e[1]));
+    assert_eq!(r2.to_string(), as_string(&e[2]));
+    assert_eq!(r3.size() as i64, as_int(&e[3]));
+    assert_eq!(take_errors(), recs_of(&e[4]));
+}
+
+/// ADR-0024 (doc of `String::repeat`): `p_count * length() + 1` wraps past `INT_MAX`, so the
+/// resize fails with CowData's error and the C++ copies past the buffer (measured: a crash);
+/// the Rust reports the same error, then panics on the bounds of the slice.
+#[test]
+#[should_panic(expected = "dest is out of bounds")]
+fn repeat_past_int_max_panics() {
+    let _ = String::from(c"ab").repeat(1 << 30);
+}
+
+// --- C++ TEST_CASEs of step (c), edition ---------------------------------------------------
+
+// @godot-test: [String] Insertion
+#[test]
+fn cpp_doctest_insertion() {
+    let mut s = String::from(c"Who is Frederic?");
+    s = s.insert(s.find_cstr(c"?", 0), &String::from(c" Chopin"));
+    assert!(s == c"Who is Frederic Chopin?");
+
+    s = String::from(c"foobar");
+    assert!(s.insert(0, &String::from(c"X")) == c"Xfoobar");
+    assert!(s.insert(-100, &String::from(c"X")) == c"foobar");
+    assert!(s.insert(6, &String::from(c"X")) == c"foobarX");
+    assert!(s.insert(100, &String::from(c"X")) == c"foobarX");
+    assert!(s.insert(2, &String::from(c"")) == c"foobar");
+
+    s = String::from(c"");
+    assert!(s.insert(0, &String::from(c"abc")) == c"abc");
+    assert!(s.insert(100, &String::from(c"abc")) == c"abc");
+    assert!(s.insert(-100, &String::from(c"abc")) == c"");
+    assert!(s.insert(0, &String::from(c"")) == c"");
+}
+
+// @godot-wait: [String] Erasing -- core/variant/variant : String::erase (vformat in its error messages)
+
+// @godot-test: [String] remove_char
+#[test]
+fn cpp_doctest_remove_char() {
+    let s = String::from(c"Banana");
+    assert!(s.remove_char('a' as char32_t) == c"Bnn");
+    assert!(s.remove_char(0) == c"Banana");
+    assert!(s.remove_char('x' as char32_t) == c"Banana");
+}
+
+// @godot-test: [String] remove_chars
+#[test]
+fn cpp_doctest_remove_chars() {
+    let s = String::from(c"Banana");
+    assert!(s.remove_chars_cstr(c"Ba") == c"nn");
+    assert!(s.remove_chars(&String::from(c"Ba")) == c"nn");
+    assert!(s.remove_chars_cstr(c"") == c"Banana");
+    assert!(s.remove_chars(&String::new()) == c"Banana");
+    assert!(s.remove_chars_cstr(c"xy") == c"Banana");
+    assert!(s.remove_chars(&String::from(c"xy")) == c"Banana");
+}
+
+// @godot-test: [String] replace_char
+#[test]
+fn cpp_doctest_replace_char() {
+    use std::sync::atomic::Ordering;
+    let s = String::from(c"Banana");
+    assert!(s.replace_char('n' as char32_t, 'x' as char32_t) == c"Baxaxa");
+    assert!(s.replace_char(0, 'x' as char32_t) == c"Banana");
+    CoreGlobals::print_error_enabled.store(false, Ordering::Relaxed); // ERR_PRINT_OFF
+    assert!(s.replace_char('n' as char32_t, 0) == c"Banana");
+    CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
+}
+
+// @godot-test: [String] replace_chars
+#[test]
+fn cpp_doctest_replace_chars() {
+    use std::sync::atomic::Ordering;
+    let s = String::from(c"Banana");
+    assert!(s.replace_chars(&String::from(c"Bn"), 'x' as char32_t) == c"xaxaxa");
+    assert!(s.replace_chars_cstr(c"Bn", 'x' as char32_t) == c"xaxaxa");
+    assert!(s.replace_chars(&String::new(), 'x' as char32_t) == c"Banana");
+    assert!(s.replace_chars_cstr(c"", 'x' as char32_t) == c"Banana");
+    CoreGlobals::print_error_enabled.store(false, Ordering::Relaxed); // ERR_PRINT_OFF
+    assert!(s.replace_chars(&String::from(c"Bn"), 0) == c"Banana");
+    assert!(s.replace_chars_cstr(c"Bn", 0) == c"Banana");
+    CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
+}
+
+// @godot-wait: [String] Find and replace -- core/templates/local_vector, core/variant/variant, core/string/print_string : String::replace / replacen (a LocalVector in _replace_common), and U"..." / L"..." strings in MULTICHECK_STRING_STRING_EQ
+// @godot-wait: [String] lstrip and rstrip -- core/variant/variant, core/string/print_string : String::utf8("¿") (append_utf8 reports invalid UTF-8 through print_unicode_error)
+// @godot-wait: [String] Strip escapes -- core/variant/variant, core/string/print_string : String::strip_escapes (append_utf32 of each kept character)
+
+// @godot-test: [String] Strip edges
+#[test]
+fn cpp_doctest_strip_edges() {
+    let s = String::from(c"\t Test Test   ");
+    assert!(s.strip_edges(true, false) == c"Test Test   ");
+    assert!(s.strip_edges(false, true) == c"\t Test Test");
+    assert!(s.strip_edges(true, true) == c"Test Test");
+}
+
+// @godot-wait: [String] Trim -- core/variant/variant, core/string/print_string : MULTICHECK_STRING_EQ also passes U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
+
+// @godot-test: [String] Right/Left
+#[test]
+fn cpp_doctest_right_left() {
+    let s = String::from(c"aaaTestbbb");
+    //                ^
+    assert!(s.right(6) == c"estbbb");
+    assert!(s.right(-6) == c"tbbb");
+    assert!(s.left(6) == c"aaaTes");
+    assert!(s.left(-6) == c"aaaT");
+}
+
+// @godot-test: [String] Repeat
+#[test]
+fn cpp_doctest_repeat() {
+    let s = String::from(c"abababab");
+    let x = String::from(c"ab");
+    let t = x.repeat(4);
+    assert!(t == s);
+}
+
+// @godot-test: [String] Reverse
+#[test]
+fn cpp_doctest_reverse() {
+    let s = String::from(c"Abcd");
+    assert!(s.reverse() == c"dcbA");
+}
+
+// @godot-test: [String] indent
+#[test]
+fn cpp_doctest_indent() {
+    let input: [&CStr; 4] = [c"", c"aaa\nbbb", c"\tcontains\n\tindent", c"empty\n\nline"];
+    let expected: [&CStr; 4] = [
+        c"",
+        c"\taaa\n\tbbb",
+        c"\t\tcontains\n\t\tindent",
+        c"\tempty\n\n\tline",
+    ];
+
+    for i in 0..3 {
+        assert!(String::from(input[i]).indent(&String::from(c"\t")) == expected[i]);
+    }
+}
+
+// @godot-test: [String] dedent
+#[test]
+fn cpp_doctest_dedent() {
+    let s = String::from(c"      aaa\n    bbb");
+    let t = String::from(c"aaa\nbbb");
+    assert!(s.dedent() == t);
+}

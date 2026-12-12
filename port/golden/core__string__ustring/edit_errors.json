@@ -1,0 +1,9 @@
+{
+  "unit": "core/string/ustring",
+  "case": "edit_errors",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections",
+  "value": {"t":"Array","v":[{"t":"String","v":"abc"},{"t":"String","v":"abc"},{"t":"String","v":"abc"},{"t":"int","v":"0"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"replace_char"},{"t":"String","v":"Condition \"p_with == 0\" is true. Returning: *this"},{"t":"String","v":"`with` must not be the NUL character."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"_replace_chars_common"},{"t":"String","v":"Condition \"p_with == 0\" is true. Returning: p_this"},{"t":"String","v":"`with` must not be the NUL character."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"_replace_chars_common"},{"t":"String","v":"Condition \"p_with == 0\" is true. Returning: p_this"},{"t":"String","v":"`with` must not be the NUL character."},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"repeat"},{"t":"String","v":"Condition \"p_count < 0\" is true. Returning: \"\""},{"t":"String","v":"Parameter count should be a positive number."},{"t":"bool","v":false},{"t":"int","v":"0"}]}]}]}
+}
