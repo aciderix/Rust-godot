@@ -1159,3 +1159,72 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 18) — `ustring` étape e : casse, comparateurs, chemins, échappements ; l'unité ne fait plus qu'attendre
+
+- **Casse** (`7a654e349f`) : `char_uppercase` / `char_lowercase`, `to_upper` / `to_lower`,
+  `_separate_compound_words`, `capitalize`, `to_camel_case` / `to_pascal_case` /
+  `to_snake_case` / `to_kebab_case`. Oracle `case` : ~90 chaînes (dont les entrées des tests
+  C++ en attente : cyrillique, grec, arménien), le jeu `SPOOL`, et les tables de casse de
+  0 à 0x2000. Mutations : 7/7.
+- **Comparateurs naturels et de fichiers** (`9567852208`) : `naturalcasecmp_to`,
+  `naturalnocasecmp_to`, `filecasecmp_to`, `filenocasecmp_to`, leurs 4 fonctions statiques,
+  `NaturalNoCaseComparator`, `FileNoCaseComparator`. Particularités mesurées et reproduites :
+  "." est plus grand que ".", "" est plus grand que ".", "01" égale "1", les variantes sans
+  casse comparent les `_find_upper` en `int` (les valeurs à partir de 0x80000000 passent en
+  premier). Oracle `natural` : toutes les paires de 148 chaînes, puis deux tris par
+  `Vector::sort_custom`. Mutations : 14/14. 2 tests C++ portés.
+- **Chemins** (`4e31a8d820`) : `simplify_path`, `get_base_dir`, `get_file`, `get_extension`,
+  `get_basename`, `path_join`, `path_to`, `path_to_file`, `is_absolute_path`,
+  `is_relative_path`, `is_resource_file`, `is_network_share_path`, `has_extension` (×2),
+  `is_valid_filename` / `validate_filename` et leur table. Oracle `paths` : 102 chemins,
+  puis les paires de 45 répertoires. Mutations : 28/29, la survivante est équivalente (une
+  seule passe de `//` → `/` dans `simplify_path` : `split("/", false)` jette de toute façon
+  les morceaux vides). Le test C++ « Path functions » est porté. Un commentaire `FIXME`
+  recopié du C++ a été reformulé (l'outil refuse ce marqueur dans une unité).
+- **Échappements et identifiants** (`112351f4e3`) : `c_escape`, `c_escape_multiline`,
+  `c_unescape`, `json_escape`, `xml_escape`, `property_name_encode`, `validate_*_identifier`,
+  `is_valid_*_identifier`, `is_valid_identifier`, `validate_node_name`,
+  `get_invalid_node_name_characters` (ADR-0027 : `String::chr` de la table ASCII fixe),
+  `to_utf32_buffer`, `lower_case` et `_humanize_digits` (statiques en C++, publiques
+  `doc(hidden)` pour les tests), `ETR`, `ETRN`, `sarray` (macro). Oracle `escapes` :
+  105 entrées. Mutations : 25/25. 3 tests C++ portés (« c-escape/unescape », « pad »,
+  « Checking string is empty when it should be »).
+- **Tout le reste attend une unité nommée** (ADR-0019) : les encodages (`utf8`, `utf16`,
+  `ascii`, `latin1`, leurs `append_*`, `to_*_buffer`, `uri_*`) signalent les caractères
+  invalides par `print_unicode_error(vformat(...))` ; `xml_unescape` passe par
+  `to_int(const char32_t *, int, bool)` ; les hachages attendent `core/crypto/crypto_core` ;
+  `format`, `sprintf`, `get_with_code_lines` attendent Variant ; `is_valid_html_color` et
+  `is_valid_ip_address` attendent `core/math/color` et `core/io/ip_address` ; `parse_url`
+  passe par `to_int()` ; `TTR` / `DTR` / `RTR` (et pluriels) attendent
+  `core/string/translation_server`. `core/string/ustring` est donc **en attente** :
+  83 symboles et 58 tests C++, tous marqués avec leur raison. Réservation libérée
+  (ADR-0019 §5).
+- Tests : 536 (défaut), 536 (double), 506 (sans fonctionnalités par défaut), 531 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 36 unités vérifiées.
+- À proposer à l'utilisateur (décision de méthode) : lever une attente au niveau du symbole
+  (et pas seulement de l'unité) quand les symboles précis utilisés sont portés et testés.
+  Cela terminerait `core/math/vector2` et `vector2i` (leur `operator String()` n'utilise que
+  `num_real`, `itos` et `+`, portés ; le message ASCII de `MATH_CHECKS` passe par
+  `ErrorText`, ADR-0027). Pas appliqué sans accord.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. proposer à l'utilisateur de lancer le pilote de l'ADR-0008 (modèle objet) : il retient
+     Variant, donc `utf8()`, `vformat`, `print_unicode_error`, `format`, `sprintf`…, et avec
+     eux la fin de `ustring` (83 symboles, 58 tests), de `print_string`, `error_macros`,
+     `cowdata`, `vector`, `local_vector`, `random_pcg` ; lui proposer aussi les attentes au
+     niveau du symbole (voir ci-dessus) ;
+  2. en attendant sa décision (ces unités n'en dépendent pas), par la procédure
+     `port-unit` : `core/math/color` (attendue par `print_string`, `vector` et `ustring`),
+     `core/os/thread`, `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4}`, `core/version`,
+     `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/math/vector2`,
+  `core/math/vector2i`, `core/string/print_string`, `core/templates/cowdata`,
+  `core/templates/vector`, `core/templates/local_vector`, `core/string/ustring`. Quand une
+  unité attendue devient `ported`, `next` et `check` signalent la reprise : porter alors le
+  symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.

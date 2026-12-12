@@ -1,4 +1,0 @@
-unit = "core/string/ustring"
-by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
-date = "2026-12-12T12:15:34+00:00"
-note = "Décision de l'utilisateur : priorité à ustring. Étapes b, c, d faites (journal suites 14-17 ; grisu2 porté, ADR-0028). Suite : étape e (casse, comparateurs naturels, chemins, échappements, identifiants). Beaucoup de fonctions attendent variant, print_string, os (ADR-0019, ADR-0027)."
