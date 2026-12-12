@@ -11,8 +11,8 @@
 
 | status | units | LOC |
 |---|---:|---:|
-| todo | 2620 | 1,446,400 |
-| claimed | 0 | 0 |
+| todo | 2618 | 1,444,375 |
+| claimed | 2 | 2,025 |
 | in_progress | 5 | 8,226 |
 | ported | 0 | 0 |
 | verified | 33 | 12,553 |
@@ -38,7 +38,9 @@
 | `core/math/math_funcs` | in_progress |  | 1 | 0 | waiting for core/math/random_pcg |
 | `core/math/random_pcg` | in_progress |  | 2 | 0 | waiting for core/os/os, core/string/ustring, core/templates/vector, core/variant/variant |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
+| `core/string/locales` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 | `core/string/ustring` | in_progress |  | - | - |  |
+| `core/templates/pass_func` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 
 ## Verified units (33)
 
@@ -50,17 +52,15 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (486 units; first 25 by wave)
+## Ready to start now (484 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
 | 0 | `core/input/default_controller_mappings` | 34 | 0 |
 | 0 | `core/extension/libgodot` | 68 | 0 |
 | 0 | `core/version` | 97 | 0 |
-| 0 | `core/templates/pass_func` | 158 | 0 |
 | 0 | `core/object/editor_language` | 209 | 0 |
 | 0 | `core/extension/gdextension_interface_header_generator` | 329 | 0 |
-| 0 | `core/string/locales` | 1867 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
 | 1 | `core/variant/array` | 984 | 1 |
@@ -79,6 +79,8 @@
 | 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
 | 0 | `servers/audio/audio_server_types` | 38 | 0 |
 | 0 | `servers/audio/audio_server_constants` | 40 | 0 |
+| 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
+| 0 | `servers/rendering/rendering_shader_library` | 48 | 0 |
 
 ## Progress by layer and wave
 
