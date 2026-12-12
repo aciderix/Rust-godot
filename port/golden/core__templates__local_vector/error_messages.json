@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/local_vector",
+  "case": "error_messages",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections -Wno-sign-compare",
+  "value": {"t":"Array","v":[{"t":"int","v":"3"},{"t":"bool","v":false},{"t":"bool","v":false},{"t":"int","v":"0"},{"t":"int","v":"1"},{"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"remove_at"},{"t":"String","v":"Index p_index = 3 is out of bounds (count = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_at"},{"t":"String","v":"Index p_index = 4294967295 is out of bounds (count = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_at_unordered"},{"t":"String","v":"Index p_index = 5 is out of bounds (count = 3)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"insert"},{"t":"String","v":"Index p_pos = 5 is out of bounds (count + 1 = 4)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"insert"},{"t":"String","v":"Index p_pos = 4294967295 is out of bounds (count + 1 = 4)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"remove_at"},{"t":"String","v":"Index p_index = 1 is out of bounds (count = 1)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]},{"t":"Array","v":[{"t":"String","v":"insert"},{"t":"String","v":"Index p_pos = 3 is out of bounds (count + 1 = 2)."},{"t":"String","v":""},{"t":"bool","v":false},{"t":"int","v":"0"}]}]}]}
+}

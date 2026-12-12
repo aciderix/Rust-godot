@@ -12,8 +12,8 @@
 | status | units | LOC |
 |---|---:|---:|
 | todo | 2611 | 1,442,003 |
-| claimed | 1 | 387 |
-| in_progress | 10 | 10,130 |
+| claimed | 0 | 0 |
+| in_progress | 11 | 10,517 |
 | ported | 0 | 0 |
 | verified | 36 | 14,685 |
 
@@ -41,9 +41,9 @@
 | `core/math/vector2i` | in_progress |  | 1 | 0 | waiting for core/string/ustring |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
 | `core/string/print_string` | in_progress |  | 18 | 0 | waiting for core/math/color, core/os/os, core/string/ustring, core/variant/variant |
-| `core/string/ustring` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 185 | 69 |  |
+| `core/string/ustring` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 179 | 69 |  |
 | `core/templates/cowdata` | in_progress |  | 2 | 0 | waiting for core/error/error_macros, core/os/os, core/string/print_string |
-| `core/templates/local_vector` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/templates/local_vector` | in_progress | session_016Nt9rhMq7r4bAfnRCR6Azb | 1 | 1 | waiting for core/os/os, core/string/print_string |
 | `core/templates/vector` | in_progress |  | 2 | 2 | waiting for core/error/error_macros, core/math/color, core/math/vector3, core/math/vector4, core/os/os, core/string/print_string, core/string/ustring, core/templates/cowdata, core/variant/variant |
 
 ## Verified units (36)

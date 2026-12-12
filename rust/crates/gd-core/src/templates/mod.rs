@@ -5,6 +5,7 @@ pub mod cowdata;
 pub mod hashfuncs;
 pub mod iterable;
 pub mod list;
+pub mod local_vector;
 pub mod pair;
 pub mod pass_func;
 pub mod rb_map;

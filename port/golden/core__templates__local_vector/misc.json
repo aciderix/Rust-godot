@@ -1,0 +1,9 @@
+{
+  "unit": "core/templates/local_vector",
+  "case": "misc",
+  "engine": "4.8.stable.custom_build",
+  "precision": "single",
+  "source": "cpp_standalone",
+  "defines": "-fno-access-control -ffunction-sections -Wl,--gc-sections -Wno-sign-compare",
+  "value": {"t":"Array","v":[{"t":"int","v":"110"},{"t":"String","v":"b0df1d3b3f46cdea"},{"t":"String","v":"1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 19 -1 -1 -1 1 13 234 247 39 52 65 78 91 104 117 130 143 156 169 182 195 208 221 18 13 234 247 39 52 65 78 91 104 117 130 143 156 169 182 195 208 221 16 5 0 0 0 253 255 255 255 8 0 0 0 1 0 0 0 0 22 4 4 -6 10 1 1 2 1 1 1 4 16 1 2 4 7 9 0 1 2 4 5 7 9 10 1 16 24 errors=0"}]}
+}
