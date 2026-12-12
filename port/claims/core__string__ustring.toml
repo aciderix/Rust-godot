@@ -1,0 +1,4 @@
+unit = "core/string/ustring"
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-12T12:15:34+00:00"
+note = "Décision de l'utilisateur : priorité à ustring. Plan par familles de symboles (journal suite 13) ; beaucoup attendront os, variant, translation_server, crypto_core… (ADR-0019)."
