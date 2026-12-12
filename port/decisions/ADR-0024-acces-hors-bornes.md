@@ -1,6 +1,7 @@
 # ADR-0024 — Accès hors bornes que le C++ ne vérifie pas (comportement indéfini) : panique Rust
 
-Statut : **Proposé** (2026-12-12) — en attente de la décision de l'utilisateur.
+Statut : Accepté (2026-12-12, décision de l'utilisateur sur recommandation, qui demande de
+documenter précisément chaque divergence avec le C++ : point 4).
 
 ## Contexte
 Beaucoup d'accès indexés du C++ ne vérifient leurs bornes qu'en build de développement
@@ -30,9 +31,12 @@ C++ ne garde pas) et ADR-0015 (usages indéfinis des verrous). `core/templates/s
    ce cas. Les appels venant des scripts passent par des vérifications
    (`ERR_FAIL_INDEX` de Variant…) qui sont, elles, portées à l'identique.
 3. Pas de `unsafe` pour imiter un accès hors bornes.
-4. Le site porté cite cette ADR. Les oracles n'exécutent jamais l'accès indéfini. Un test
-   Rust affirme la panique (hors feature `dev`, où la vérification du C++ s'arrête avant,
-   au `GENERATE_TRAP`).
+4. **Documentation de chaque divergence** : le site porté cite cette ADR dans un commentaire
+   qui dit ce que fait le C++ (quel accès, quelle vérification, sous quelle build) et ce que
+   fait le Rust à la place. Les oracles n'exécutent jamais l'accès indéfini. Un test Rust
+   affirme la panique et son message (hors feature `dev`, où la vérification du C++
+   s'arrête avant, au `GENERATE_TRAP`). Tout comportement valide (index dans les bornes,
+   message de la vérification C++) reste prouvé par l'oracle comme le reste de l'unité.
 
 ## Conséquences
 - `core/math/vector2` et `core/math/vector2i` relèvent de cette ADR, ainsi que

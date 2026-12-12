@@ -1,6 +1,7 @@
 # ADR-0023 — Référence C++ : passer de 4.8-rc au tag officiel `4.8-stable`
 
-Statut : **Proposé** (2026-12-12) — en attente de la décision de l'utilisateur.
+Statut : Accepté (2026-12-12, décision de l'utilisateur sur recommandation). Exécution :
+voir « Exécution » et le journal (suite 12).
 
 ## Contexte
 - La référence figée (ADR-0001, `port/reference.toml`) est le commit `3977c58c2` du
@@ -25,7 +26,7 @@ Statut : **Proposé** (2026-12-12) — en attente de la décision de l'utilisate
   `r128` 1.6.3 (correction de retenue dans `r128__umul128`), `enet` mis à jour : une
   cible mouvante, avec des changements d'API publique.
 
-## Décision proposée
+## Décision
 1. Passer la référence au tag **`4.8-stable`** (`6b1d9928d`) : une version publiée est la
    bonne ancre pour la compatibilité avec les projets existants, et l'écart rc → stable ne
    touche aucune unité portée.
