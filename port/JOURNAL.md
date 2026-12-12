@@ -937,3 +937,62 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 14) — `ustring` étape b : la base de `String`
+
+- **ADR-0026 et ADR-0027** acceptées (délégation). Précisions ajoutées à l'ADR-0026 :
+  - un paramètre pointeur que le C++ teste contre `nullptr` devient un `Option` ; un
+    pointeur suivi d'une longueur devient une tranche ; `char` est `c_char` (signé sur x86) ;
+  - `From<&str>` garde un U+FEFF initial (comme `U"..."`) ; `String::utf8()`, lui, le saute.
+- **`core/string/ustring`, étape b (base)** (`5f53d7a38`) :
+  - `String`, `CharStringT` (`CharString`, `Char16String`), `CharProxy` : constructeurs
+    depuis une chaîne C Latin-1, taille et accès, comparaisons (avec `String`, `Span`,
+    chaînes C `char` et `char32_t`), concaténation, hachage, `casecmp_to` /
+    `nocasecmp_to`, `is_valid_string`, `unicode_at`, `NoCaseComparator`, `strlen` /
+    `strnlen` / `str_compare`, macros `TPL` / `PNAME` / `GNAME` ;
+  - 28 symboles attendent (ADR-0019) : `print_unicode_error` et tout ce qui peut
+    l'atteindre (`append_latin1(Span)`, `append_utf32`, `append_wstring`, les surcharges
+    `char32_t` et `wchar_t`, `chr`), plus `reserve` (OS, par `CowData`) ;
+  - ADR-0027 appliquée deux fois : `String(const char *)` (la chaîne C n'a pas de `\0`
+    intérieur) et `From<&str>` (un `char` Rust est un scalaire Unicode valide) ;
+  - ADR-0024 : une écriture après un redimensionnement qui a échoué (seulement si
+    l'allocation échoue) passe par une tranche vérifiée. Un test lance un processus enfant
+    dont l'espace d'adressage est limité : `Memory` puis `CowData` signalent l'échec, puis
+    l'écriture panique (le C++ écrirait hors du tampon) ;
+  - `WINDOWS_ENABLED` → `cfg(windows)` (ligne ajoutée dans `port/BUILD_OPTIONS.md`).
+- **Oracle d'un `.cpp` entier** (nouvelle technique, à réutiliser) : l'oracle autonome
+  compile le vrai `core/string/ustring.cpp`. Ce qu'il référence dans des unités non portées
+  (Variant, StringName, TranslationServer, RefCounted, `print_error`) y est défini par
+  `abort()` : un cas qui l'atteindrait planterait. `-ffunction-sections -Wl,--gc-sections`
+  élimine le reste. 13 goldens (comparaisons de 43 chaînes deux à deux, chaînes C, hachages,
+  `CharString`, proxys, messages d'erreur, 3 000 opérations aléatoires avec partage).
+  L'oracle évite `h += h` sur le même tampon (lecture d'un tampon réalloué : UB en C++).
+- 25 tests (7 TEST_CASE du C++, 9 en attente). 18 mutations sur 19 détectées ; la 19ᵉ est
+  équivalente (le `\0` final de `CharString +=` est déjà écrit par la mise à zéro de
+  l'ADR-0025).
+- Tests : 467 (défaut), 467 (double), 437 (sans fonctionnalités par défaut), 461 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 36 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. `core/string/ustring` (réservée), suite des étapes, chacune avec oracle (même
+     technique : le vrai `ustring.cpp`), tests, mutations, commit :
+     c) recherche et édition : `find*`, `begins_with`, `substr`, `replace*`, `split*`,
+        `join`, `strip*`, `pad*`… ;
+     d) nombres : `num*`, `to_int` / `to_float`, `itos` / `rtos`… ; porter
+        `thirdparty/grisu2` pour `num_scientific` ;
+     e) casse, chemins, échappements, similarité, comparateurs naturels ;
+     chaque fonction qui peut atteindre `print_unicode_error` ou une autre unité ultérieure
+     en `@godot-wait` (ADR-0019), sauf justification ADR-0027 au site d'appel ;
+  2. proposer à l'utilisateur de lancer le pilote de l'ADR-0008 (modèle objet) : il retient
+     Variant, donc `utf8()`, `vformat`, `format`, `sprintf`… ;
+  3. ensuite : `core/os/thread`, `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4, color}`, `core/version`,
+     `core/input/default_controller_mappings`.
+  Note (ADR-0019) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/math/vector2`,
+  `core/math/vector2i`, `core/string/print_string`, `core/templates/cowdata`,
+  `core/templates/vector`. Quand une unité attendue devient `ported`, `next` et `check`
+  signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
