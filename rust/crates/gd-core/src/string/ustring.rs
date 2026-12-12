@@ -1093,6 +1093,58 @@ impl String {
         }
     }
 
+    /// `-1`, `0` or `1` in natural order: leading periods first, sequences of digits
+    /// compared as numbers (leading zeros ignored), the other characters as `char32_t`
+    /// values. See [`naturalcasecmp_to_base`] for its corner cases ("." is greater than ".").
+    // @godot-symbol: String::naturalcasecmp_to(const String &) const
+    pub fn naturalcasecmp_to(&self, str: &String) -> i8 {
+        let this_str = self.get_data_slice();
+        let that_str = str.get_data_slice();
+
+        naturalcasecmp_to_base(this_str, that_str)
+    }
+
+    /// Like [`String::naturalcasecmp_to`], on the characters converted by `_find_upper`
+    /// (compared as `int`).
+    // @godot-symbol: String::naturalnocasecmp_to(const String &) const
+    pub fn naturalnocasecmp_to(&self, str: &String) -> i8 {
+        let this_str = self.get_data_slice();
+        let that_str = str.get_data_slice();
+
+        naturalnocasecmp_to_base(this_str, that_str)
+    }
+
+    /// Special sorting for file names: names starting with `_` are put before all others
+    /// except those starting with `.`, otherwise natural comparison is used (case-sensitive).
+    // @godot-symbol: String::filecasecmp_to(const String &) const
+    pub fn filecasecmp_to(&self, str: &String) -> i8 {
+        let this_str = self.get_data_slice();
+        let that_str = str.get_data_slice();
+        let (mut this_pos, mut that_pos) = (0, 0);
+
+        let ret = file_cmp_common(this_str, &mut this_pos, that_str, &mut that_pos);
+        if ret != 0 {
+            return ret;
+        }
+
+        naturalcasecmp_to_base(&this_str[this_pos..], &that_str[that_pos..])
+    }
+
+    /// Like [`String::filecasecmp_to`], with [`String::naturalnocasecmp_to`]'s comparison.
+    // @godot-symbol: String::filenocasecmp_to(const String &) const
+    pub fn filenocasecmp_to(&self, str: &String) -> i8 {
+        let this_str = self.get_data_slice();
+        let that_str = str.get_data_slice();
+        let (mut this_pos, mut that_pos) = (0, 0);
+
+        let ret = file_cmp_common(this_str, &mut this_pos, that_str, &mut that_pos);
+        if ret != 0 {
+            return ret;
+        }
+
+        naturalnocasecmp_to_base(&this_str[this_pos..], &that_str[that_pos..])
+    }
+
     /// Whether every character is a Unicode scalar value (no surrogate, at most 0x10ffff).
     // @godot-symbol: String::is_valid_string() const
     pub fn is_valid_string(&self) -> bool {
@@ -1243,6 +1295,231 @@ impl String {
     fn _lt(&self, str: &String) -> bool {
         self.lt_char32(str.get_data_slice())
     }
+}
+
+// --- Natural and file comparisons -----------------------------------------------------------
+//
+// The C++ walks `const char32_t *` pointers given by `get_data()`; the Rust walks positions in
+// the slices of `get_data_slice()` (the terminating `0` included). `get_data()` is never null
+// (an empty string gives the static `0`), so the test `p_this_str && p_that_str` of the
+// `*_base` functions always holds: it has no Rust counterpart. The characters are read with
+// `at()`, `0` past the end of a slice, like the other comparisons of this file.
+
+/// `natural_cmp_common`: compares the sequences of digits that start at `r_this_str` and
+/// `r_that_str`, first by their lengths without the leading zeros, then lexicographically;
+/// both positions end past their sequence. `0` when they are equal as numbers ("01" and "1").
+// @godot-symbol: natural_cmp_common(const char32_t *&, const char32_t *&)
+#[inline(always)]
+fn natural_cmp_common(
+    this: &[char32_t],
+    r_this_str: &mut usize,
+    that: &[char32_t],
+    r_that_str: &mut usize,
+) -> i8 {
+    let is_digit = crate::string::char_utils::is_digit;
+    // Keep ptrs to start of numerical sequences.
+    let mut this_substr = *r_this_str;
+    let mut that_substr = *r_that_str;
+
+    // Compare lengths of both numerical sequences, ignoring leading zeros.
+    while is_digit(at(this, *r_this_str)) {
+        *r_this_str += 1;
+    }
+    while is_digit(at(that, *r_that_str)) {
+        *r_that_str += 1;
+    }
+    while at(this, this_substr) == '0' as char32_t {
+        this_substr += 1;
+    }
+    while at(that, that_substr) == '0' as char32_t {
+        that_substr += 1;
+    }
+    // `int this_len = r_this_str - this_substr;` (a `ptrdiff_t` converted to `int`).
+    let this_len = (*r_this_str - this_substr) as i32;
+    let that_len = (*r_that_str - that_substr) as i32;
+
+    if this_len < that_len {
+        return -1;
+    } else if this_len > that_len {
+        return 1;
+    }
+
+    // If lengths equal, compare lexicographically.
+    while this_substr != *r_this_str && that_substr != *r_that_str {
+        let (this_c, that_c) = (at(this, this_substr), at(that, that_substr));
+        if this_c < that_c {
+            return -1;
+        } else if this_c > that_c {
+            return 1;
+        }
+        this_substr += 1;
+        that_substr += 1;
+    }
+
+    0
+}
+
+/// `naturalcasecmp_to_base`: first the leading periods (a string that has one where the other
+/// has none is greater; when one side ends right after a period, `1` if it is `p_that_str`,
+/// else `-1`: so "." is greater than "."), then sequences of digits compared as numbers
+/// ([`natural_cmp_common`]; a digit is less than any other character) and the other
+/// characters as `char32_t` values; a string that ends first is less.
+// @godot-symbol: naturalcasecmp_to_base(const char32_t *, const char32_t *)
+#[inline(always)]
+fn naturalcasecmp_to_base(this_str: &[char32_t], that_str: &[char32_t]) -> i8 {
+    let is_digit = crate::string::char_utils::is_digit;
+    let period = '.' as char32_t;
+    let (mut this_pos, mut that_pos) = (0, 0);
+
+    while at(this_str, this_pos) == period || at(that_str, that_pos) == period {
+        // `*p_this_str++ != '.'`: the position moves on, even when the function returns.
+        let this_c = at(this_str, this_pos);
+        this_pos += 1;
+        if this_c != period {
+            return 1;
+        }
+        let that_c = at(that_str, that_pos);
+        that_pos += 1;
+        if that_c != period {
+            return -1;
+        }
+        if at(that_str, that_pos) == 0 {
+            return 1;
+        }
+        if at(this_str, this_pos) == 0 {
+            return -1;
+        }
+    }
+
+    while at(this_str, this_pos) != 0 {
+        if at(that_str, that_pos) == 0 {
+            return 1;
+        } else if is_digit(at(this_str, this_pos)) {
+            if !is_digit(at(that_str, that_pos)) {
+                return -1;
+            }
+
+            let ret = natural_cmp_common(this_str, &mut this_pos, that_str, &mut that_pos);
+            if ret != 0 {
+                return ret;
+            }
+        } else if is_digit(at(that_str, that_pos)) {
+            return 1;
+        } else {
+            let (this_c, that_c) = (at(this_str, this_pos), at(that_str, that_pos));
+            if this_c < that_c {
+                // If current character in this is less, we are less.
+                return -1;
+            } else if this_c > that_c {
+                // If current character in this is greater, we are greater.
+                return 1;
+            }
+
+            this_pos += 1;
+            that_pos += 1;
+        }
+    }
+    if at(that_str, that_pos) != 0 {
+        return -1;
+    }
+
+    0
+}
+
+/// `naturalnocasecmp_to_base`: [`naturalcasecmp_to_base`] on the characters converted by
+/// `_find_upper`, each `char32_t` converted to `int` as in C++ (so the values from
+/// 0x80000000 up are less than all the others).
+// @godot-symbol: naturalnocasecmp_to_base(const char32_t *, const char32_t *)
+#[inline(always)]
+fn naturalnocasecmp_to_base(this_str: &[char32_t], that_str: &[char32_t]) -> i8 {
+    let is_digit = crate::string::char_utils::is_digit;
+    let period = '.' as char32_t;
+    let (mut this_pos, mut that_pos) = (0, 0);
+
+    while at(this_str, this_pos) == period || at(that_str, that_pos) == period {
+        // `*p_this_str++ != '.'`: the position moves on, even when the function returns.
+        let this_c = at(this_str, this_pos);
+        this_pos += 1;
+        if this_c != period {
+            return 1;
+        }
+        let that_c = at(that_str, that_pos);
+        that_pos += 1;
+        if that_c != period {
+            return -1;
+        }
+        if at(that_str, that_pos) == 0 {
+            return 1;
+        }
+        if at(this_str, this_pos) == 0 {
+            return -1;
+        }
+    }
+
+    while at(this_str, this_pos) != 0 {
+        if at(that_str, that_pos) == 0 {
+            return 1;
+        } else if is_digit(at(this_str, this_pos)) {
+            if !is_digit(at(that_str, that_pos)) {
+                return -1;
+            }
+
+            let ret = natural_cmp_common(this_str, &mut this_pos, that_str, &mut that_pos);
+            if ret != 0 {
+                return ret;
+            }
+        } else if is_digit(at(that_str, that_pos)) {
+            return 1;
+        } else {
+            let this_upper = _find_upper(at(this_str, this_pos) as i32);
+            let that_upper = _find_upper(at(that_str, that_pos) as i32);
+            if this_upper < that_upper {
+                // If current character in this is less, we are less.
+                return -1;
+            } else if this_upper > that_upper {
+                // If current character in this is greater, we are greater.
+                return 1;
+            }
+
+            this_pos += 1;
+            that_pos += 1;
+        }
+    }
+    if at(that_str, that_pos) != 0 {
+        return -1;
+    }
+
+    0
+}
+
+/// `file_cmp_common`: compares the leading `_` sequences, `_` sorting lower than everything
+/// except `.`; both positions end past the `_` the two strings have in common.
+// @godot-symbol: file_cmp_common(const char32_t *&, const char32_t *&)
+#[inline(always)]
+fn file_cmp_common(
+    this: &[char32_t],
+    r_this_str: &mut usize,
+    that: &[char32_t],
+    r_that_str: &mut usize,
+) -> i8 {
+    let underscore = '_' as char32_t;
+    let period = '.' as char32_t;
+    // Compare leading `_` sequences.
+    while (at(this, *r_this_str) == underscore && at(that, *r_that_str) != 0)
+        || (at(this, *r_this_str) != 0 && at(that, *r_that_str) == underscore)
+    {
+        let (this_c, that_c) = (at(this, *r_this_str), at(that, *r_that_str));
+        // Sort `_` lower than everything except `.`
+        if this_c != underscore {
+            return if this_c == period { -1 } else { 1 };
+        } else if that_c != underscore {
+            return if that_c == period { 1 } else { -1 };
+        }
+        *r_this_str += 1;
+        *r_that_str += 1;
+    }
+
+    0
 }
 
 // --- Search ---------------------------------------------------------------------------------
@@ -4916,6 +5193,32 @@ impl Compare<String> for NoCaseComparator {
     #[inline]
     fn compare(&self, a: &String, b: &String) -> bool {
         a.nocasecmp_to(b) < 0
+    }
+}
+
+/// `struct NaturalNoCaseComparator`: `p_a.naturalnocasecmp_to(p_b) < 0`.
+// @godot-symbol: NaturalNoCaseComparator
+#[derive(Clone, Copy, Default, Debug)]
+pub struct NaturalNoCaseComparator;
+
+impl Compare<String> for NaturalNoCaseComparator {
+    // @godot-symbol: NaturalNoCaseComparator::operator()(const String &, const String &) const
+    #[inline]
+    fn compare(&self, a: &String, b: &String) -> bool {
+        a.naturalnocasecmp_to(b) < 0
+    }
+}
+
+/// `struct FileNoCaseComparator`: `p_a.filenocasecmp_to(p_b) < 0`.
+// @godot-symbol: FileNoCaseComparator
+#[derive(Clone, Copy, Default, Debug)]
+pub struct FileNoCaseComparator;
+
+impl Compare<String> for FileNoCaseComparator {
+    // @godot-symbol: FileNoCaseComparator::operator()(const String &, const String &) const
+    #[inline]
+    fn compare(&self, a: &String, b: &String) -> bool {
+        a.filenocasecmp_to(b) < 0
     }
 }
 

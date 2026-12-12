@@ -10,6 +10,7 @@
 // numbers: num (all decimals), num_real, num_int64 / num_uint64 (all bases), itos / uitos /
 // rtos, to_int / to_float of C strings and Strings, is_valid_*, pad_*, split_floats(_mk),
 // hex_encode_buffer, md5, their error messages; num_scientific / rtoss (the real grisu2.h).
+// Step (e): case conversions; natural and file comparisons (pairs, then sorts).
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
@@ -1291,6 +1292,66 @@ static void case_case() {
 	o.emit("case");
 }
 
+// Natural and file comparisons: every ordered pair of NATURAL and NATURAL_CP (strings holding
+// a NUL or a value from 0x80000000 up), then all of them sorted by Vector::sort_custom with
+// NaturalNoCaseComparator and FileNoCaseComparator.
+static const char32_t *const NATURAL[] = { U"", U".", U"..", U"...", U".a", U".b", U".A", U"..a", U".1", U".10", U".2",
+	U".img10.png", U"a.", U"a.b", U"a..b", U"_", U"__", U"_a", U"__a", U"_b", U"_A", U"_.", U"._", U"_1", U"_10", U"_2",
+	U"_img2.png", U"a_b", U"a_", U"__init__", U"_-", U"-_", U"0", U"00", U"000", U"1", U"01", U"001", U"2", U"10", U"010",
+	U"9", U"09", U"99", U"100", U"a", U"A", U"b", U"B", U"z", U"Z", U"[", U"`", U"~", U" ", U"!", U"/", U":", U"a b", U"ab",
+	U"aB", U"Ab", U"a1", U"a01", U"a001", U"a2", U"a10", U"a1b", U"a01b", U"a1c", U"a10b", U"a9", U"a09", U"A1", U"a0",
+	U"a00", U"a0b", U"1a", U"01a", U"1b", U"10a", U"1.5", U"1.05", U"1.10", U"x123y", U"x0123y", U"x124", U"x123", U"x1234",
+	U"x12a3", U"x12b3", U"img1.png", U"img2.png", U"img10.png", U"img12.png", U"img3.png", U"Img2.png", U"IMG10.PNG",
+	U"img02.png", U"file_1", U"file_01", U"file-1", U"file 1", U"File1", U"file1", U"file1_", U"file1.txt",
+	U"18446744073709551616", U"18446744073709551615", U"99999999999999999999999", U"0000000000000000000001", U"4294967296",
+	U"2147483648", U"é", U"É", U"e", U"E", U"ж", U"Ж", U"ß", U"ẞ", U"i", U"I", U"İ", U"ı", U"٣", U"a٣", U"a3", U"１", U"😀",
+	U"😀1", U"😀01", U"ǅ", U"ǆ", U"Ǆ" };
+static const std::vector<std::vector<char32_t>> NATURAL_CP = {
+	{ 0x80000000 },
+	{ 0xffffffff },
+	{ 0x7fffffff },
+	{ 0x110000 },
+	{ 0xd800 },
+	{ 0x61, 0, 0x62 },
+	{ 0, 0x61 },
+	{ 0x61, 0x80000000 },
+	{ 0x61, 0x31, 0, 0x32 },
+	{ 0x2e, 0, 0x2e },
+	{ 0x5f, 0x80000000 },
+	{ 0x5f, 0 },
+	{ 0x2e, 0x2e, 0 },
+};
+
+static void case_natural() {
+	Out o(U);
+	Vector<String> all;
+	for (const char32_t *c : NATURAL) {
+		all.push_back(String::utf32_unchecked(Span<char32_t>(c, strlen(c))));
+	}
+	for (const std::vector<char32_t> &cp : NATURAL_CP) {
+		all.push_back(mk(cp));
+	}
+	for (int i = 0; i < all.size(); i++) {
+		for (int j = 0; j < all.size(); j++) {
+			const String &a = all[i];
+			const String &b = all[j];
+			o.i(a.naturalcasecmp_to(b));
+			o.i(a.naturalnocasecmp_to(b));
+			o.i(a.filecasecmp_to(b));
+			o.i(a.filenocasecmp_to(b));
+			o.b(NaturalNoCaseComparator()(a, b));
+			o.b(FileNoCaseComparator()(a, b));
+		}
+	}
+	Vector<String> natural = all;
+	natural.sort_custom<NaturalNoCaseComparator>();
+	put_vec(o, natural);
+	Vector<String> file = all;
+	file.sort_custom<FileNoCaseComparator>();
+	put_vec(o, file);
+	o.emit("natural");
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -1446,6 +1507,7 @@ int main() {
 	write(U, "number_errors", number_errors());
 	case_scientific();
 	case_case();
+	case_natural();
 	random_case("random", 3000, 1203);
 	return 0;
 }

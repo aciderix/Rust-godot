@@ -18,10 +18,11 @@ use gd_core::core_globals::CoreGlobals;
 use gd_core::error::Error;
 use gd_core::error::error_macros::{ErrorHandlerList, ErrorHandlerType, add_error_handler};
 use gd_core::string::ustring::{
-    Char16String, CharString, NoCaseComparator, String, add_cstr_string, char16_t, cstr_chars,
-    str_compare, strlen_char16, strlen_char32, strlen_wchar, strnlen_char16, strnlen_char32,
-    strnlen_wchar, wchar_t,
+    Char16String, CharString, FileNoCaseComparator, NaturalNoCaseComparator, NoCaseComparator,
+    String, add_cstr_string, char16_t, cstr_chars, str_compare, strlen_char16, strlen_char32,
+    strlen_wchar, strnlen_char16, strnlen_char32, strnlen_wchar, wchar_t,
 };
+use gd_core::templates::sort_array::SORT_ARRAY_VALIDATE_ENABLED;
 use gd_core::templates::span::Span;
 use gd_core::templates::vector::Vector;
 use gd_core::typedefs::{Compare, char32_t, is_zero_constructible};
@@ -2650,6 +2651,222 @@ fn case_matches_cpp() {
         o.put(String::char_lowercase(c));
     }
     o.check("case", 0);
+}
+
+// Natural and file comparisons: the C++ NATURAL and NATURAL_CP tables.
+const NATURAL: &[&str] = &[
+    "",
+    ".",
+    "..",
+    "...",
+    ".a",
+    ".b",
+    ".A",
+    "..a",
+    ".1",
+    ".10",
+    ".2",
+    ".img10.png",
+    "a.",
+    "a.b",
+    "a..b",
+    "_",
+    "__",
+    "_a",
+    "__a",
+    "_b",
+    "_A",
+    "_.",
+    "._",
+    "_1",
+    "_10",
+    "_2",
+    "_img2.png",
+    "a_b",
+    "a_",
+    "__init__",
+    "_-",
+    "-_",
+    "0",
+    "00",
+    "000",
+    "1",
+    "01",
+    "001",
+    "2",
+    "10",
+    "010",
+    "9",
+    "09",
+    "99",
+    "100",
+    "a",
+    "A",
+    "b",
+    "B",
+    "z",
+    "Z",
+    "[",
+    "`",
+    "~",
+    " ",
+    "!",
+    "/",
+    ":",
+    "a b",
+    "ab",
+    "aB",
+    "Ab",
+    "a1",
+    "a01",
+    "a001",
+    "a2",
+    "a10",
+    "a1b",
+    "a01b",
+    "a1c",
+    "a10b",
+    "a9",
+    "a09",
+    "A1",
+    "a0",
+    "a00",
+    "a0b",
+    "1a",
+    "01a",
+    "1b",
+    "10a",
+    "1.5",
+    "1.05",
+    "1.10",
+    "x123y",
+    "x0123y",
+    "x124",
+    "x123",
+    "x1234",
+    "x12a3",
+    "x12b3",
+    "img1.png",
+    "img2.png",
+    "img10.png",
+    "img12.png",
+    "img3.png",
+    "Img2.png",
+    "IMG10.PNG",
+    "img02.png",
+    "file_1",
+    "file_01",
+    "file-1",
+    "file 1",
+    "File1",
+    "file1",
+    "file1_",
+    "file1.txt",
+    "18446744073709551616",
+    "18446744073709551615",
+    "99999999999999999999999",
+    "0000000000000000000001",
+    "4294967296",
+    "2147483648",
+    "é",
+    "É",
+    "e",
+    "E",
+    "ж",
+    "Ж",
+    "ß",
+    "ẞ",
+    "i",
+    "I",
+    "İ",
+    "ı",
+    "٣",
+    "a٣",
+    "a3",
+    "１",
+    "😀",
+    "😀1",
+    "😀01",
+    "ǅ",
+    "ǆ",
+    "Ǆ",
+];
+const NATURAL_CP: &[&[char32_t]] = &[
+    &[0x80000000],
+    &[0xffffffff],
+    &[0x7fffffff],
+    &[0x110000],
+    &[0xd800],
+    &[0x61, 0, 0x62],
+    &[0, 0x61],
+    &[0x61, 0x80000000],
+    &[0x61, 0x31, 0, 0x32],
+    &[0x2e, 0, 0x2e],
+    &[0x5f, 0x80000000],
+    &[0x5f, 0],
+    &[0x2e, 0x2e, 0],
+];
+
+#[test]
+fn natural_matches_cpp() {
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    let mut all: Vector<String> = Vector::new();
+    for &c in NATURAL {
+        all.push_back(String::from(c));
+    }
+    for &cp in NATURAL_CP {
+        all.push_back(mk(cp));
+    }
+    for i in 0..all.size() {
+        for j in 0..all.size() {
+            let (a, b) = (&all[i], &all[j]);
+            o.row(&(i, j));
+            o.put(a.naturalcasecmp_to(b));
+            o.put(a.naturalnocasecmp_to(b));
+            o.put(a.filecasecmp_to(b));
+            o.put(a.filenocasecmp_to(b));
+            o.put(NaturalNoCaseComparator.compare(a, b));
+            o.put(FileNoCaseComparator.compare(a, b));
+        }
+    }
+    let mut natural = all.clone();
+    natural.sort_custom::<NaturalNoCaseComparator, { SORT_ARRAY_VALIDATE_ENABLED }>(
+        NaturalNoCaseComparator,
+    );
+    put_vec(&mut o, &natural);
+    let mut file = all.clone();
+    file.sort_custom::<FileNoCaseComparator, { SORT_ARRAY_VALIDATE_ENABLED }>(FileNoCaseComparator);
+    put_vec(&mut o, &file);
+    o.check("natural", take_errors().len());
+}
+
+// @godot-test: [String] Natural compare function test
+#[test]
+fn cpp_doctest_natural_compare() {
+    let a = String::from(c"img2.png");
+
+    assert!(a.nocasecmp_to(&String::from(c"img10.png")) > 0);
+    assert!(a.naturalnocasecmp_to(&String::from(c"img10.png")) < 0);
+}
+
+// @godot-test: [String] File compare function test
+#[test]
+fn cpp_doctest_file_compare() {
+    let a = String::from(c"_img2.png");
+    let b = String::from(c"img2.png");
+
+    assert!(a.nocasecmp_to(&String::from(c"img10.png")) > 0);
+    assert!(
+        a.filenocasecmp_to(&String::from(c"img10.png")) < 0,
+        "Should sort before letters."
+    );
+    assert!(
+        a.filenocasecmp_to(&String::from(c".img10.png")) > 0,
+        "Should sort after period."
+    );
+    assert!(b.filenocasecmp_to(&String::from(c"img3.png")) < 0);
 }
 
 // @godot-test: [String] Case function test
