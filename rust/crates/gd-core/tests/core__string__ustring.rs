@@ -1794,3 +1794,138 @@ fn cpp_doctest_dedent() {
     let t = String::from(c"aaa\nbbb");
     assert!(s.dedent() == t);
 }
+
+// --- step (c): slices -------------------------------------------------------------------------
+
+/// Strings to split (code points).
+fn slpool() -> Vec<Vec<char32_t>> {
+    vec![
+        vec![],
+        vec![0x61],
+        vec![0x61, 0x62, 0x63],
+        vec![0x61, 0x2c, 0x62, 0x2c, 0x2c, 0x63],
+        vec![0x2c, 0x61, 0x2c],
+        vec![0x2c, 0x2c],
+        vec![0x61, 0x2c, 0x20, 0x62, 0x2c, 0x20, 0x63],
+        vec![0x20, 0x61, 0x20, 0x20, 0x62, 0x20],
+        vec![0x61, 0x20, 0x62, 0x09, 0x63, 0x0a, 0x64],
+        vec![0x09, 0x0a, 0x20],
+        vec![0x61, 0, 0x2c, 0x62],
+        vec![0xe9, 0x2c, 0x436, 0x2c, 0x1f600],
+        vec![0x61, 0x62, 0x61, 0x62],
+    ]
+}
+fn splitters() -> Vec<Vec<char32_t>> {
+    vec![
+        vec![],
+        vec![0x2c],
+        vec![0x2c, 0x20],
+        vec![0x61],
+        vec![0x61, 0x62],
+        vec![0x62],
+        vec![0x20],
+        vec![0x2c, 0x2c],
+        vec![0xe9],
+        vec![0],
+    ]
+}
+const SPLITTERS_C: &[&CStr] = &[c"", c",", c", ", c"a", c"ab", c" ", c"\xe9"];
+const MAXSPLITS: &[i32] = &[i32::MIN, -1, 0, 1, 2, 5];
+const SLICE_CHARS: &[char32_t] = &[0x2c, 0x20, 0x61, 0];
+
+fn put_vec(o: &mut Out, v: &Vector<String>) {
+    o.put(v.size());
+    for i in 0..v.size() {
+        put_str(o, &v[i]);
+    }
+}
+
+#[test]
+fn slices_match_cpp() {
+    if !char_is_signed() {
+        return; // a one-character C splitter is searched as a sign-extended `char` in the golden
+    }
+    let mut o = Out::new(UNIT);
+    for a in slpool() {
+        let sa = mk(&a);
+        for sp in splitters() {
+            o.row(&(&a, &sp));
+            let ss = mk(&sp);
+            o.put(sa.get_slice_count(&ss));
+            for i in -1..7 {
+                put_str(&mut o, &sa.get_slice(&ss, i));
+            }
+            for allow in [false, true] {
+                for &m in MAXSPLITS {
+                    put_vec(&mut o, &sa.split(&ss, allow, m));
+                    put_vec(&mut o, &sa.rsplit(&ss, allow, m));
+                }
+            }
+        }
+        for &sp in SPLITTERS_C {
+            o.row(&(&a, sp));
+            o.put(sa.get_slice_count_cstr(Some(sp)));
+            for i in -1..7 {
+                put_str(&mut o, &sa.get_slice_cstr(Some(sp), i));
+            }
+            for allow in [false, true] {
+                for &m in MAXSPLITS {
+                    put_vec(&mut o, &sa.split_cstr(sp, allow, m));
+                    put_vec(&mut o, &sa.rsplit_cstr(sp, allow, m));
+                }
+            }
+        }
+        o.row(&(&a, "nullptr"));
+        o.put(sa.get_slice_count_cstr(None));
+        put_str(&mut o, &sa.get_slice_cstr(None, 0));
+        for &c in SLICE_CHARS {
+            for i in -1..5 {
+                put_str(&mut o, &sa.get_slicec(c, i));
+            }
+        }
+        for &m in MAXSPLITS {
+            put_vec(&mut o, &sa.split_spaces(m));
+        }
+        for sep in with() {
+            o.row(&(&a, &sep));
+            let ssep = mk(&sep);
+            let mut parts = Vector::<String>::new();
+            put_str(&mut o, &ssep.join(&parts));
+            parts.push_back(sa.clone());
+            put_str(&mut o, &ssep.join(&parts));
+            parts.push_back(String::from(c"x"));
+            put_str(&mut o, &ssep.join(&parts));
+            parts.push_back(String::new());
+            parts.push_back(sa.clone());
+            put_str(&mut o, &ssep.join(&parts));
+        }
+    }
+    o.check("slices", 0);
+}
+
+// @godot-wait: [String] Slicing -- core/variant/variant, core/string/print_string : MULTICHECK_GET_SLICE also slices with U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *))
+// @godot-wait: [String] Splitting -- core/variant/variant, core/string/print_string : MULTICHECK_SPLIT also splits with U"..." and L"..." strings (String(const char32_t *), String(const wchar_t *)); split_floats / split_ints come with the numbers (step d)
+
+// @godot-test: [String] Join
+#[test]
+fn cpp_doctest_join() {
+    let comma = String::from(c", ");
+    let empty = String::from(c"");
+    let mut parts = Vector::<String>::new();
+
+    assert!(comma.join(&parts) == c"");
+    assert!(empty.join(&parts) == c"");
+
+    parts.push_back(String::from(c"One"));
+    assert!(comma.join(&parts) == c"One");
+    assert!(empty.join(&parts) == c"One");
+
+    parts.push_back(String::from(c"B"));
+    parts.push_back(String::from(c"C"));
+    assert!(comma.join(&parts) == c"One, B, C");
+    assert!(empty.join(&parts) == c"OneBC");
+
+    parts.push_back(String::from(c""));
+    assert!(comma.join(&parts) == c"One, B, C, ");
+    assert!(empty.join(&parts) == c"OneBC");
+}

@@ -4,7 +4,8 @@
 //! far: the base (constructors, size and access, comparisons, concatenation, hashing), the
 //! search functions (`substr`, `find*`, `begins_with`, `count*`, `match`, …) and the
 //! edition functions (`insert`, `remove_char(s)`, `replace_first`, `replace_char(s)`,
-//! `repeat`, `left` / `right`, `strip_edges`, `l/rpad`, `indent` / `dedent`, …).
+//! `repeat`, `left` / `right`, `strip_edges`, `l/rpad`, `indent` / `dedent`, …) and the
+//! slices (`get_slice*`, `split`, `rsplit`, `split_spaces`, `join`).
 //!
 //! - **Representation** (ADR-0026): `String { _cowdata: CowData<char32_t> }` holds the
 //!   characters then a terminating `0`; `size()` counts it, `length() = size() - 1`, an
@@ -2715,6 +2716,471 @@ impl String {
         }
 
         self.substr(1, self.length() - 2)
+    }
+}
+
+// --- Slices ------------------------------------------------------------------------------------
+
+impl String {
+    /// The number of slices that `p_splitter` separates (0 for an empty string or splitter).
+    // @godot-symbol: String::get_slice_count(const String &) const
+    pub fn get_slice_count(&self, splitter: &String) -> i32 {
+        if self.is_empty() {
+            return 0;
+        }
+        if splitter.is_empty() {
+            return 0;
+        }
+
+        let mut pos = 0;
+        let mut slices = 1;
+
+        loop {
+            pos = self.find(splitter, pos);
+            if pos < 0 {
+                break;
+            }
+            slices += 1;
+            pos += splitter.length();
+        }
+
+        slices
+    }
+
+    /// `get_slice_count(const char *)` (`None` for `nullptr`: 0).
+    // @godot-symbol: String::get_slice_count(const char *) const
+    pub fn get_slice_count_cstr(&self, splitter: Option<&CStr>) -> i32 {
+        if self.is_empty() {
+            return 0;
+        }
+        let Some(splitter) = splitter.filter(|s| !s.is_empty()) else {
+            return 0;
+        };
+
+        let mut pos = 0;
+        let mut slices = 1;
+        let splitter_length = splitter.to_bytes().len() as i32;
+
+        loop {
+            pos = self.find_cstr(splitter, pos);
+            if pos < 0 {
+                break;
+            }
+            slices += 1;
+            pos += splitter_length;
+        }
+
+        slices
+    }
+
+    /// The slice `p_slice` of those that `p_splitter` separates (empty when there is none).
+    // @godot-symbol: String::get_slice(const String &, int) const
+    pub fn get_slice(&self, splitter: &String, slice: i32) -> String {
+        if self.is_empty() || splitter.is_empty() {
+            return String::from(c"");
+        }
+
+        let mut pos = 0;
+        let mut prev_pos = 0;
+        //int slices=1;
+        if slice < 0 {
+            return String::from(c"");
+        }
+        if self.find(splitter, 0) == -1 {
+            return self.clone();
+        }
+
+        let mut i = 0;
+        loop {
+            pos = self.find(splitter, pos);
+            if pos == -1 {
+                pos = self.length(); //reached end
+            }
+
+            let from = prev_pos;
+            //int to=pos;
+
+            if slice == i {
+                return self.substr(from, pos - from);
+            }
+
+            if pos == self.length() {
+                //reached end and no find
+                break;
+            }
+            pos += splitter.length();
+            prev_pos = pos;
+            i += 1;
+        }
+
+        String::from(c"") //no find!
+    }
+
+    /// `get_slice(const char *, int)` (`None` for `nullptr`: an empty string).
+    // @godot-symbol: String::get_slice(const char *, int) const
+    pub fn get_slice_cstr(&self, splitter: Option<&CStr>, slice: i32) -> String {
+        let splitter = match splitter {
+            Some(s) if !self.is_empty() && !s.is_empty() => s,
+            _ => return String::from(c""),
+        };
+
+        let mut pos = 0;
+        let mut prev_pos = 0;
+        //int slices=1;
+        if slice < 0 {
+            return String::from(c"");
+        }
+        if self.find_cstr(splitter, 0) == -1 {
+            return self.clone();
+        }
+
+        let mut i = 0;
+        let splitter_length = splitter.to_bytes().len() as i32;
+        loop {
+            pos = self.find_cstr(splitter, pos);
+            if pos == -1 {
+                pos = self.length(); //reached end
+            }
+
+            let from = prev_pos;
+            //int to=pos;
+
+            if slice == i {
+                return self.substr(from, pos - from);
+            }
+
+            if pos == self.length() {
+                //reached end and no find
+                break;
+            }
+            pos += splitter_length;
+            prev_pos = pos;
+            i += 1;
+        }
+
+        String::from(c"") //no find!
+    }
+
+    /// The slice `p_slice` of those that the character separates; the string ends at its
+    /// first NUL character.
+    // @godot-symbol: String::get_slicec(char32_t, int) const
+    pub fn get_slicec(&self, splitter: char32_t, slice: i32) -> String {
+        if self.is_empty() {
+            return String::new();
+        }
+
+        if slice < 0 {
+            return String::new();
+        }
+
+        let c = self.get_data_slice();
+        let mut i = 0;
+        let mut prev = 0;
+        let mut count = 0;
+        loop {
+            let ci = at(c, i as usize);
+            if ci == 0 || ci == splitter {
+                if slice == count {
+                    return self.substr(prev, i - prev);
+                } else if ci == 0 {
+                    return String::new();
+                } else {
+                    count += 1;
+                    prev = i + 1;
+                }
+            }
+
+            i += 1;
+        }
+    }
+
+    /// The words separated by characters `< 33` (`p_maxsplit > 0`: at most that many
+    /// splits, the rest of the string last).
+    // @godot-symbol: String::split_spaces(int) const
+    pub fn split_spaces(&self, maxsplit: i32) -> Vector<String> {
+        let mut ret = Vector::<String>::new();
+        let mut from = 0;
+        let mut i = 0;
+        let len = self.length();
+        if len == 0 {
+            return ret;
+        }
+
+        let mut inside = false;
+
+        loop {
+            let empty = self[i] < 33;
+
+            if i == 0 {
+                inside = !empty;
+            }
+
+            if !empty && !inside {
+                inside = true;
+                from = i;
+            }
+
+            if empty && inside {
+                if maxsplit > 0 && maxsplit as i64 == ret.size() {
+                    // Put rest of the string and leave cycle.
+                    ret.push_back(self.substr(from, -1));
+                    break;
+                }
+                ret.push_back(self.substr(from, i - from));
+                inside = false;
+            }
+
+            if i == len {
+                break;
+            }
+            i += 1;
+        }
+
+        ret
+    }
+
+    /// The parts that `p_splitter` separates (an empty splitter: every character), empty
+    /// parts only with `p_allow_empty`; `p_maxsplit > 0`: at most that many splits, the rest
+    /// of the string last.
+    // @godot-symbol: String::split(const String &, bool, int) const
+    pub fn split(&self, splitter: &String, allow_empty: bool, maxsplit: i32) -> Vector<String> {
+        let mut ret = Vector::<String>::new();
+
+        if self.is_empty() {
+            if allow_empty {
+                ret.push_back(String::from(c""));
+            }
+            return ret;
+        }
+
+        let mut from = 0;
+        let len = self.length();
+
+        loop {
+            let mut end;
+            if splitter.is_empty() {
+                end = from + 1;
+            } else {
+                end = self.find(splitter, from);
+                if end < 0 {
+                    end = len;
+                }
+            }
+            if allow_empty || (end > from) {
+                if maxsplit <= 0 {
+                    ret.push_back(self.substr(from, end - from));
+                } else {
+                    // Put rest of the string and leave cycle.
+                    if maxsplit as i64 == ret.size() {
+                        ret.push_back(self.substr(from, len));
+                        break;
+                    }
+
+                    // Otherwise, push items until positive limit is reached.
+                    ret.push_back(self.substr(from, end - from));
+                }
+            }
+
+            if end == len {
+                break;
+            }
+
+            from = end + splitter.length();
+        }
+
+        ret
+    }
+
+    /// `split(const char *, bool, int)`. The C++ takes `strlen(p_splitter)` before its
+    /// `nullptr` test, so it accepts `nullptr` only for an empty string, where the result is
+    /// that of `""`: a `&CStr` covers every call that does not crash.
+    // @godot-symbol: String::split(const char *, bool, int) const
+    pub fn split_cstr(&self, splitter: &CStr, allow_empty: bool, maxsplit: i32) -> Vector<String> {
+        let mut ret = Vector::<String>::new();
+
+        if self.is_empty() {
+            if allow_empty {
+                ret.push_back(String::from(c""));
+            }
+            return ret;
+        }
+
+        let mut from = 0;
+        let len = self.length();
+        let splitter_length = splitter.to_bytes().len() as i32;
+
+        loop {
+            let mut end;
+            if splitter.is_empty() {
+                end = from + 1;
+            } else {
+                end = self.find_cstr(splitter, from);
+                if end < 0 {
+                    end = len;
+                }
+            }
+            if allow_empty || (end > from) {
+                if maxsplit <= 0 {
+                    ret.push_back(self.substr(from, end - from));
+                } else {
+                    // Put rest of the string and leave cycle.
+                    if maxsplit as i64 == ret.size() {
+                        ret.push_back(self.substr(from, len));
+                        break;
+                    }
+
+                    // Otherwise, push items until positive limit is reached.
+                    ret.push_back(self.substr(from, end - from));
+                }
+            }
+
+            if end == len {
+                break;
+            }
+
+            from = end + splitter_length;
+        }
+
+        ret
+    }
+
+    /// Like [`String::split`], from the end (`p_maxsplit` counts the last splits); the parts
+    /// keep their order.
+    // @godot-symbol: String::rsplit(const String &, bool, int) const
+    pub fn rsplit(&self, splitter: &String, allow_empty: bool, maxsplit: i32) -> Vector<String> {
+        let mut ret = Vector::<String>::new();
+        let len = self.length();
+        let mut remaining_len = len;
+
+        loop {
+            if remaining_len < splitter.length() || (maxsplit > 0 && maxsplit as i64 == ret.size())
+            {
+                // no room for another splitter or hit max splits, push what's left and we're done
+                if allow_empty || remaining_len > 0 {
+                    ret.push_back(self.substr(0, remaining_len));
+                }
+                break;
+            }
+
+            let mut left_edge;
+            if splitter.is_empty() {
+                left_edge = remaining_len - 1;
+                if left_edge == 0 {
+                    left_edge -= 1; // Skip to the < 0 condition.
+                }
+            } else {
+                left_edge = self.rfind(splitter, remaining_len - splitter.length());
+            }
+
+            if left_edge < 0 {
+                // no more splitters, we're done
+                ret.push_back(self.substr(0, remaining_len));
+                break;
+            }
+
+            let substr_start = left_edge + splitter.length();
+            if allow_empty || substr_start < remaining_len {
+                ret.push_back(self.substr(substr_start, remaining_len - substr_start));
+            }
+
+            remaining_len = left_edge;
+        }
+
+        ret.reverse();
+        ret
+    }
+
+    /// `rsplit(const char *, bool, int)` (the C++ takes `strlen(p_splitter)` first: never
+    /// `nullptr`).
+    // @godot-symbol: String::rsplit(const char *, bool, int) const
+    pub fn rsplit_cstr(&self, splitter: &CStr, allow_empty: bool, maxsplit: i32) -> Vector<String> {
+        let mut ret = Vector::<String>::new();
+        let len = self.length();
+        let splitter_length = splitter.to_bytes().len() as i32;
+        let mut remaining_len = len;
+
+        loop {
+            if remaining_len < splitter_length || (maxsplit > 0 && maxsplit as i64 == ret.size()) {
+                // no room for another splitter or hit max splits, push what's left and we're done
+                if allow_empty || remaining_len > 0 {
+                    ret.push_back(self.substr(0, remaining_len));
+                }
+                break;
+            }
+
+            let mut left_edge;
+            if splitter.is_empty() {
+                left_edge = remaining_len - 1;
+                if left_edge == 0 {
+                    left_edge -= 1; // Skip to the < 0 condition.
+                }
+            } else {
+                left_edge = self.rfind_cstr(splitter, remaining_len - splitter_length);
+            }
+
+            if left_edge < 0 {
+                // no more splitters, we're done
+                ret.push_back(self.substr(0, remaining_len));
+                break;
+            }
+
+            let substr_start = left_edge + splitter_length;
+            if allow_empty || substr_start < remaining_len {
+                ret.push_back(self.substr(substr_start, remaining_len - substr_start));
+            }
+
+            remaining_len = left_edge;
+        }
+
+        ret.reverse();
+        ret
+    }
+
+    /// The parts with this string between them.
+    // @godot-symbol: String::join(const Vector<String> &) const
+    pub fn join(&self, parts: &Vector<String>) -> String {
+        if parts.is_empty() {
+            return String::new();
+        } else if parts.size() == 1 {
+            return parts[0].clone();
+        }
+
+        let this_length = self.length();
+
+        // `(p_parts.size() - 1) * this_length` is an int64_t product stored in an int.
+        let mut new_size = ((parts.size() - 1).wrapping_mul(this_length as i64)) as i32;
+        for part in parts {
+            new_size = new_size.wrapping_add(part.length());
+        }
+        new_size = new_size.wrapping_add(1);
+
+        let mut ret = String::new();
+        let _ = ret.resize_uninitialized(new_size as i64);
+        {
+            let ret_ptrw = ret._buffer_mut();
+            let this_ptr = self.span().as_slice();
+            let mut w = 0;
+
+            let mut first = true;
+            for part in parts {
+                if first {
+                    first = false;
+                } else if this_length != 0 {
+                    ret_ptrw[w..w + this_length as usize].copy_from_slice(this_ptr);
+                    w += this_length as usize;
+                }
+
+                let part_length = part.length() as usize;
+                if part_length != 0 {
+                    ret_ptrw[w..w + part_length].copy_from_slice(part.span().as_slice());
+                    w += part_length;
+                }
+            }
+
+            ret_ptrw[w] = 0;
+        }
+
+        ret
     }
 }
 

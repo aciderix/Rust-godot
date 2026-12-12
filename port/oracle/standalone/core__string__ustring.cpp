@@ -5,7 +5,8 @@
 // search: find* / rfind* / findmk, begins_with / ends_with, contains*, count*, substr, match,
 // subsequences, bigrams, similarity, with the int bounds of every position argument; and
 // edition: insert, remove_char(s), replace_first / replace_char(s), repeat, reverse, left /
-// right, l/r/strip_edges, trim_*, l/rpad, quote / unquote, indent / dedent.
+// right, l/r/strip_edges, trim_*, l/rpad, quote / unquote, indent / dedent; and slices:
+// get_slice_count / get_slice / get_slicec, split / rsplit / split_spaces, join.
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
@@ -919,6 +920,91 @@ static Val edit_errors() {
 	return enc_list(r);
 }
 
+// --- step (c): slices --------------------------------------------------------------------
+
+// Strings to split (code points).
+static const std::vector<std::vector<char32_t>> SLPOOL = {
+	{},
+	{ 0x61 },
+	{ 0x61, 0x62, 0x63 },
+	{ 0x61, 0x2c, 0x62, 0x2c, 0x2c, 0x63 },
+	{ 0x2c, 0x61, 0x2c },
+	{ 0x2c, 0x2c },
+	{ 0x61, 0x2c, 0x20, 0x62, 0x2c, 0x20, 0x63 },
+	{ 0x20, 0x61, 0x20, 0x20, 0x62, 0x20 },
+	{ 0x61, 0x20, 0x62, 0x09, 0x63, 0x0a, 0x64 },
+	{ 0x09, 0x0a, 0x20 },
+	{ 0x61, 0, 0x2c, 0x62 },
+	{ 0xe9, 0x2c, 0x436, 0x2c, 0x1f600 },
+	{ 0x61, 0x62, 0x61, 0x62 },
+};
+static const std::vector<std::vector<char32_t>> SPLITTERS = { {}, { 0x2c }, { 0x2c, 0x20 }, { 0x61 }, { 0x61, 0x62 }, { 0x62 }, { 0x20 }, { 0x2c, 0x2c }, { 0xe9 }, { 0 } };
+static const char *const SPLITTERS_C[] = { "", ",", ", ", "a", "ab", " ", "\xe9" };
+static const int MAXSPLITS[] = { INT32_MIN, -1, 0, 1, 2, 5 };
+static const char32_t SLICE_CHARS[] = { 0x2c, 0x20, 0x61, 0 };
+
+static void put_vec(Out &o, const Vector<String> &p_v) {
+	o.i(p_v.size());
+	for (int i = 0; i < p_v.size(); i++) {
+		put_str(o, p_v[i]);
+	}
+}
+
+static void case_slices() {
+	Out o(U);
+	for (const std::vector<char32_t> &a : SLPOOL) {
+		String sa = mk(a);
+		for (const std::vector<char32_t> &sp : SPLITTERS) {
+			String ss = mk(sp);
+			o.i(sa.get_slice_count(ss));
+			for (int i = -1; i < 7; i++) {
+				put_str(o, sa.get_slice(ss, i));
+			}
+			for (int allow = 0; allow < 2; allow++) {
+				for (int m : MAXSPLITS) {
+					put_vec(o, sa.split(ss, allow, m));
+					put_vec(o, sa.rsplit(ss, allow, m));
+				}
+			}
+		}
+		for (const char *sp : SPLITTERS_C) {
+			o.i(sa.get_slice_count(sp));
+			for (int i = -1; i < 7; i++) {
+				put_str(o, sa.get_slice(sp, i));
+			}
+			for (int allow = 0; allow < 2; allow++) {
+				for (int m : MAXSPLITS) {
+					put_vec(o, sa.split(sp, allow, m));
+					put_vec(o, sa.rsplit(sp, allow, m));
+				}
+			}
+		}
+		o.i(sa.get_slice_count((const char *)nullptr));
+		put_str(o, sa.get_slice((const char *)nullptr, 0));
+		for (char32_t c : SLICE_CHARS) {
+			for (int i = -1; i < 5; i++) {
+				put_str(o, sa.get_slicec(c, i));
+			}
+		}
+		for (int m : MAXSPLITS) {
+			put_vec(o, sa.split_spaces(m));
+		}
+		for (const std::vector<char32_t> &sep : WITH) {
+			String ssep = mk(sep);
+			Vector<String> parts;
+			put_str(o, ssep.join(parts));
+			parts.push_back(sa);
+			put_str(o, ssep.join(parts));
+			parts.push_back(String("x"));
+			put_str(o, ssep.join(parts));
+			parts.push_back(String());
+			parts.push_back(sa);
+			put_str(o, ssep.join(parts));
+		}
+	}
+	o.emit("slices");
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -1067,6 +1153,7 @@ int main() {
 	case_findmk();
 	case_edit();
 	write(U, "edit_errors", edit_errors());
+	case_slices();
 	random_case("random", 3000, 1203);
 	return 0;
 }
