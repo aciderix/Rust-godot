@@ -1328,3 +1328,46 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
   de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
   les options de `gd-core` sans les imposer.
+
+## 2026-12-12 — session de revue (suite 21) — pilote ADR-0008, étape 3 (première partie) : RefCounted et Ref<T>
+
+- Question de l'utilisateur : « prototype » ne veut pas dire travail à moitié. Le pilote est
+  un essai de conception, prouvé contre le vrai C++ sur tout ce qu'il couvre ; ce qu'il ne
+  couvre pas est listé ; il ne compte pas dans l'avancement, et les unités retenues seront
+  portées en entier par la procédure normale une fois l'ADR-0008 acceptée.
+- **Oracle** `core__object__ref_counted.cpp` : le vrai `ref_counted.cpp` sur 4 000
+  opérations des compteurs (dont `reference` / `init_ref` sur un objet mort), 6 000
+  opérations de `Ref<T>`, et l'ordre de `ref_pointer` (le nouvel objet est pris avant que
+  l'ancien soit relâché). Son `predelete_handler` enregistre chaque destruction demandée,
+  libère le `Ref` membre de l'objet (ce que ferait son destructeur) et refuse.
+- **Prototype** `gd-pilot-object/src/ref_counted.rs` : mêmes compteurs, mêmes destructions
+  au même moment, même ordre ; mutations 10/11 (la survivante est équivalente). `memnew!`
+  d'une classe dérivée de `RefCounted` rend un `Ref<T>` et `memdelete` passe par son
+  `predelete_handler`, grâce au trait `memnew_result` du portage de `memory`, sans
+  changement ; un objet est réellement détruit et libéré par son dernier `Ref`.
+- Tests : 545 (défaut), 545 (double), 514 (sans fonctionnalités par défaut), 540 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 38 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008 (`port/pilot/ADR-0008.md`), étape 3b : `Object` — disposition,
+     enregistrement dans ObjectDB à la construction et retrait à la destruction,
+     `postinitialize_handler` / `predelete_handler`, hiérarchie et `cast_to` (bits
+     d'ascendance), destruction par un pointeur de base (table de classe propre à chaque
+     objet) ; mesurer d'abord avec l'oracle ce qui est mesurable sans le reste du moteur.
+     Puis les étapes 4 à 7 du plan ; à la fin, soumettre l'ADR-0008 complétée à
+     l'utilisateur (il décide seul de l'accepter) ;
+  2. entre deux étapes du pilote, par la procédure `port-unit` : `core/os/thread` puis
+     `core/os/spin_lock` (le vrai ObjectDB en aura besoin), `core/math/color` (attendue par
+     `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
+  les options de `gd-core` sans les imposer.
