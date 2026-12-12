@@ -1371,3 +1371,51 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
   de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
   les options de `gd-core` sans les imposer.
+
+## 2026-12-12 — session de revue (suite 22) — pilote ADR-0008, étape 3b : Object
+
+- **Prototype d'`Object`** (`gd-pilot-object/src/object.rs`) : construction en place à
+  l'adresse définitive (le constructeur d'`Object` inscrit l'objet dans ObjectDB avant ceux
+  des classes dérivées, comme en C++) ; pointeurs fins et table de classe portée par l'objet
+  (le `vptr`, qui suit la classe en construction ou en destruction) ; classes `#[repr(C)]`,
+  parent en premier ; destruction par un pointeur de base (`predelete_handler` et
+  `cancel_free`, puis corps, membres, destructeur du parent jusqu'à `Object`, qui quitte
+  ObjectDB) ; notifications dans les deux sens en sautant les classes sans `_notification` ;
+  `cast_to` par les bits d'ascendance ou la chaîne de classes. Toute fonction qui reçoit un
+  pointeur d'objet brut est `unsafe` ; la couche sûre est l'étape 5. ObjectDB du prototype
+  rendu générique.
+- Les ordres attendus sont **lus dans le code C++** (lignes citées), pas encore mesurés :
+  il faut le moteur complet (module d'oracle C++) ; prévu avant l'acceptation de l'ADR.
+- Écueil mesuré : sans THREADS_ENABLED, le verrou d'ObjectDB ne fait rien (comme en C++),
+  mais l'outil de test est multithread : 7 échecs sur 60 exécutions ; les tests qui touchent
+  l'état global du moteur passent désormais l'un après l'autre (0 sur 60). À retenir pour le
+  vrai portage (ObjectDB, ClassDB…).
+- Mutations : 10/11 (la survivante est équivalente pour les classes natives).
+- Tests : 548 (défaut), 548 (double), 517 (sans fonctionnalités par défaut), 543 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 38 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008 (`port/pilot/ADR-0008.md`), étape 4 : `Variant` réduit (NIL,
+     BOOL, INT, FLOAT, STRING, OBJECT) avec la disposition mesurée à l'étape 1 (24 / 40
+     octets, type à 0, données à 8, `ObjData` = `ObjectID` + pointeur), copie et
+     destruction sans comportement indéfini, objet libéré détecté par son `ObjectID`
+     (`get_validated_object`) ; mesurer d'abord ce qui l'est avec un oracle autonome
+     (`variant.cpp` ou ses parties). Puis les étapes 5 à 7 du plan (réentrance, ClassDB /
+     MethodBind, conclusions) ; à la fin, soumettre l'ADR-0008 complétée à l'utilisateur
+     (il décide seul de l'accepter) ;
+  2. entre deux étapes du pilote, par la procédure `port-unit` : `core/os/thread` puis
+     `core/os/spin_lock` (le vrai ObjectDB en aura besoin), `core/math/color` (attendue par
+     `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
+  les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
+  moteur passent l'un après l'autre.
