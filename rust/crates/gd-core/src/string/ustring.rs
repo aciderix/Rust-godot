@@ -49,7 +49,7 @@ use crate::templates::cowdata::CowData;
 use crate::templates::local_vector::LocalVector;
 use crate::templates::span::Span;
 use crate::templates::vector::Vector;
-use crate::typedefs::{Compare, char32_t, is_zero_constructible, unlikely};
+use crate::typedefs::{Compare, MAX, char32_t, is_zero_constructible, unlikely};
 use core::cmp::Ordering;
 use core::ffi::{CStr, c_char};
 use core::fmt;
@@ -4854,6 +4854,415 @@ impl String {
         }
 
         ret
+    }
+}
+
+// --- Paths -------------------------------------------------------------------------------------
+
+/// `static const char *invalid_filename_characters[]`. Changes made to the set of invalid
+/// filename characters must also be reflected in the String documentation for
+/// `is_valid_filename`.
+// @godot-symbol: invalid_filename_characters
+static INVALID_FILENAME_CHARACTERS: [&CStr; 10] =
+    [c":", c"/", c"\\", c"?", c"*", c"\"", c"|", c"%", c"<", c">"];
+
+impl String {
+    /// Whether the string begins with `//` or `\\` (a network share).
+    // @godot-symbol: String::is_network_share_path() const
+    pub fn is_network_share_path(&self) -> bool {
+        self.begins_with_cstr(Some(c"//")) || self.begins_with_cstr(Some(c"\\\\"))
+    }
+
+    /// The path without `.` and `..` components, with `/` separators and no repeated `/`. The
+    /// "drive" is kept apart: a scheme of ASCII letters and digits (`res://`), else `//` or `\\`
+    /// (network share), else a leading `/` or `\`, else `X:/` or `X:\` when it comes before
+    /// the first `/` (so not in `C:\test`: measured, as in C++). A `..` that has no component
+    /// to remove is kept, except at the start of an absolute path that does not begin with
+    /// `res://`.
+    // @godot-symbol: String::simplify_path() const
+    pub fn simplify_path(&self) -> String {
+        let mut s = self.clone();
+        let mut drive = String::new();
+
+        // Check if we have a special path (like res://) or a protocol identifier.
+        let mut p = s.find_cstr(c"://", 0);
+        let mut found = false;
+        if p > 0 {
+            let mut only_chars = true;
+            for i in 0..p {
+                if !crate::string::char_utils::is_ascii_alphanumeric_char(s[i]) {
+                    only_chars = false;
+                    break;
+                }
+            }
+            if only_chars {
+                found = true;
+                drive = s.substr(0, p + 3);
+                s = s.substr(p + 3, -1);
+            }
+        }
+        if !found {
+            if self.is_network_share_path() {
+                // Network path, beginning with // or \\.
+                drive = s.substr(0, 2);
+                s = s.substr(2, -1);
+            } else if s.begins_with_cstr(Some(c"/")) || s.begins_with_cstr(Some(c"\\")) {
+                // Absolute path.
+                drive = s.substr(0, 1);
+                s = s.substr(1, -1);
+            } else {
+                // Windows-style drive path, like C:/ or C:\.
+                p = s.find_cstr(c":/", 0);
+                if p == -1 {
+                    p = s.find_cstr(c":\\", 0);
+                }
+                if p != -1 && p < s.find_char('/' as char32_t, 0) {
+                    drive = s.substr(0, p + 2);
+                    s = s.substr(p + 2, -1);
+                }
+            }
+        }
+
+        s = s.replace_char('\\' as char32_t, '/' as char32_t);
+        loop {
+            // in case of using 2 or more slash
+            let compare = s.replace_cstr(c"//", Some(c"/"));
+            if s == compare {
+                break;
+            } else {
+                s = compare;
+            }
+        }
+        let mut dirs = s.split_cstr(c"/", false, 0);
+        let mut absolute_path = self.is_absolute_path();
+
+        // The C++ notes here, as a task for its maintainers, that some code (GLTF importer) relies
+        // on accessing files up from `res://`, and that this probably should be disabled in the
+        // future. The port keeps the current behavior.
+        absolute_path = absolute_path && !self.begins_with_cstr(Some(c"res://"));
+
+        let mut i: i32 = 0;
+        while (i as i64) < dirs.size() {
+            let d = dirs[i as i64].clone();
+            if d == c"." {
+                dirs.remove_at(i as i64);
+                i -= 1;
+            } else if d == c".." {
+                if i != 0 && dirs[(i - 1) as i64] != c".." {
+                    dirs.remove_at(i as i64);
+                    dirs.remove_at((i - 1) as i64);
+                    i -= 2;
+                } else if absolute_path && i == 0 {
+                    dirs.remove_at(i as i64);
+                    i -= 1;
+                }
+            }
+            i += 1;
+        }
+
+        s = String::from(c"");
+
+        for i in 0..dirs.size() {
+            if i > 0 {
+                s += c"/";
+            }
+            s += &dirs[i];
+        }
+
+        &drive + &s
+    }
+
+    /// Whether the string begins with `/` or `\`, or (longer than one character) holds `:/` or
+    /// `:\`.
+    // @godot-symbol: String::is_absolute_path() const
+    pub fn is_absolute_path(&self) -> bool {
+        if self.length() > 1 {
+            self[0] == '/' as char32_t
+                || self[0] == '\\' as char32_t
+                || self.find_cstr(c":/", 0) != -1
+                || self.find_cstr(c":\\", 0) != -1
+        } else if self.length() == 1 {
+            self[0] == '/' as char32_t || self[0] == '\\' as char32_t
+        } else {
+            false
+        }
+    }
+
+    /// [`String::path_to`] the base directory of `p_path`, then its file; `p_path` itself when
+    /// there is no relative path. `self` is expected to be a directory already (its base
+    /// directory is not taken).
+    // @godot-symbol: String::path_to_file(const String &) const
+    pub fn path_to_file(&self, path: &String) -> String {
+        // Don't get base dir for src, this is expected to be a dir already.
+        let src = self.replace_char('\\' as char32_t, '/' as char32_t);
+        let dst = path
+            .replace_char('\\' as char32_t, '/' as char32_t)
+            .get_base_dir();
+        let rel = src.path_to(&dst);
+        if rel == dst {
+            // failed
+            path.clone()
+        } else {
+            &rel + &path.get_file()
+        }
+    }
+
+    /// The relative path from the directory `self` to the directory `p_path`, ending with
+    /// `/` (`./` for the same directory); `p_path` itself when they do not share a root
+    /// (`res://`, `user://`, `/`, or the same first component).
+    // @godot-symbol: String::path_to(const String &) const
+    pub fn path_to(&self, path: &String) -> String {
+        let mut src = self.replace_char('\\' as char32_t, '/' as char32_t);
+        let mut dst = path.replace_char('\\' as char32_t, '/' as char32_t);
+        if !src.ends_with_cstr(Some(c"/")) {
+            src += c"/";
+        }
+        if !dst.ends_with_cstr(Some(c"/")) {
+            dst += c"/";
+        }
+
+        if src.begins_with_cstr(Some(c"res://")) && dst.begins_with_cstr(Some(c"res://")) {
+            src = src.replace_cstr(c"res://", Some(c"/"));
+            dst = dst.replace_cstr(c"res://", Some(c"/"));
+        } else if src.begins_with_cstr(Some(c"user://")) && dst.begins_with_cstr(Some(c"user://")) {
+            src = src.replace_cstr(c"user://", Some(c"/"));
+            dst = dst.replace_cstr(c"user://", Some(c"/"));
+        } else if src.begins_with_cstr(Some(c"/")) && dst.begins_with_cstr(Some(c"/")) {
+            //nothing
+        } else {
+            //dos style
+            let src_begin = src.get_slicec('/' as char32_t, 0);
+            let dst_begin = dst.get_slicec('/' as char32_t, 0);
+
+            if src_begin != dst_begin {
+                return path.clone(); //impossible to do this
+            }
+
+            src = src.substr(src_begin.length(), -1);
+            dst = dst.substr(dst_begin.length(), -1);
+        }
+
+        //remove leading and trailing slash and split
+        let src_dirs = src.substr(1, src.length() - 2).split_cstr(c"/", true, 0);
+        let dst_dirs = dst.substr(1, dst.length() - 2).split_cstr(c"/", true, 0);
+
+        //find common parent
+        let mut common_parent: i32 = 0;
+
+        loop {
+            if src_dirs.size() == common_parent as i64 {
+                break;
+            }
+            if dst_dirs.size() == common_parent as i64 {
+                break;
+            }
+            if src_dirs[common_parent as i64] != dst_dirs[common_parent as i64] {
+                break;
+            }
+            common_parent += 1;
+        }
+
+        common_parent -= 1;
+
+        // `int dirs_to_backtrack = (src_dirs.size() - 1) - common_parent;` (an `int64_t`
+        // converted to `int`).
+        let dirs_to_backtrack = ((src_dirs.size() - 1) - common_parent as i64) as i32;
+        let mut dir = String::from(c"../").repeat(dirs_to_backtrack);
+
+        let mut i = common_parent + 1;
+        while (i as i64) < dst_dirs.size() {
+            dir += &(&dst_dirs[i as i64] + c"/");
+            i += 1;
+        }
+
+        if dir.length() == 0 {
+            dir = String::from(c"./");
+        }
+        dir
+    }
+
+    /// Whether the string is not empty, has no leading or trailing whitespace and none of
+    /// the characters of `invalid_filename_characters` (`: / \ ? * " | % < >`).
+    // @godot-symbol: String::is_valid_filename() const
+    pub fn is_valid_filename(&self) -> bool {
+        let stripped = self.strip_edges(true, true);
+        if *self != stripped {
+            return false;
+        }
+
+        if stripped.is_empty() {
+            return false;
+        }
+
+        for ch in INVALID_FILENAME_CHARACTERS {
+            if self.contains_cstr(ch) {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// The string without leading and trailing whitespace, each character of
+    /// `invalid_filename_characters` replaced with `_`.
+    // @godot-symbol: String::validate_filename() const
+    pub fn validate_filename(&self) -> String {
+        let mut name = self.strip_edges(true, true);
+        for ch in INVALID_FILENAME_CHARACTERS {
+            name = name.replace_cstr(ch, Some(c"_"));
+        }
+        name
+    }
+
+    /// Whether the string begins with `res://` and holds no `::` (a sub-resource).
+    // @godot-symbol: String::is_resource_file() const
+    pub fn is_resource_file(&self) -> bool {
+        self.begins_with_cstr(Some(c"res://")) && self.find_cstr(c"::", 0) == -1
+    }
+
+    /// `!is_absolute_path()`.
+    // @godot-symbol: String::is_relative_path() const
+    pub fn is_relative_path(&self) -> bool {
+        !self.is_absolute_path()
+    }
+
+    /// The directory part: what precedes the last `/` or `\`, after the base (`scheme://`,
+    /// `X:/` or `X:\`, the server and share of a network path, or a leading `/`), which is
+    /// always kept.
+    // @godot-symbol: String::get_base_dir() const
+    pub fn get_base_dir(&self) -> String {
+        let mut end: i32 = 0;
+
+        // URL scheme style base.
+        let mut basepos = self.find_cstr(c"://", 0);
+        if basepos != -1 {
+            end = basepos + 3;
+        }
+
+        // Windows top level directory base.
+        if end == 0 {
+            basepos = self.find_cstr(c":/", 0);
+            if basepos == -1 {
+                basepos = self.find_cstr(c":\\", 0);
+            }
+            if basepos != -1 {
+                end = basepos + 2;
+            }
+        }
+
+        // Windows UNC network share path.
+        if end == 0 && self.is_network_share_path() {
+            basepos = self.find_char('/' as char32_t, 2);
+            if basepos == -1 {
+                basepos = self.find_char('\\' as char32_t, 2);
+            }
+            let mut servpos = self.find_char('/' as char32_t, basepos + 1);
+            if servpos == -1 {
+                servpos = self.find_char('\\' as char32_t, basepos + 1);
+            }
+            if servpos != -1 {
+                end = servpos + 1;
+            }
+        }
+
+        // Unix root directory base.
+        if end == 0 && self.begins_with_cstr(Some(c"/")) {
+            end = 1;
+        }
+
+        let rs;
+        let mut base = String::new();
+        if end != 0 {
+            rs = self.substr(end, self.length());
+            base = self.substr(0, end);
+        } else {
+            rs = self.clone();
+        }
+
+        let sep = MAX(
+            rs.rfind_char('/' as char32_t, -1),
+            rs.rfind_char('\\' as char32_t, -1),
+        );
+        if sep == -1 {
+            return base;
+        }
+
+        &base + &rs.substr(0, sep)
+    }
+
+    /// What follows the last `/` or `\` (the whole string when there is none).
+    // @godot-symbol: String::get_file() const
+    pub fn get_file(&self) -> String {
+        let sep = MAX(
+            self.rfind_char('/' as char32_t, -1),
+            self.rfind_char('\\' as char32_t, -1),
+        );
+        if sep == -1 {
+            return self.clone();
+        }
+
+        self.substr(sep + 1, self.length())
+    }
+
+    /// What follows the last `.` of the file name (empty when it has none).
+    // @godot-symbol: String::get_extension() const
+    pub fn get_extension(&self) -> String {
+        let pos = self.rfind_char('.' as char32_t, -1);
+        if pos < 0
+            || pos
+                < MAX(
+                    self.rfind_char('/' as char32_t, -1),
+                    self.rfind_char('\\' as char32_t, -1),
+                )
+        {
+            return String::from(c"");
+        }
+
+        self.substr(pos + 1, self.length())
+    }
+
+    /// `p_file` appended after a `/`, unless the string is empty (then `p_file`), or ends
+    /// with `/`, or `p_file` begins with `/`.
+    // @godot-symbol: String::path_join(const String &) const
+    pub fn path_join(&self, file: &String) -> String {
+        if self.is_empty() {
+            return file.clone();
+        }
+        if self[self.length() - 1] == '/' as char32_t
+            || (file.size() > 0 && file[0] == '/' as char32_t)
+        {
+            return self + file;
+        }
+        &(self + c"/") + file
+    }
+
+    /// The string without the extension and its `.` (the whole string when the file name has
+    /// no `.`).
+    // @godot-symbol: String::get_basename() const
+    pub fn get_basename(&self) -> String {
+        let pos = self.rfind_char('.' as char32_t, -1);
+        if pos < 0
+            || pos
+                < MAX(
+                    self.rfind_char('/' as char32_t, -1),
+                    self.rfind_char('\\' as char32_t, -1),
+                )
+        {
+            return self.clone();
+        }
+
+        self.substr(0, pos)
+    }
+
+    /// `get_extension().to_lower() == p_ext`.
+    // @godot-symbol: String::has_extension(const char *) const
+    pub fn has_extension_cstr(&self, ext: &CStr) -> bool {
+        self.get_extension().to_lower() == ext
+    }
+
+    /// `get_extension().to_lower() == p_ext`.
+    // @godot-symbol: String::has_extension(const String &) const
+    pub fn has_extension(&self, ext: &String) -> bool {
+        self.get_extension().to_lower() == *ext
     }
 }
 

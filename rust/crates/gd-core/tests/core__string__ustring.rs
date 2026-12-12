@@ -2869,6 +2869,310 @@ fn cpp_doctest_file_compare() {
     assert!(b.filenocasecmp_to(&String::from(c"img3.png")) < 0);
 }
 
+// Paths: the C++ PATHS, DIRS, JOIN_FILES, EXTS_C and EXTS tables.
+const PATHS: &[&str] = &[
+    "",
+    "/",
+    "\\",
+    "//",
+    "\\\\",
+    "///",
+    "a",
+    ".",
+    "..",
+    "...",
+    "./",
+    "../",
+    "a/b",
+    "a/b/",
+    "a//b",
+    "a///b//",
+    "a/./b",
+    "a/../b",
+    "a/b/../../..",
+    "/a/../..",
+    "/../a",
+    "/./a/.",
+    "a\\b\\..\\c",
+    "res://",
+    "res://a/../b",
+    "res://../../texture.png",
+    "res://folder/../folder/../texture.png",
+    "res://folder/sub/../../texture.png",
+    "res://a//b",
+    "res:///a",
+    "user://a/b/c.png",
+    "res://a::b",
+    "res://a.tres::1",
+    "res:/a",
+    "res:a",
+    "http://example.com/a/b.html",
+    "ht-tp://x/y",
+    "1a://b",
+    "://x",
+    "é://x",
+    "a:b",
+    "C:/",
+    "C:\\",
+    "C:",
+    "C:/a/b",
+    "c:\\a\\b\\",
+    "C:/a:/b",
+    "a/C:/b",
+    "C:\\a/b",
+    "//server/share/dir/file.txt",
+    "\\\\server\\share\\file",
+    "\\\\server",
+    "//server",
+    "//server/",
+    "//server/share",
+    "\\\\server/share\\x",
+    "/a/b.c/d",
+    "/a/b.c/d.e.f",
+    "file.tar.gz",
+    ".hidden",
+    "a/.hidden",
+    "noext",
+    "dir.d/noext",
+    "dir.d\\noext",
+    "trailing.",
+    "a.b\\c",
+    "x/y.Z",
+    "x.PNG",
+    "x.png",
+    "x.pNg",
+    "x.png/",
+    "é/ü.é",
+    "😀/😀.😀",
+    " a ",
+    "a b",
+    "a\tb",
+    "\ta",
+    "x:y",
+    "a?b",
+    "a*b",
+    "a\"b",
+    "a|b",
+    "a%b",
+    "a<b",
+    "a>b",
+    "test.tscn",
+    "test://.xscn",
+    "?tes*t.scn",
+    "  ",
+    "C:\\Godot\\project\\test.tscn",
+    "/Godot/project/test.xscn",
+    "../Godot/project/test.scn",
+    "Godot\\test.doc",
+    "C:\\test.",
+    "res://test",
+    "user://test",
+    "/.test",
+    "res://test.png",
+    "res://test.PNG",
+    "res://test.png/README",
+    "res://test.",
+    "a.tar.GZ",
+];
+const DIRS: &[&str] = &[
+    "",
+    ".",
+    "..",
+    "/",
+    "/a",
+    "/a/",
+    "/a/b",
+    "/a/b/c",
+    "/a/c",
+    "/x/y",
+    "//a",
+    "/a//b/",
+    "a",
+    "a/b",
+    "a/b/c",
+    "a/c",
+    "b",
+    "../a",
+    "./a",
+    "res://",
+    "res://a",
+    "res://a/b",
+    "res://a/b/",
+    "res://a/c",
+    "res://x/y/z",
+    "res://a/../b",
+    "user://",
+    "user://a",
+    "user://a/b",
+    "C:/",
+    "C:/a",
+    "C:/a/b",
+    "C:\\a\\c",
+    "D:/a",
+    "c:/a",
+    "//server/share",
+    "//server/share/a",
+    "http://x/a",
+    "/a/b/file.txt",
+    "res://a/file.png",
+    "res://b/c/file.png",
+    "user://file",
+    "C:/a/file.txt",
+    "file.txt",
+    "a\\b",
+];
+const JOIN_FILES: &[&str] = &["", "f", "/f", "f/", "a/b.txt", "\\f", "..", "é"];
+const EXTS_C: &[&CStr] = &[
+    c"png", c"PNG", c"", c"gz", c"tar.gz", c"c", c"tscn", c"test", c"z",
+];
+const EXTS: &[&str] = &[
+    "png", "PNG", "", "gz", "tar.gz", "c", "tscn", "test", "z", "é", "😀",
+];
+
+#[test]
+fn paths_match_cpp() {
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    for &c in PATHS {
+        o.row(&c);
+        let s = String::from(c);
+        o.put(s.is_network_share_path());
+        put_str(&mut o, &s.simplify_path());
+        o.put(s.is_absolute_path());
+        o.put(s.is_relative_path());
+        o.put(s.is_resource_file());
+        put_str(&mut o, &s.get_base_dir());
+        put_str(&mut o, &s.get_file());
+        put_str(&mut o, &s.get_extension());
+        put_str(&mut o, &s.get_basename());
+        o.put(s.is_valid_filename());
+        put_str(&mut o, &s.validate_filename());
+        for &e in EXTS_C {
+            o.put(s.has_extension_cstr(e));
+        }
+        for &e in EXTS {
+            o.put(s.has_extension(&String::from(e)));
+        }
+        for &f in JOIN_FILES {
+            put_str(&mut o, &s.path_join(&String::from(f)));
+        }
+    }
+    for &a in DIRS {
+        for &b in DIRS {
+            o.row(&(a, b));
+            let (sa, sb) = (String::from(a), String::from(b));
+            put_str(&mut o, &sa.path_to(&sb));
+            put_str(&mut o, &sa.path_to_file(&sb));
+            put_str(&mut o, &sa.path_join(&sb));
+        }
+    }
+    o.check("paths", take_errors().len());
+}
+
+// @godot-test: [String] Path functions
+#[test]
+// The C++ test compares two Strings (`operator==(const String &)`), not a String and a C
+// string: the Rust test builds the second String as well.
+#[allow(clippy::cmp_owned)]
+fn cpp_doctest_path_functions() {
+    let path: [&CStr; 8] = [
+        c"C:\\Godot\\project\\test.tscn",
+        c"/Godot/project/test.xscn",
+        c"../Godot/project/test.scn",
+        c"Godot\\test.doc",
+        c"C:\\test.",
+        c"res://test",
+        c"user://test",
+        c"/.test",
+    ];
+    let base_dir: [&CStr; 8] = [
+        c"C:\\Godot\\project",
+        c"/Godot/project",
+        c"../Godot/project",
+        c"Godot",
+        c"C:\\",
+        c"res://",
+        c"user://",
+        c"/",
+    ];
+    let base_name: [&CStr; 8] = [
+        c"C:\\Godot\\project\\test",
+        c"/Godot/project/test",
+        c"../Godot/project/test",
+        c"Godot\\test",
+        c"C:\\test",
+        c"res://test",
+        c"user://test",
+        c"/",
+    ];
+    let ext: [&CStr; 8] = [c"tscn", c"xscn", c"scn", c"doc", c"", c"", c"", c"test"];
+    let file: [&CStr; 8] = [
+        c"test.tscn",
+        c"test.xscn",
+        c"test.scn",
+        c"test.doc",
+        c"test.",
+        c"test",
+        c"test",
+        c".test",
+    ];
+    let simplified: [&CStr; 8] = [
+        c"C:/Godot/project/test.tscn",
+        c"/Godot/project/test.xscn",
+        c"../Godot/project/test.scn",
+        c"Godot/test.doc",
+        c"C:/test.",
+        c"res://test",
+        c"user://test",
+        c"/.test",
+    ];
+    let abs: [bool; 8] = [true, true, false, false, true, true, true, true];
+
+    for i in 0..8 {
+        assert!(String::from(path[i]).get_base_dir() == base_dir[i]);
+        assert!(String::from(path[i]).get_basename() == base_name[i]);
+        assert!(String::from(path[i]).get_extension() == ext[i]);
+        assert!(String::from(path[i]).get_file() == file[i]);
+        assert!(String::from(path[i]).is_absolute_path() == abs[i]);
+        assert!(String::from(path[i]).is_relative_path() != abs[i]);
+        assert!(String::from(path[i]).simplify_path() == String::from(simplified[i]));
+        assert!(
+            String::from(path[i])
+                .simplify_path()
+                .get_base_dir()
+                .path_join(&String::from(file[i]))
+                == String::from(path[i]).simplify_path()
+        );
+    }
+
+    assert!(String::from(c"res://test.png").has_extension_cstr(c"png"));
+    assert!(String::from(c"res://test.PNG").has_extension_cstr(c"png"));
+    assert!(!String::from(c"res://test.png").has_extension_cstr(c"jpg"));
+    assert!(!String::from(c"res://test.png/README").has_extension_cstr(c"png"));
+    assert!(!String::from(c"res://test.").has_extension_cstr(c"png"));
+    assert!(!String::from(c"res://test").has_extension_cstr(c"png"));
+
+    let file_name: [&CStr; 3] = [c"test.tscn", c"test://.xscn", c"?tes*t.scn"];
+    let valid: [bool; 3] = [true, false, false];
+    for i in 0..3 {
+        assert!(String::from(file_name[i]).is_valid_filename() == valid[i]);
+    }
+
+    assert!(
+        String::from(c"res://texture.png")
+            == String::from(c"res://folder/../folder/../texture.png").simplify_path()
+    );
+    assert!(
+        String::from(c"res://texture.png")
+            == String::from(c"res://folder/sub/../../texture.png").simplify_path()
+    );
+    assert!(
+        String::from(c"res://../../texture.png")
+            == String::from(c"res://../../texture.png").simplify_path()
+    );
+}
+
 // @godot-test: [String] Case function test
 #[test]
 fn cpp_doctest_case_function() {

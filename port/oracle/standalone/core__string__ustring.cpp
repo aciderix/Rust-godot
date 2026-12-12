@@ -10,7 +10,9 @@
 // numbers: num (all decimals), num_real, num_int64 / num_uint64 (all bases), itos / uitos /
 // rtos, to_int / to_float of C strings and Strings, is_valid_*, pad_*, split_floats(_mk),
 // hex_encode_buffer, md5, their error messages; num_scientific / rtoss (the real grisu2.h).
-// Step (e): case conversions; natural and file comparisons (pairs, then sorts).
+// Step (e): case conversions; natural and file comparisons (pairs, then sorts); paths
+// (simplify_path, get_base_dir / get_file / get_extension / get_basename, path_to(_file),
+// path_join, has_extension, is_*_path, is_valid_filename / validate_filename).
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
@@ -1352,6 +1354,72 @@ static void case_natural() {
 	o.emit("natural");
 }
 
+// Paths: every function of one path on PATHS (the inputs of the C++ test case "[String] Path
+// functions" included), path_to / path_to_file / path_join on every ordered pair of DIRS, and
+// path_join of PATHS with JOIN_FILES. has_extension with C strings of ASCII only (a byte from
+// 0x80 up is sign-extended by operator==(const char *) on this build).
+static const char32_t *const PATHS[] = { U"", U"/", U"\\", U"//", U"\\\\", U"///", U"a", U".", U"..", U"...", U"./", U"../",
+	U"a/b", U"a/b/", U"a//b", U"a///b//", U"a/./b", U"a/../b", U"a/b/../../..", U"/a/../..", U"/../a", U"/./a/.",
+	U"a\\b\\..\\c", U"res://", U"res://a/../b", U"res://../../texture.png", U"res://folder/../folder/../texture.png",
+	U"res://folder/sub/../../texture.png", U"res://a//b", U"res:///a", U"user://a/b/c.png", U"res://a::b", U"res://a.tres::1",
+	U"res:/a", U"res:a", U"http://example.com/a/b.html", U"ht-tp://x/y", U"1a://b", U"://x", U"é://x", U"a:b", U"C:/", U"C:\\",
+	U"C:", U"C:/a/b", U"c:\\a\\b\\", U"C:/a:/b", U"a/C:/b", U"C:\\a/b", U"//server/share/dir/file.txt", U"\\\\server\\share\\file",
+	U"\\\\server", U"//server", U"//server/", U"//server/share", U"\\\\server/share\\x", U"/a/b.c/d", U"/a/b.c/d.e.f",
+	U"file.tar.gz", U".hidden", U"a/.hidden", U"noext", U"dir.d/noext", U"dir.d\\noext", U"trailing.", U"a.b\\c", U"x/y.Z",
+	U"x.PNG", U"x.png", U"x.pNg", U"x.png/", U"é/ü.é", U"😀/😀.😀", U" a ", U"a b", U"a\tb", U"\ta", U"x:y", U"a?b", U"a*b",
+	U"a\"b", U"a|b", U"a%b", U"a<b", U"a>b", U"test.tscn", U"test://.xscn", U"?tes*t.scn", U"  ", U"C:\\Godot\\project\\test.tscn",
+	U"/Godot/project/test.xscn", U"../Godot/project/test.scn", U"Godot\\test.doc", U"C:\\test.", U"res://test", U"user://test",
+	U"/.test", U"res://test.png", U"res://test.PNG", U"res://test.png/README", U"res://test.", U"a.tar.GZ" };
+static const char32_t *const DIRS[] = { U"", U".", U"..", U"/", U"/a", U"/a/", U"/a/b", U"/a/b/c", U"/a/c", U"/x/y", U"//a",
+	U"/a//b/", U"a", U"a/b", U"a/b/c", U"a/c", U"b", U"../a", U"./a", U"res://", U"res://a", U"res://a/b", U"res://a/b/",
+	U"res://a/c", U"res://x/y/z", U"res://a/../b", U"user://", U"user://a", U"user://a/b", U"C:/", U"C:/a", U"C:/a/b",
+	U"C:\\a\\c", U"D:/a", U"c:/a", U"//server/share", U"//server/share/a", U"http://x/a", U"/a/b/file.txt", U"res://a/file.png",
+	U"res://b/c/file.png", U"user://file", U"C:/a/file.txt", U"file.txt", U"a\\b" };
+static const char32_t *const JOIN_FILES[] = { U"", U"f", U"/f", U"f/", U"a/b.txt", U"\\f", U"..", U"é" };
+static const char *const EXTS_C[] = { "png", "PNG", "", "gz", "tar.gz", "c", "tscn", "test", "z" };
+static const char32_t *const EXTS[] = { U"png", U"PNG", U"", U"gz", U"tar.gz", U"c", U"tscn", U"test", U"z", U"é", U"😀" };
+
+static String u32str(const char32_t *p_c) {
+	return String::utf32_unchecked(Span<char32_t>(p_c, strlen(p_c)));
+}
+
+static void case_paths() {
+	Out o(U);
+	for (const char32_t *c : PATHS) {
+		const String s = u32str(c);
+		o.b(s.is_network_share_path());
+		put_str(o, s.simplify_path());
+		o.b(s.is_absolute_path());
+		o.b(s.is_relative_path());
+		o.b(s.is_resource_file());
+		put_str(o, s.get_base_dir());
+		put_str(o, s.get_file());
+		put_str(o, s.get_extension());
+		put_str(o, s.get_basename());
+		o.b(s.is_valid_filename());
+		put_str(o, s.validate_filename());
+		for (const char *e : EXTS_C) {
+			o.b(s.has_extension(e));
+		}
+		for (const char32_t *e : EXTS) {
+			o.b(s.has_extension(u32str(e)));
+		}
+		for (const char32_t *f : JOIN_FILES) {
+			put_str(o, s.path_join(u32str(f)));
+		}
+	}
+	for (const char32_t *a : DIRS) {
+		for (const char32_t *b : DIRS) {
+			const String sa = u32str(a);
+			const String sb = u32str(b);
+			put_str(o, sa.path_to(sb));
+			put_str(o, sa.path_to_file(sb));
+			put_str(o, sa.path_join(sb));
+		}
+	}
+	o.emit("paths");
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -1508,6 +1576,7 @@ int main() {
 	case_scientific();
 	case_case();
 	case_natural();
+	case_paths();
 	random_case("random", 3000, 1203);
 	return 0;
 }
