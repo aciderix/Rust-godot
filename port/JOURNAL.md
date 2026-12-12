@@ -719,3 +719,29 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 10) — `tuple`
+- `core/templates/tuple` : verified (`6474caf17`) — décision ajoutée à l'ADR-0014 §4 :
+  `Tuple<Types...>` → tuple natif de Rust ; `TupleGet<I>` / `tuple_get` / `tuple_get_mut`
+  et `is_zero_constructible` par macro jusqu'à 16 éléments (le moteur va jusqu'à 15). Mesuré
+  avec l'oracle : la surcharge `const` de `tuple_get` ne compile pas en C++ dès qu'on
+  l'instancie (le moteur ne l'utilise pas) ; la version Rust fonctionne, ce qu'aucun
+  programme C++ ne peut observer (documenté dans le code). 1 golden ; 1 mutation détectée.
+- `check` OK. **36 unités vérifiées.**
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. `core/version` et `core/input/default_controller_mappings` : générateur `build.rs`
+     qui produit le même contenu que SCons (`version.py`, `build_name`, empreinte git ;
+     base de manettes SDL), comparé à la build oracle (ADR-0011) ;
+  2. fin de l'étape 4 avec `@godot-wait` : `core/os/thread`, `core/string/print_string`,
+     `core/io/delta_encoding`, `core/variant/variant_pools` ; puis les types mathématiques
+     (`core/math/{vector2i, vector2, vector3i, vector4i, vector4, color}`), dont seuls les
+     `operator String()` (et les tests qui les utilisent) attendent `core/string/ustring` ;
+  3. ensuite, décider avec l'utilisateur de l'attaque de `core/string/ustring` (5 677 lignes,
+     encore un simple fichier de départ), qui débloque presque tout le reste du core.
+  Note (ADR-0019) : `core/os/memory`, `core/math/math_funcs`, `core/math/random_pcg` et
+  `core/error/error_macros` sont en attente ; quand une unité attendue devient `ported`,
+  `next` et `check` signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
