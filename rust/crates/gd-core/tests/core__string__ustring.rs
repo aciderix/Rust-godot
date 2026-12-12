@@ -1962,3 +1962,415 @@ fn replace_matches_cpp() {
     }
     o.check("replace", 0);
 }
+
+// --- step (d): numbers ------------------------------------------------------------------------
+
+const DECIMALS: &[i32] = &[-100, -1, 0, 1, 2, 3, 5, 9, 10, 14, 15, 20, 31, 32, 33, 100];
+const BASES: &[i32] = &[-1, 0, 1, 2, 3, 8, 10, 16, 36, 37];
+
+/// The doubles of the number cases (as the oracle draws them).
+fn number_doubles() -> Vec<f64> {
+    use gd_parity::stream::{pool_d, rnd_real};
+    let mut ds = pool_d();
+    ds.extend([
+        9223372036854775808.0,
+        -9223372036854775808.0,
+        9223372036854774784.0,
+        9007199254740993.0,
+        1e22,
+        1e23,
+        0.3,
+        2.675,
+        1e308,
+        -1.7976931348623157e308,
+        123456789012345678.0,
+        0.000001234,
+        1e15 + 0.3,
+        1e-300,
+        99.99999999999999,
+    ]);
+    // Just below and above the powers of ten (log10 close to an integer).
+    for k in -5..=22 {
+        let p10 = 10f64.powi(k);
+        ds.push(next_toward_zero_f64(p10));
+        ds.push(next_up_f64(p10));
+    }
+    let mut r = Rng(4242);
+    for _ in 0..300 {
+        ds.push(f64::from_bits(r.next()));
+    }
+    let pd = pool_d();
+    for _ in 0..300 {
+        ds.push(rnd_real(&mut r, &pd));
+    }
+    ds
+}
+
+fn number_floats() -> Vec<f32> {
+    use gd_parity::stream::pool_f;
+    let mut fs = pool_f();
+    fs.extend([
+        9223372036854775808.0f32,
+        -9223372036854775808.0,
+        16777216.0,
+        0.1,
+        1e10,
+        123.456,
+    ]);
+    // Just below and above the powers of ten (log10f close to an integer).
+    for k in -3..=12 {
+        let p10 = 10f64.powi(k) as f32;
+        fs.push(f32::from_bits(p10.to_bits() - 1));
+        fs.push(f32::from_bits(p10.to_bits() + 1));
+    }
+    let mut r = Rng(4343);
+    for _ in 0..200 {
+        fs.push(f32::from_bits(r.next() as u32));
+    }
+    fs
+}
+
+fn number_ints() -> Vec<i64> {
+    let mut v = gd_parity::stream::I64.to_vec();
+    v.extend([10, 99, 100, -10, 255, -255, 1000000007, -999999999999999999]);
+    v
+}
+
+#[test]
+fn numbers_match_cpp() {
+    use gd_core::string::ustring::{itos, rtos, uitos};
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    for d in number_doubles() {
+        o.row(&d);
+        for &dec in DECIMALS {
+            put_str(&mut o, &String::num(d, dec));
+        }
+        put_str(&mut o, &String::num_real(d, true));
+        put_str(&mut o, &String::num_real(d, false));
+        put_str(&mut o, &rtos(d));
+    }
+    for f in number_floats() {
+        o.row(&f);
+        put_str(&mut o, &String::num_real_f32(f, true));
+        put_str(&mut o, &String::num_real_f32(f, false));
+    }
+    for v in number_ints() {
+        o.row(&v);
+        for &base in BASES {
+            for cap in [false, true] {
+                put_str(&mut o, &String::num_int64(v, base, cap));
+                put_str(&mut o, &String::num_uint64(v as u64, base, cap));
+            }
+        }
+        put_str(&mut o, &itos(v));
+        put_str(&mut o, &uitos(v as u64));
+        o.put(String::num_characters(v));
+    }
+    let errors = take_errors().len();
+    o.check("numbers", errors);
+}
+
+/// Latin-1 strings to parse (see the oracle).
+const PARSE: &[&CStr] = &[
+    c"",
+    c"0",
+    c"1",
+    c"-1",
+    c"+1",
+    c"--5",
+    c"-+5",
+    c"+-5",
+    c"007",
+    c"123abc",
+    c"abc123",
+    c"1a2b3c",
+    c"12.5",
+    c"-12.5",
+    c".5",
+    c"5.",
+    c"-.5",
+    c"1e5",
+    c"1E5",
+    c"1e-5",
+    c"1e+5",
+    c"-1.5e-3",
+    c"1e",
+    c"1e+",
+    c"e5",
+    c" 42",
+    c"\t\n 3.25",
+    c"  -7",
+    c"1.2.3",
+    c"0x1F",
+    c"0b101",
+    c"9223372036854775807",
+    c"9223372036854775808",
+    c"-9223372036854775808",
+    c"-9223372036854775809",
+    c"99999999999999999999",
+    c"-99999999999999999999",
+    c"123456789012345678901234567890",
+    c"0.000000000000000000000000000001",
+    c"1e308",
+    c"1e309",
+    c"1e-324",
+    c"1e-400",
+    c"1e500",
+    c"1e600",
+    c"4.9e-324",
+    c"2.2250738585072014e-308",
+    c"1.7976931348623157e308",
+    c"1e2147483647",
+    c"1e-2147483647",
+    c"1e4294967296",
+    c"1e4294967306",
+    c"3.14159265358979323846264338327950288",
+    c"12345678901234567890.5",
+    c"1-2",
+    c"-0",
+    c"+.e1",
+    c".",
+    c"-",
+    c"+",
+    c"1 2",
+    c"\xb2",
+    c"\xe9",
+    c"12,5",
+    c"1;2 4",
+    c"1.2;2.3 4.5",
+    c" -2.0        5",
+    c",,1,,",
+    c"10.10",
+    c"-3.5",
+    c"abc.de",
+    c"+12.",
+    c"0012.34000",
+    c"123456789012345678",
+    c"0.123456789012345678",
+    c"999999999999999999",
+    c"1e511",
+    c"1e-511",
+    c"1e512",
+    c"1e+-5",
+    c"1e--5",
+    c"1e-+5",
+    c"1e+5e",
+    c"12.50",
+    c"0.1234567890123456789e3",
+];
+
+/// `std::nextafter(x, 0.0)` for a positive finite `x`.
+fn next_toward_zero_f64(x: f64) -> f64 {
+    f64::from_bits(x.to_bits() - 1)
+}
+/// `std::nextafter(x, INFINITY)` for a positive finite `x`.
+fn next_up_f64(x: f64) -> f64 {
+    f64::from_bits(x.to_bits() + 1)
+}
+const PADS_D: &[i32] = &[-5, -1, 0, 1, 2, 3, 5, 10];
+
+#[test]
+fn parse_matches_cpp() {
+    if !char_is_signed() {
+        return; // the `char`s of the C strings convert sign-extended in the golden
+    }
+    install();
+    take_errors();
+    let mut o = Out::new(UNIT);
+    for &c in PARSE {
+        o.row(&c);
+        let chars = cstr_chars(c);
+        let len = c.to_bytes().len() as i32;
+        for l in [-1, 0, 2, len] {
+            if l <= len {
+                o.put(String::to_int_cstr(chars, l));
+            }
+        }
+        o.put(String::to_float_cstr(c));
+        let s = String::from(c);
+        let mut end = 0usize;
+        o.put(String::to_float_char32(s.get_data_slice(), Some(&mut end)));
+        o.put(end as i64);
+        o.put(String::to_float_char32(s.get_data_slice(), None));
+        let w: Vec<wchar_t> = c
+            .to_bytes_with_nul()
+            .iter()
+            .map(|&b| b as wchar_t)
+            .collect();
+        let mut wend = 0usize;
+        o.put(String::to_float_wchar(&w, Some(&mut wend)));
+        o.put(wend as i64);
+        o.put(s.to_float());
+        o.put(s.is_numeric());
+        o.put(s.is_valid_int());
+        o.put(s.is_valid_hex_number(false));
+        o.put(s.is_valid_hex_number(true));
+        o.put(s.is_valid_float());
+        for &d in PADS_D {
+            put_str(&mut o, &s.pad_decimals(d));
+            put_str(&mut o, &s.pad_zeros(d));
+        }
+        for sp in [c",", c";", c" ", c""] {
+            for allow in [false, true] {
+                let fl = s.split_floats(&String::from(sp), allow);
+                o.put(fl.size());
+                for i in 0..fl.size() {
+                    o.put(fl[i]);
+                }
+            }
+        }
+        let mut keys = Vector::<String>::new();
+        keys.push_back(String::from(c";"));
+        keys.push_back(String::from(c" "));
+        for allow in [false, true] {
+            let fl = s.split_floats_mk(&keys, allow);
+            o.put(fl.size());
+            for i in 0..fl.size() {
+                o.put(fl[i]);
+            }
+        }
+    }
+    let bytes: [u8; 16] = [
+        0x00, 0x01, 0x10, 0x7f, 0x80, 0xab, 0xcd, 0xef, 0xff, 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc,
+        0xde,
+    ];
+    for n in [0, 1, 3, 16] {
+        put_str(&mut o, &String::hex_encode_buffer(&bytes[..n]));
+    }
+    put_str(&mut o, &String::md5(&bytes));
+    let errors = take_errors().len();
+    o.check("parse", errors);
+}
+
+#[test]
+fn number_errors_match_cpp() {
+    install();
+    take_errors();
+    let g = golden(UNIT, "number_errors");
+    let e = as_list(&g["value"]);
+    let r0 = String::num_int64(5, 1, false).size();
+    let r1 = String::num_int64(5, 37, false).size();
+    let r2 = String::num_uint64(5, 0, false).size();
+    let r3 = String::to_int_cstr(cstr_chars(c"9223372036854775808"), -1);
+    let r4 = String::to_int_cstr(cstr_chars(c"-9223372036854775809"), -1);
+    let r5 = String::to_int_cstr(cstr_chars(c"x123456789012345678901-"), -1);
+    let r6 = String::to_float_cstr(c"1e600");
+    assert_eq!(
+        [r0 as i64, r1 as i64, r2 as i64, r3, r4, r5],
+        [
+            as_int(&e[0]),
+            as_int(&e[1]),
+            as_int(&e[2]),
+            as_int(&e[3]),
+            as_int(&e[4]),
+            as_int(&e[5])
+        ]
+    );
+    assert_eq!(r6.to_bits(), gd_parity::as_float(&e[6]).to_bits());
+    assert_eq!(take_errors(), recs_of(&e[7]));
+}
+
+/// ADR-0024 (doc of `built_in_strtod`): an exponent that ends at `INT_MIN` stays negative
+/// after its negation; the C++ loop over the powers of ten then reads past its table without
+/// end; the Rust panics on the bounds of the table.
+#[test]
+#[should_panic(expected = "index out of bounds: the len is 9 but the index is")]
+fn strtod_exponent_int_min_panics() {
+    let _ = String::to_float_cstr(c"1e2147483648");
+}
+
+// --- C++ TEST_CASEs of step (d) --------------------------------------------------------------
+
+// @godot-wait: [String] String to integer -- core/variant/variant, core/string/print_string : String::to_int() (its overflow message holds *this, converted with utf8())
+// @godot-wait: [String] Hex to integer -- core/variant/variant : String::hex_to_int (vformat in its error message)
+// @godot-wait: [String] Bin to integer -- core/variant/variant, core/string/print_string : String::bin_to_int (its overflow message holds *this, converted with utf8())
+// @godot-wait: [String] humanize_size -- core/string/translation_server : String::humanize_size (RTR)
+// @godot-wait: [String] Is_* -- core/variant/variant, core/string/print_string : String::utf8(data[i]) (append_utf8 reports invalid UTF-8 through print_unicode_error)
+
+// @godot-test: [String] String to float
+#[test]
+fn cpp_doctest_string_to_float() {
+    use std::sync::atomic::Ordering;
+    let nums: [&CStr; 12] = [
+        c"-12348298412.2",
+        c"0.05",
+        c"2.0002",
+        c" -0.0001",
+        c"0",
+        c"000",
+        c"123",
+        c"0.0",
+        c"000.000",
+        c"000.007",
+        c"234__",
+        c"3..14",
+    ];
+    let num: [f64; 12] = [
+        -12348298412.2,
+        0.05,
+        2.0002,
+        -0.0001,
+        0.0,
+        0.0,
+        123.0,
+        0.0,
+        0.0,
+        0.007,
+        234.0,
+        3.0,
+    ];
+
+    for i in 0..12 {
+        assert!((String::from(nums[i]).to_float() - num[i]).abs() <= 0.00001);
+    }
+
+    // Invalid float strings should return 0.
+    let invalid_nums: [&CStr; 6] = [
+        c"qwerty",
+        c"qwerty123",
+        c"0xffff",
+        c"0b1010",
+        c"--3.13",
+        c"__345",
+    ];
+
+    for s in invalid_nums {
+        assert!(String::from(s).to_float() == 0.0);
+    }
+
+    // Very large exponents.
+    assert!(String::from(c"1e308").to_float() == 1e308);
+    assert!(String::from(c"-1e308").to_float() == -1e308);
+
+    // Exponent is so high that value is INFINITY/-INFINITY.
+    assert!(String::from(c"1e309").to_float() == f64::INFINITY);
+    assert!(String::from(c"1e511").to_float() == f64::INFINITY);
+    assert!(String::from(c"-1e309").to_float() == f64::NEG_INFINITY);
+    assert!(String::from(c"-1e511").to_float() == f64::NEG_INFINITY);
+
+    // Exponent is so high that a warning message is printed. Value is INFINITY/-INFINITY.
+    CoreGlobals::print_error_enabled.store(false, Ordering::Relaxed); // ERR_PRINT_OFF
+    assert!(String::from(c"1e512").to_float() == f64::INFINITY);
+    assert!(String::from(c"-1e512").to_float() == f64::NEG_INFINITY);
+    CoreGlobals::print_error_enabled.store(true, Ordering::Relaxed); // ERR_PRINT_ON
+}
+
+// @godot-test: [String] is_numeric
+#[test]
+fn cpp_doctest_is_numeric() {
+    assert!(String::from(c"12").is_numeric());
+    assert!(String::from(c"1.2").is_numeric());
+    assert!(!String::from(c"AF").is_numeric());
+    assert!(String::from(c"-12").is_numeric());
+    assert!(String::from(c"-1.2").is_numeric());
+}
+
+// @godot-test: [String] hex_encode_buffer
+#[test]
+fn cpp_doctest_hex_encode_buffer() {
+    let u8str: [u8; 6] = [0x45, 0xE3, 0x81, 0x8A, 0x8F, 0xE3];
+    let s = String::hex_encode_buffer(&u8str);
+    assert!(s.eq_char32(&u32("45e3818a8fe3")));
+}

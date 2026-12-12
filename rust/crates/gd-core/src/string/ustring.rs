@@ -4,8 +4,10 @@
 //! far: the base (constructors, size and access, comparisons, concatenation, hashing), the
 //! search functions (`substr`, `find*`, `begins_with`, `count*`, `match`, …) and the
 //! edition functions (`insert`, `remove_char(s)`, `replace_first`, `replace_char(s)`,
-//! `repeat`, `left` / `right`, `strip_edges`, `l/rpad`, `indent` / `dedent`, …) and the
-//! slices (`get_slice*`, `split`, `rsplit`, `split_spaces`, `join`).
+//! `repeat`, `left` / `right`, `strip_edges`, `l/rpad`, `indent` / `dedent`, …), the
+//! slices (`get_slice*`, `split`, `rsplit`, `split_spaces`, `join`) and the numbers (`num`
+//! through the platform `snprintf`, `num_real`, `num_int64`, `to_float`, `is_valid_*`,
+//! `pad_*`, …).
 //!
 //! - **Representation** (ADR-0026): `String { _cowdata: CowData<char32_t> }` holds the
 //!   characters then a terminating `0`; `size()` counts it, `length() = size() - 1`, an
@@ -2901,6 +2903,980 @@ impl String {
     }
 }
 
+// --- Numbers -----------------------------------------------------------------------------------
+
+/// `static const int MAX_DECIMALS = 32;`: the most decimals that `String::num` writes.
+// @godot-symbol: MAX_DECIMALS
+const MAX_DECIMALS: i32 = 32;
+
+// `#define _CRT_SECURE_NO_WARNINGS` (MSVC only) silences the compiler's warnings about
+// `strcpy` & co.: no behavior.
+// @godot-na: #define _CRT_SECURE_NO_WARNINGS -- MSVC compiler option that only silences build warnings: no behavior (ADR-0013 §2)
+
+/// The C runtime functions that the C++ calls (`std::log10`, `snprintf`), through FFI like the
+/// libm of `core/math/math_funcs`: the same results as the engine on each platform.
+#[allow(non_camel_case_types)]
+mod crt {
+    use core::ffi::{c_char, c_int};
+    unsafe extern "C" {
+        pub safe fn log10(x: f64) -> f64;
+        pub safe fn log10f(x: f32) -> f32;
+        #[cfg(not(windows))]
+        pub fn snprintf(s: *mut c_char, n: usize, format: *const c_char, ...) -> c_int;
+        #[cfg(windows)]
+        pub fn _snprintf_s(
+            buffer: *mut c_char,
+            size_of_buffer: usize,
+            count: usize,
+            format: *const c_char,
+            ...
+        ) -> c_int;
+    }
+}
+
+/// `snprintf(buf, 325, fmt, p_num)` of `String::num`. Under MinGW and MSVC, `#define snprintf
+/// _snprintf_s` makes it the `_snprintf_s(char (&)[325], size_t, const char *, ...)` template
+/// overload, that is `_snprintf_s(buf, 325, 325, fmt, p_num)`.
+// @godot-symbol: #define snprintf
+fn _num_snprintf(buf: &mut [c_char; 325], fmt: &[u8; 7], num: f64) {
+    #[cfg(not(windows))]
+    // SAFETY: a buffer of 325 chars, a NUL-terminated format with one `double` conversion.
+    unsafe {
+        crt::snprintf(buf.as_mut_ptr(), 325, fmt.as_ptr().cast::<c_char>(), num);
+    }
+    #[cfg(windows)]
+    // SAFETY: as above.
+    unsafe {
+        crt::_snprintf_s(
+            buf.as_mut_ptr(),
+            325,
+            325,
+            fmt.as_ptr().cast::<c_char>(),
+            num,
+        );
+    }
+}
+
+/// `(int64_t)p_x` for a `double` (or a `float`, exactly widened), as compiled on the target
+/// (undefined behavior outside the `int64_t` range, ADR-0006/0016): x86/x86_64
+/// `cvttsd2si` / `cvttss2si` give the "integer indefinite" value `INT64_MIN` for NaN and
+/// out-of-range values; AArch64 `fcvtzs` saturates and maps NaN to 0, which is Rust's `as`.
+#[inline(always)]
+fn _cpp_trunc_to_i64(x: f64) -> i64 {
+    if cfg!(any(target_arch = "x86", target_arch = "x86_64")) {
+        // In range iff -2^63 <= x < 2^63 (truncation toward zero; -2^63 - 1 is not a double).
+        if (-9223372036854775808.0..9223372036854775808.0).contains(&x) {
+            x as i64
+        } else {
+            i64::MIN
+        }
+    } else {
+        x as i64
+    }
+}
+
+/// `String(const char *)` of the bytes before the first NUL of a bounded C string (ADR-0026
+/// §3), without the NUL path of `append_latin1` (ADR-0027: no NUL inside).
+fn _string_from_c_chars(cstr: &[c_char]) -> String {
+    let len = cstr.iter().position(|&c| c == 0).unwrap_or(cstr.len());
+    let mut s = String::new();
+    // SAFETY: `c_char` and `u8` have the same size and alignment.
+    let bytes = unsafe { core::slice::from_raw_parts(cstr.as_ptr().cast::<u8>(), len) };
+    s._append_latin1_without_nul(bytes);
+    s
+}
+
+/// The integer of `_to_int<C>`: its first `p_to` characters, then the C++ string itself for the
+/// overflow message (`String(p_in)`).
+// @godot-symbol: _to_int(const T &, int)
+fn _to_int<C: StrChar>(p_in: &[C], to: i32, message_string: impl FnOnce() -> String) -> i64 {
+    // Accumulate the total number in an unsigned integer as the range is:
+    // +9223372036854775807 to -9223372036854775808 and the smallest negative
+    // number does not fit inside an int64_t. So we accumulate the positive
+    // number in an unsigned, and then at the very end convert to its signed
+    // form.
+    let mut integer: u64 = 0;
+    let mut digits: u8 = 0;
+    let mut positive = true;
+    let mut message_string = Some(message_string);
+
+    for i in 0..to.max(0) as usize {
+        let c = at(p_in, i).to_char32();
+        if crate::string::char_utils::is_digit(c) {
+            // No need to do expensive checks unless we're approaching INT64_MAX / INT64_MIN.
+            if unlikely(digits > 18) {
+                let overflow = (integer > i64::MAX as u64 / 10)
+                    || (integer == i64::MAX as u64 / 10
+                        && ((positive && c > '7' as char32_t)
+                            || (!positive && c > '8' as char32_t)));
+                // The C++ stringifies `m_retval` after macro expansion: `INT64_MAX` and
+                // `INT64_MIN` as the C library headers of the reference build define them (glibc).
+                crate::err_fail_cond_v_msg!(overflow => "overflow", if positive { i64::MAX } else { i64::MIN } => "positive ? (9223372036854775807L) : (-9223372036854775807L-1)", {
+                    let string = (message_string.take().unwrap())();
+                    let mut msg = add_cstr_string(Some(c"Cannot represent "), &string);
+                    msg.add_assign_cstr(Some(c" as a 64-bit signed integer, since the value is "));
+                    msg.add_assign_cstr(Some(if positive { c"too large." } else { c"too small." }));
+                    msg
+                });
+            }
+
+            integer = integer.wrapping_mul(10);
+            integer = integer.wrapping_add((c - '0' as char32_t) as u64);
+            digits = digits.wrapping_add(1);
+        } else if integer == 0 && c == '-' as char32_t {
+            positive = !positive;
+        }
+    }
+
+    if positive {
+        integer as i64
+    } else {
+        integer.wrapping_mul(u64::MAX) as i64
+    }
+}
+
+/// `built_in_strtod<C>`: a decimal floating-point number `-I.FE-X`, optionally preceded by
+/// blanks (Tcl's `strtod`, in `double` arithmetic: 18 significant digits, then powers of
+/// ten). `end` receives the index where the number stops (0 when there is none). Each side
+/// of the C string ends at its first `0` or at the end of the slice (ADR-0026 §3).
+// @godot-symbol: built_in_strtod(const C *, C **)
+fn built_in_strtod<C: StrChar>(string: &[C], end: Option<&mut usize>) -> f64 {
+    /* Largest possible base 10 exponent. Any exponent larger than this will already
+     * produce underflow or overflow, so there's no need to worry about additional digits. */
+    const MAX_EXPONENT: i32 = 511;
+    /* Table giving binary powers of 10. Entry is 10^2^i. Used to convert decimal
+     * exponents into floating-point numbers. */
+    const POWERS_OF_10: [f64; 9] = [
+        10., 100., 1.0e4, 1.0e8, 1.0e16, 1.0e32, 1.0e64, 1.0e128, 1.0e256,
+    ];
+
+    let ch = |i: usize| at(string, i).to_char32();
+    let is_digit = crate::string::char_utils::is_digit;
+
+    let mut exp_sign: bool;
+    let mut fraction: f64;
+    /* Exponent read from "EX" field. */
+    let mut exp: i32 = 0;
+    let frac_exp: i32;
+    let mut mant_size: i32;
+    let mut dec_pt: i32;
+
+    /*
+     * Strip off leading blanks and check for a sign.
+     */
+    let mut p: usize = 0;
+    while ch(p) == ' ' as char32_t || ch(p) == '\t' as char32_t || ch(p) == '\n' as char32_t {
+        p += 1;
+    }
+    let sign = if ch(p) == '-' as char32_t {
+        p += 1;
+        true
+    } else {
+        if ch(p) == '+' as char32_t {
+            p += 1;
+        }
+        false
+    };
+
+    /*
+     * Count the number of digits in the mantissa (including the decimal point), and also
+     * locate the decimal point.
+     */
+    dec_pt = -1;
+    mant_size = 0;
+    loop {
+        let c = ch(p);
+        if !is_digit(c) {
+            if (c != '.' as char32_t) || (dec_pt >= 0) {
+                break;
+            }
+            dec_pt = mant_size;
+        }
+        p += 1;
+        mant_size += 1;
+    }
+
+    /*
+     * Now suck up the digits in the mantissa. Use two integers to collect 9 digits each
+     * (this is faster than using floating-point). If the mantissa has more than 18 digits,
+     * ignore the extras, since they can't affect the value anyway.
+     */
+    let p_exp = p;
+    p -= mant_size as usize;
+    if dec_pt < 0 {
+        dec_pt = mant_size;
+    } else {
+        mant_size -= 1; /* One of the digits was the point. */
+    }
+    if mant_size > 18 {
+        frac_exp = dec_pt - 18;
+        mant_size = 18;
+    } else {
+        frac_exp = dec_pt - mant_size;
+    }
+    'done: {
+        if mant_size == 0 {
+            fraction = 0.0;
+            p = 0;
+            break 'done;
+        } else {
+            let mut frac1: i32 = 0;
+            while mant_size > 9 {
+                let mut c = ch(p);
+                p += 1;
+                if c == '.' as char32_t {
+                    c = ch(p);
+                    p += 1;
+                }
+                frac1 = 10 * frac1 + (c as i32 - '0' as i32);
+                mant_size -= 1;
+            }
+            let mut frac2: i32 = 0;
+            while mant_size > 0 {
+                let mut c = ch(p);
+                p += 1;
+                if c == '.' as char32_t {
+                    c = ch(p);
+                    p += 1;
+                }
+                frac2 = 10 * frac2 + (c as i32 - '0' as i32);
+                mant_size -= 1;
+            }
+            fraction = (1.0e9 * frac1 as f64) + frac2 as f64;
+        }
+
+        /*
+         * Skim off the exponent.
+         */
+        p = p_exp;
+        if (ch(p) == 'E' as char32_t) || (ch(p) == 'e' as char32_t) {
+            p += 1;
+            if ch(p) == '-' as char32_t {
+                exp_sign = true;
+                p += 1;
+            } else {
+                if ch(p) == '+' as char32_t {
+                    p += 1;
+                }
+                exp_sign = false;
+            }
+            if !is_digit(ch(p)) {
+                p = p_exp;
+                break 'done;
+            }
+            while is_digit(ch(p)) {
+                // ADR-0016: `exp * 10 + digit` wraps as in the C++ build.
+                exp = exp
+                    .wrapping_mul(10)
+                    .wrapping_add((ch(p) as i32).wrapping_sub('0' as i32));
+                p += 1;
+            }
+        } else {
+            exp_sign = false;
+        }
+        if exp_sign {
+            exp = frac_exp.wrapping_sub(exp);
+        } else {
+            exp = frac_exp.wrapping_add(exp);
+        }
+
+        /*
+         * Generate a floating-point number that represents the exponent. Do this by
+         * processing the exponent one bit at a time to combine many powers of 2 of 10. Then
+         * combine the exponent with the fraction.
+         */
+        if exp < 0 {
+            exp_sign = true;
+            exp = exp.wrapping_neg();
+        } else {
+            exp_sign = false;
+        }
+
+        if exp > MAX_EXPONENT {
+            exp = MAX_EXPONENT;
+            crate::warn_print!("Exponent too high");
+        }
+        let mut dbl_exp = 1.0f64;
+        let mut d = 0;
+        while exp != 0 {
+            if exp & 0o1 != 0 {
+                // A negative `exp` (`INT_MIN` after wrapping) never reaches 0 and reads past the
+                // table in C++; the Rust panics on its bounds (ADR-0024).
+                dbl_exp *= POWERS_OF_10[d];
+            }
+            exp >>= 1;
+            d += 1;
+        }
+        if exp_sign {
+            fraction /= dbl_exp;
+        } else {
+            fraction *= dbl_exp;
+        }
+    }
+
+    // done:
+    if let Some(end) = end {
+        *end = p;
+    }
+
+    if sign {
+        return -fraction;
+    }
+    fraction
+}
+
+// `#define READING_SIGN 0` … `READING_DONE 4`: the states of `to_int(const char32_t *, int,
+// bool)`, which waits (see below).
+// @godot-symbol: #define READING_SIGN
+#[allow(dead_code)]
+const READING_SIGN: i32 = 0;
+// @godot-symbol: #define READING_INT
+#[allow(dead_code)]
+const READING_INT: i32 = 1;
+// @godot-symbol: #define READING_DEC
+#[allow(dead_code)]
+const READING_DEC: i32 = 2;
+// @godot-symbol: #define READING_EXP
+#[allow(dead_code)]
+const READING_EXP: i32 = 3;
+// @godot-symbol: #define READING_DONE
+#[allow(dead_code)]
+const READING_DONE: i32 = 4;
+
+impl String {
+    /// The number with `p_decimals` decimals (`-1`: 14 significant digits, up to 32), written
+    /// by the platform `snprintf` (`%.<n>lf`), then without its trailing zeros (one kept after
+    /// the point); `nan`, `inf`, `-inf`.
+    // @godot-symbol: String::num(double, int)
+    pub fn num(num: f64, decimals: i32) -> String {
+        if crate::math::math_funcs::is_nan(num) {
+            return String::from(c"nan");
+        }
+
+        if crate::math::math_funcs::is_inf(num) {
+            if num.is_sign_negative() {
+                return String::from(c"-inf");
+            } else {
+                return String::from(c"inf");
+            }
+        }
+
+        let mut decimals = decimals;
+        if decimals < 0 {
+            decimals = 14;
+            let abs_num = crate::math::math_funcs::abs(num);
+            if abs_num > 10.0 {
+                // We want to align the digits to the above reasonable default, so we only
+                // need to subtract log10 for numbers with a positive power of ten.
+                decimals -= crt::log10(abs_num).floor() as i32;
+            }
+        }
+        if decimals > MAX_DECIMALS {
+            decimals = MAX_DECIMALS;
+        }
+
+        let mut fmt = [0u8; 7];
+        fmt[0] = b'%';
+        fmt[1] = b'.';
+
+        if decimals < 0 {
+            fmt[1] = b'l';
+            fmt[2] = b'f';
+            fmt[3] = 0;
+        } else if decimals < 10 {
+            fmt[2] = b'0' + decimals as u8;
+            fmt[3] = b'l';
+            fmt[4] = b'f';
+            fmt[5] = 0;
+        } else {
+            fmt[2] = b'0' + (decimals / 10) as u8;
+            fmt[3] = b'0' + (decimals % 10) as u8;
+            fmt[4] = b'l';
+            fmt[5] = b'f';
+            fmt[6] = 0;
+        }
+        let mut buf: [c_char; 325] = [0; 325];
+        _num_snprintf(&mut buf, &fmt, num);
+
+        buf[324] = 0;
+        // Destroy trailing zeroes, except one after period.
+        {
+            let mut period = false;
+            let mut z = 0usize;
+            while buf[z] != 0 {
+                if buf[z] == b'.' as c_char {
+                    period = true;
+                }
+                z += 1;
+            }
+
+            if period {
+                z -= 1;
+                while z > 0 {
+                    if buf[z] == b'0' as c_char {
+                        buf[z] = 0;
+                    } else if buf[z] == b'.' as c_char {
+                        buf[z + 1] = b'0' as c_char;
+                        break;
+                    } else {
+                        break;
+                    }
+
+                    z -= 1;
+                }
+            }
+        }
+
+        // `return buf;`: `String(const char *)`.
+        _string_from_c_chars(&buf)
+    }
+
+    /// The integer in base `p_base` (2 to 36; an error otherwise), with lowercase or capital
+    /// letters for the digits above 9.
+    // @godot-symbol: String::num_int64(int64_t, int, bool)
+    pub fn num_int64(num: i64, base: i32, capitalize_hex: bool) -> String {
+        crate::err_fail_cond_v_msg!(base < 2 || base > 36 => "p_base < 2 || p_base > 36", String::from(c"") => "\"\"", {
+            // ADR-0027: an ASCII message (digits of `itos(p_base)`).
+            let mut msg = add_cstr_string(Some(c"Cannot convert to base "), &itos(base as i64));
+            msg.add_assign_cstr(Some(c", since the value is "));
+            msg.add_assign_cstr(Some(if base < 2 { c"less than 2." } else { c"greater than 36." }));
+            msg
+        });
+
+        let sign = num < 0;
+
+        let mut n = num;
+
+        let mut chars: i32 = 0;
+        loop {
+            n /= base as i64;
+            chars += 1;
+            if n == 0 {
+                break;
+            }
+        }
+
+        if sign {
+            chars += 1;
+        }
+        let mut s = String::new();
+        let _ = s.resize_uninitialized(chars as i64 + 1);
+        {
+            let c = s._buffer_mut();
+            c[chars as usize] = 0;
+            n = num;
+            loop {
+                let m = crate::math::math_funcs::abs(n % base as i64) as i32;
+                chars -= 1;
+                if m >= 10 {
+                    let a = if capitalize_hex { b'A' } else { b'a' } as i32;
+                    c[chars as usize] = (a + (m - 10)) as char32_t;
+                } else {
+                    c[chars as usize] = ('0' as i32 + m) as char32_t;
+                }
+
+                n /= base as i64;
+                if n == 0 {
+                    break;
+                }
+            }
+
+            if sign {
+                c[0] = '-' as char32_t;
+            }
+        }
+
+        s
+    }
+
+    /// Like [`String::num_int64`], for an unsigned integer.
+    // @godot-symbol: String::num_uint64(uint64_t, int, bool)
+    pub fn num_uint64(num: u64, base: i32, capitalize_hex: bool) -> String {
+        crate::err_fail_cond_v_msg!(base < 2 || base > 36 => "p_base < 2 || p_base > 36", String::from(c"") => "\"\"", {
+            // ADR-0027: an ASCII message (digits of `itos(p_base)`).
+            let mut msg = add_cstr_string(Some(c"Cannot convert to base "), &itos(base as i64));
+            msg.add_assign_cstr(Some(c", since the value is "));
+            msg.add_assign_cstr(Some(if base < 2 { c"less than 2." } else { c"greater than 36." }));
+            msg
+        });
+
+        let mut n = num;
+
+        let mut chars: i32 = 0;
+        loop {
+            n /= base as u64;
+            chars += 1;
+            if n == 0 {
+                break;
+            }
+        }
+
+        let mut s = String::new();
+        let _ = s.resize_uninitialized(chars as i64 + 1);
+        {
+            let c = s._buffer_mut();
+            c[chars as usize] = 0;
+            n = num;
+            loop {
+                let m = (n % base as u64) as i32;
+                chars -= 1;
+                if m >= 10 {
+                    let a = if capitalize_hex { b'A' } else { b'a' } as i32;
+                    c[chars as usize] = (a + (m - 10)) as char32_t;
+                } else {
+                    c[chars as usize] = ('0' as i32 + m) as char32_t;
+                }
+
+                n /= base as u64;
+                if n == 0 {
+                    break;
+                }
+            }
+        }
+
+        s
+    }
+
+    /// `num_real(double, bool)`: an integral value as an integer (`.0` with `p_trailing`),
+    /// else `num` with 14 significant digits. `(int64_t)p_num` follows the target's
+    /// conversion (`INT64_MIN` out of range on x86).
+    // @godot-symbol: String::num_real(double, bool)
+    pub fn num_real(num: f64, trailing: bool) -> String {
+        if crate::math::math_funcs::is_nan(num) || crate::math::math_funcs::is_inf(num) {
+            return String::num(num, 0);
+        }
+
+        if num == _cpp_trunc_to_i64(num) as f64 {
+            if trailing {
+                return String::num_int64(_cpp_trunc_to_i64(num), 10, false).add_cstr(Some(c".0"));
+            } else {
+                return String::num_int64(_cpp_trunc_to_i64(num), 10, false);
+            }
+        }
+
+        let mut decimals = 14;
+        // We want to align the digits to the above sane default, so we only need
+        // to subtract log10 for numbers with a positive power of ten magnitude.
+        let abs_num = crate::math::math_funcs::abs(num);
+        if abs_num > 10.0 {
+            decimals -= crt::log10(abs_num).floor() as i32;
+        }
+
+        String::num(num, decimals)
+    }
+
+    /// `num_real(float, bool)`: like the `double` overload, with 6 significant digits and the
+    /// `float` functions (`log10f`, `floorf`).
+    // @godot-symbol: String::num_real(float, bool)
+    pub fn num_real_f32(num: f32, trailing: bool) -> String {
+        if crate::math::math_funcs::is_nan(num) || crate::math::math_funcs::is_inf(num) {
+            return String::num(num as f64, 0);
+        }
+
+        if num == _cpp_trunc_to_i64(num as f64) as f32 {
+            if trailing {
+                return String::num_int64(_cpp_trunc_to_i64(num as f64), 10, false)
+                    .add_cstr(Some(c".0"));
+            } else {
+                return String::num_int64(_cpp_trunc_to_i64(num as f64), 10, false);
+            }
+        }
+        let mut decimals = 6;
+        // We want to align the digits to the above sane default, so we only need
+        // to subtract log10 for numbers with a positive power of ten magnitude.
+        let abs_num = crate::math::math_funcs::abs(num);
+        if abs_num > 10.0 {
+            decimals -= crt::log10f(abs_num).floor() as i32;
+        }
+        String::num(num as f64, decimals)
+    }
+
+    /// The number of characters of the integer in base 10 (with its sign).
+    // @godot-symbol: String::num_characters(int64_t)
+    pub fn num_characters(int: i64) -> u32 {
+        let mut int = int;
+        let mut r: i32 = 1;
+        if int < 0 {
+            r += 1;
+            if int == i64::MIN {
+                int = i64::MAX;
+            } else {
+                int = -int;
+            }
+        }
+        while int >= 10 {
+            int /= 10;
+            r += 1;
+        }
+        r as u32
+    }
+
+    /// `to_int(const char *p_str, int p_len)`: the integer of the first `p_len` characters
+    /// (`-1`: up to the NUL or the first `.`); the characters other than digits are skipped,
+    /// a `-` before the first non-zero digit flips the sign; out of range: an error and
+    /// `INT64_MAX` / `INT64_MIN`.
+    // @godot-symbol: String::to_int(const char *, int)
+    pub fn to_int_cstr(str: &[c_char], len: i32) -> i64 {
+        let mut to: i32 = 0;
+        if len >= 0 {
+            to = len;
+        } else {
+            while at(str, to as usize) != 0 && at(str, to as usize) != b'.' as c_char {
+                to += 1;
+            }
+        }
+
+        // ADR-0027: `String(p_in)` of a C string (no NUL inside, valid characters).
+        _to_int::<c_char>(str, to, || _string_from_c_chars(str))
+    }
+
+    /// Whether the string is an optional `-`, then digits with at most one `.`.
+    // @godot-symbol: String::is_numeric() const
+    pub fn is_numeric(&self) -> bool {
+        if self.length() == 0 {
+            return false;
+        }
+
+        let mut s = 0;
+        if self[0] == '-' as char32_t {
+            s += 1;
+        }
+        let mut dot = false;
+        for i in s..self.length() {
+            let c = self[i];
+            if c == '.' as char32_t {
+                if dot {
+                    return false;
+                }
+                dot = true;
+            } else if !crate::string::char_utils::is_digit(c) {
+                return false;
+            }
+        }
+
+        true // TODO: Use the parser below for this instead
+    }
+
+    /// `to_float(const char *)`: `built_in_strtod`.
+    // @godot-symbol: String::to_float(const char *)
+    pub fn to_float_cstr(str: &CStr) -> f64 {
+        built_in_strtod::<c_char>(cstr_chars(str), None)
+    }
+
+    /// `to_float(const char32_t *, const char32_t **r_end)`: `built_in_strtod`; `end`
+    /// receives the index where the number stops.
+    // @godot-symbol: String::to_float(const char32_t *, const char32_t **)
+    pub fn to_float_char32(str: &[char32_t], end: Option<&mut usize>) -> f64 {
+        built_in_strtod::<char32_t>(str, end)
+    }
+
+    /// `to_float(const wchar_t *, const wchar_t **r_end)`: `built_in_strtod`.
+    // @godot-symbol: String::to_float(const wchar_t *, const wchar_t **)
+    pub fn to_float_wchar(str: &[wchar_t], end: Option<&mut usize>) -> f64 {
+        built_in_strtod::<wchar_t>(str, end)
+    }
+
+    /// The number at the start of the string (`built_in_strtod`), 0 for an empty string.
+    // @godot-symbol: String::to_float() const
+    pub fn to_float(&self) -> f64 {
+        if self.is_empty() {
+            return 0.0;
+        }
+        built_in_strtod::<char32_t>(self.get_data_slice(), None)
+    }
+
+    /// Whether the string is an optional sign (not alone) followed by digits only.
+    // @godot-symbol: String::is_valid_int() const
+    pub fn is_valid_int(&self) -> bool {
+        let len = self.length();
+
+        if len == 0 {
+            return false;
+        }
+
+        let mut from = 0;
+        if len != 1 && (self[0] == '+' as char32_t || self[0] == '-' as char32_t) {
+            from += 1;
+        }
+
+        for i in from..len {
+            if !crate::string::char_utils::is_digit(self[i]) {
+                return false; // no start with number plz
+            }
+        }
+
+        true
+    }
+
+    /// Whether the string is an optional sign, `0x` (with `p_with_prefix`), then hexadecimal
+    /// digits.
+    // @godot-symbol: String::is_valid_hex_number(bool) const
+    pub fn is_valid_hex_number(&self, with_prefix: bool) -> bool {
+        let len = self.length();
+
+        if len == 0 {
+            return false;
+        }
+
+        let mut from = 0;
+        if len != 1 && (self[0] == '+' as char32_t || self[0] == '-' as char32_t) {
+            from += 1;
+        }
+
+        if with_prefix {
+            if len < 3 {
+                return false;
+            }
+            if self[from] != '0' as char32_t || self[from + 1] != 'x' as char32_t {
+                return false;
+            }
+            from += 2;
+        }
+
+        if from == len {
+            return false;
+        }
+
+        for i in from..len {
+            let c = self[i];
+            if crate::string::char_utils::is_hex_digit(c) {
+                continue;
+            }
+            return false;
+        }
+
+        true
+    }
+
+    /// Whether the string is a decimal number with an optional exponent (`1.5e-3`).
+    // @godot-symbol: String::is_valid_float() const
+    pub fn is_valid_float(&self) -> bool {
+        let len = self.length();
+
+        if len == 0 {
+            return false;
+        }
+
+        let mut from = 0;
+        if self[0] == '+' as char32_t || self[0] == '-' as char32_t {
+            from += 1;
+        }
+
+        let mut exponent_found = false;
+        let mut period_found = false;
+        let mut sign_found = false;
+        let mut exponent_values_found = false;
+        let mut numbers_found = false;
+
+        for i in from..len {
+            let c = self[i];
+            if crate::string::char_utils::is_digit(c) {
+                if exponent_found {
+                    exponent_values_found = true;
+                } else {
+                    numbers_found = true;
+                }
+            } else if numbers_found
+                && !exponent_found
+                && (c == 'e' as char32_t || c == 'E' as char32_t)
+            {
+                exponent_found = true;
+            } else if !period_found && !exponent_found && c == '.' as char32_t {
+                period_found = true;
+            } else if (c == '-' as char32_t || c == '+' as char32_t)
+                && exponent_found
+                && !exponent_values_found
+                && !sign_found
+            {
+                sign_found = true;
+            } else {
+                return false; // no start with number plz
+            }
+        }
+
+        numbers_found
+    }
+
+    /// Exactly `p_digits` decimals: truncated, or padded with zeros (no point for
+    /// `p_digits <= 0`).
+    // @godot-symbol: String::pad_decimals(int) const
+    pub fn pad_decimals(&self, digits: i32) -> String {
+        let mut s = self.clone();
+        let mut c = s.find_char('.' as char32_t, 0);
+
+        if c == -1 {
+            if digits <= 0 {
+                return s;
+            }
+            s += c".";
+            c = s.length() - 1;
+        } else if digits <= 0 {
+            return s.substr(0, c);
+        }
+
+        if s.length() - (c + 1) > digits {
+            s.substr(0, c.wrapping_add(digits).wrapping_add(1))
+        } else {
+            let zeros_to_add = digits.wrapping_sub(s.length()).wrapping_add(c + 1);
+            &s + &String::from(c"0").repeat(zeros_to_add)
+        }
+    }
+
+    /// At least `p_digits` digits before the point, padded with zeros after the leading
+    /// non-digit characters (ADR-0016: `p_digits - (end - begin)` wraps as in C++).
+    // @godot-symbol: String::pad_zeros(int) const
+    pub fn pad_zeros(&self, digits: i32) -> String {
+        let s = self.clone();
+        let mut end = s.find_char('.' as char32_t, 0);
+
+        if end == -1 {
+            end = s.length();
+        }
+
+        if end == 0 {
+            return s;
+        }
+
+        let mut begin = 0;
+
+        while begin < end && !crate::string::char_utils::is_digit(s[begin]) {
+            begin += 1;
+        }
+
+        let zeros_to_add = digits.wrapping_sub(end - begin);
+
+        if zeros_to_add <= 0 {
+            s
+        } else {
+            s.insert(begin, &String::from(c"0").repeat(zeros_to_add))
+        }
+    }
+
+    /// The numbers between the splitters (`to_float` of each part; empty parts only with
+    /// `p_allow_empty`).
+    // @godot-symbol: String::split_floats(const String &, bool) const
+    pub fn split_floats(&self, splitter: &String, allow_empty: bool) -> Vector<f64> {
+        let mut ret = Vector::<f64>::new();
+        let mut from = 0;
+        let len = self.length();
+        if len == 0 {
+            return ret;
+        }
+
+        let mut buffer = self.clone();
+        loop {
+            let mut end = self.find(splitter, from);
+            if end < 0 {
+                end = len;
+            }
+            if allow_empty || (end > from) {
+                buffer.proxy(end).set(&0);
+                ret.push_back(String::to_float_char32(
+                    &buffer.get_data_slice()[from as usize..],
+                    None,
+                ));
+                buffer.proxy(end).set(self._cowdata.get(end as i64));
+            }
+
+            if end == len {
+                break;
+            }
+
+            from = end + splitter.length();
+        }
+
+        ret
+    }
+
+    /// Like [`String::split_floats`], with several splitters (`findmk`), as `float`s.
+    // @godot-symbol: String::split_floats_mk(const Vector<String> &, bool) const
+    pub fn split_floats_mk(&self, splitters: &Vector<String>, allow_empty: bool) -> Vector<f32> {
+        let mut ret = Vector::<f32>::new();
+        let mut from = 0;
+        let len = self.length();
+        if len == 0 {
+            return ret;
+        }
+
+        let mut buffer = self.clone();
+        loop {
+            let mut idx = 0;
+            let mut end = self.findmk(splitters, from, Some(&mut idx));
+            let mut spl_len = 1;
+            if end < 0 {
+                end = len;
+            } else {
+                spl_len = splitters[idx as i64].length();
+            }
+
+            if allow_empty || (end > from) {
+                buffer.proxy(end).set(&0);
+                ret.push_back(String::to_float_char32(
+                    &buffer.get_data_slice()[from as usize..],
+                    None,
+                ) as f32);
+                buffer.proxy(end).set(self._cowdata.get(end as i64));
+            }
+
+            if end == len {
+                break;
+            }
+
+            from = end + spl_len;
+        }
+
+        ret
+    }
+
+    /// The bytes in lowercase hexadecimal (`p_len` of them: the slice).
+    // @godot-symbol: String::hex_encode_buffer(const uint8_t *, int)
+    pub fn hex_encode_buffer(buffer: &[u8]) -> String {
+        const HEX: [u8; 16] = *b"0123456789abcdef";
+
+        let len = buffer.len() as i32;
+        let mut ret = String::new();
+        let _ = ret.resize_uninitialized(len.wrapping_mul(2).wrapping_add(1) as i64);
+        {
+            let ret_ptrw = ret._buffer_mut();
+            let mut w = 0;
+
+            for i in 0..len.max(0) as usize {
+                ret_ptrw[w] = HEX[(buffer[i] >> 4) as usize] as char32_t;
+                ret_ptrw[w + 1] = HEX[(buffer[i] & 0xF) as usize] as char32_t;
+                w += 2;
+            }
+
+            ret_ptrw[w] = 0;
+        }
+
+        ret
+    }
+
+    /// The 16 bytes of an MD5 digest in hexadecimal.
+    // @godot-symbol: String::md5(const uint8_t *)
+    pub fn md5(md5: &[u8; 16]) -> String {
+        String::hex_encode_buffer(md5)
+    }
+}
+
+/// `itos(int64_t p_val)`: `String::num_int64(p_val)`.
+// @godot-symbol: itos(int64_t)
+pub fn itos(val: i64) -> String {
+    String::num_int64(val, 10, false)
+}
+
+/// `uitos(uint64_t p_val)`: `String::num_uint64(p_val)`.
+// @godot-symbol: uitos(uint64_t)
+pub fn uitos(val: u64) -> String {
+    String::num_uint64(val, 10, false)
+}
+
+/// `rtos(double p_val)`: `String::num(p_val)`.
+// @godot-symbol: rtos(double)
+pub fn rtos(val: f64) -> String {
+    String::num(val, -1)
+}
+
 // --- Slices ------------------------------------------------------------------------------------
 
 impl String {
@@ -3397,6 +4373,16 @@ impl String {
 // @godot-wait: operator!=(const wchar_t *, const String &) -- core/variant/variant, core/string/print_string : compares with String((const char32_t *)p_chr) (String::utf16 under Windows)
 // @godot-wait: String::reserve(int64_t) -- core/templates/cowdata, core/error/error_macros, core/string/print_string, core/os/os : ERR_FAIL_COND_V(p_size < 0), then _cowdata.reserve(p_size)
 // @godot-wait: String::erase(int, int) const -- core/variant/variant : vformat in the messages of its ERR_FAIL_COND_V_MSG
+// @godot-wait: String::hex_to_int() const -- core/variant/variant : vformat in the message of an invalid character
+// @godot-wait: String::bin_to_int() const -- core/variant/variant, core/string/print_string : its overflow message holds *this, which _err_print_error converts with utf8() (invalid code points are reported through print_unicode_error)
+// @godot-wait: String::to_int() const -- core/variant/variant, core/string/print_string : its overflow message holds *this (converted with utf8())
+// @godot-wait: String::to_int(const wchar_t *, int) -- core/variant/variant, core/string/print_string : its overflow message holds String(p_str) (append_wstring)
+// @godot-wait: String::to_int(const char32_t *, int, bool) -- core/variant/variant, core/string/print_string : copies the string with += of each character (append_utf32)
+// @godot-wait: String::split_ints(const String &, bool) const -- core/variant/variant, core/string/print_string : to_int(const char32_t *, int, bool)
+// @godot-wait: String::split_ints_mk(const Vector<String> &, bool) const -- core/variant/variant, core/string/print_string : to_int(const char32_t *, int, bool)
+// @godot-wait: String::hex_decode() const -- core/variant/variant, core/string/print_string : the message of an invalid character appends chr(c) and the index as a char32_t (append_utf32)
+// @godot-wait: #define HEX_TO_BYTE -- core/variant/variant, core/string/print_string : the body of hex_decode
+// @godot-wait: String::humanize_size(uint64_t) -- core/string/translation_server : RTR("B"), RTR("KiB")…
 // @godot-wait: String::strip_escapes() const -- core/variant/variant, core/string/print_string : new_string += c (append_utf32) of characters that may be surrogates or invalid code points
 
 /// `operator+(const char *p_chr, const String &p_str)`: the Latin-1 C string (`None` for
@@ -3635,6 +4621,29 @@ impl fmt::Display for String {
             f.write_char(char::from_u32(c).unwrap_or(char::REPLACEMENT_CHARACTER))?;
         }
         Ok(())
+    }
+}
+
+/// A `String` as an engine error message (ADR-0026 §5): the `_err_print_error(…, const String
+/// &p_message, …)` overload passes `p_message.utf8().get_data()`, the UTF-8 bytes up to the
+/// first NUL. `utf8()` waits (it reports invalid code points through `print_unicode_error`),
+/// so the ported callers only pass messages built from valid characters (ADR-0027); an
+/// invalid code point here is a port error, not a C++ behavior, and panics.
+impl crate::error::error_macros::ErrorText for String {
+    fn err_text(&self) -> std::borrow::Cow<'_, str> {
+        let mut text = std::string::String::new();
+        for &c in self.span().as_slice() {
+            if c == 0 {
+                break;
+            }
+            match char::from_u32(c) {
+                Some(ch) => text.push(ch),
+                None => panic!(
+                    "error message with the invalid code point U+{c:X}: its caller must wait for String::utf8 (ADR-0027)"
+                ),
+            }
+        }
+        std::borrow::Cow::Owned(text)
     }
 }
 

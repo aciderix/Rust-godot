@@ -6,7 +6,10 @@
 // subsequences, bigrams, similarity, with the int bounds of every position argument; and
 // edition: insert, remove_char(s), replace / replacen / replace_first / replace_char(s), repeat, reverse, left /
 // right, l/r/strip_edges, trim_*, l/rpad, quote / unquote, indent / dedent; and slices:
-// get_slice_count / get_slice / get_slicec, split / rsplit / split_spaces, join.
+// get_slice_count / get_slice / get_slicec, split / rsplit / split_spaces, join. Step (d),
+// numbers: num (all decimals), num_real, num_int64 / num_uint64 (all bases), itos / uitos /
+// rtos, to_int / to_float of C strings and Strings, is_valid_*, pad_*, split_floats(_mk),
+// hex_encode_buffer, md5, their error messages.
 // Run: python3 port/oracle/run.py --cpp-standalone core/string/ustring
 //
 // The real core/string/ustring.cpp is compiled into the program, with memory.cpp and
@@ -1035,6 +1038,183 @@ static void case_slices() {
 	o.emit("slices");
 }
 
+// --- step (d): numbers -------------------------------------------------------------------
+
+static const int DECIMALS[] = { -100, -1, 0, 1, 2, 3, 5, 9, 10, 14, 15, 20, 31, 32, 33, 100 };
+static const int BASES[] = { -1, 0, 1, 2, 3, 8, 10, 16, 36, 37 };
+
+// The doubles of the number cases: the shared pool, a few more, random bit patterns and random
+// decimal-looking values (the Rust test draws the same ones).
+static std::vector<double> number_doubles() {
+	std::vector<double> ds = pool_d();
+	for (double d : { 9223372036854775808.0, -9223372036854775808.0, 9223372036854774784.0, 9007199254740993.0, 1e22, 1e23,
+				 0.3, 2.675, 1e308, -1.7976931348623157e308, 123456789012345678.0, 0.000001234, 1e15 + 0.3, 1e-300, 99.99999999999999 }) {
+		ds.push_back(d);
+	}
+	// Just below and above the powers of ten (log10 close to an integer).
+	for (int k = -5; k <= 22; k++) {
+		const double p10 = std::pow(10.0, k);
+		ds.push_back(std::nextafter(p10, 0.0));
+		ds.push_back(std::nextafter(p10, INFINITY));
+	}
+	Rng r(4242);
+	for (int i = 0; i < 300; i++) {
+		ds.push_back(dbits(r.next()));
+	}
+	std::vector<double> pd = pool_d();
+	for (int i = 0; i < 300; i++) {
+		ds.push_back(rnd_real(r, pd));
+	}
+	return ds;
+}
+
+static std::vector<float> number_floats() {
+	std::vector<float> fs = pool_f();
+	for (float f : { 9223372036854775808.0f, -9223372036854775808.0f, 16777216.0f, 0.1f, 1e10f, 123.456f }) {
+		fs.push_back(f);
+	}
+	// Just below and above the powers of ten (log10f close to an integer).
+	for (int k = -3; k <= 12; k++) {
+		const float p10 = (float)std::pow(10.0, k);
+		fs.push_back(std::nextafter(p10, 0.0f));
+		fs.push_back(std::nextafter(p10, INFINITY));
+	}
+	Rng r(4343);
+	for (int i = 0; i < 200; i++) {
+		fs.push_back(fbits((uint32_t)r.next()));
+	}
+	return fs;
+}
+
+static std::vector<int64_t> number_ints() {
+	std::vector<int64_t> v(I64.begin(), I64.end());
+	for (int64_t x : { (int64_t)10, (int64_t)99, (int64_t)100, (int64_t)-10, (int64_t)255, (int64_t)-255, (int64_t)1000000007, (int64_t)-999999999999999999 }) {
+		v.push_back(x);
+	}
+	return v;
+}
+
+static void case_numbers() {
+	Out o(U);
+	for (double d : number_doubles()) {
+		for (int dec : DECIMALS) {
+			put_str(o, String::num(d, dec));
+		}
+		put_str(o, String::num_real(d, true));
+		put_str(o, String::num_real(d, false));
+		put_str(o, rtos(d));
+	}
+	for (float f : number_floats()) {
+		put_str(o, String::num_real(f, true));
+		put_str(o, String::num_real(f, false));
+	}
+	for (int64_t v : number_ints()) {
+		for (int base : BASES) {
+			for (int cap = 0; cap < 2; cap++) {
+				put_str(o, String::num_int64(v, base, cap));
+				put_str(o, String::num_uint64((uint64_t)v, base, cap));
+			}
+		}
+		put_str(o, itos(v));
+		put_str(o, uitos((uint64_t)v));
+		o.u(String::num_characters(v));
+	}
+	o.emit("numbers");
+	calls.clear();
+}
+
+// Latin-1 strings to parse. No exponent here makes built_in_strtod reach INT_MIN (its C++
+// loop then never ends): see the Rust test of that case (ADR-0024).
+static const char *const PARSE[] = { "", "0", "1", "-1", "+1", "--5", "-+5", "+-5", "007", "123abc", "abc123", "1a2b3c",
+	"12.5", "-12.5", ".5", "5.", "-.5", "1e5", "1E5", "1e-5", "1e+5", "-1.5e-3", "1e", "1e+", "e5", " 42", "\t\n 3.25",
+	"  -7", "1.2.3", "0x1F", "0b101", "9223372036854775807", "9223372036854775808", "-9223372036854775808",
+	"-9223372036854775809", "99999999999999999999", "-99999999999999999999", "123456789012345678901234567890",
+	"0.000000000000000000000000000001", "1e308", "1e309", "1e-324", "1e-400", "1e500", "1e600", "4.9e-324",
+	"2.2250738585072014e-308", "1.7976931348623157e308", "1e2147483647", "1e-2147483647", "1e4294967296",
+	"1e4294967306", "3.14159265358979323846264338327950288", "12345678901234567890.5", "1-2", "-0", "+.e1", ".", "-",
+	"+", "1 2", "\xb2", "\xe9", "12,5", "1;2 4", "1.2;2.3 4.5", " -2.0        5", ",,1,,", "10.10", "-3.5", "abc.de",
+	"+12.", "0012.34000", "123456789012345678", "0.123456789012345678", "999999999999999999", "1e511", "1e-511", "1e512",
+	"1e+-5", "1e--5", "1e-+5", "1e+5e", "12.50", "0.1234567890123456789e3" };
+static const int NPARSE = sizeof(PARSE) / sizeof(PARSE[0]);
+static const int PADS_D[] = { -5, -1, 0, 1, 2, 3, 5, 10 };
+
+static void case_parse() {
+	Out o(U);
+	for (int k = 0; k < NPARSE; k++) {
+		const char *c = PARSE[k];
+		const int len = (int)strlen(c);
+		for (int l : { -1, 0, 2, len }) {
+			if (l <= len) {
+				o.i(String::to_int(c, l));
+			}
+		}
+		o.d(String::to_float(c));
+		String s(c);
+		const char32_t *end = nullptr;
+		o.d(String::to_float(s.get_data(), &end));
+		o.i(end - s.get_data());
+		o.d(String::to_float(s.get_data()));
+		std::vector<wchar_t> w;
+		for (int i = 0; i <= len; i++) {
+			w.push_back((wchar_t)(uint8_t)c[i]);
+		}
+		const wchar_t *wend = nullptr;
+		o.d(String::to_float(w.data(), &wend));
+		o.i(wend - w.data());
+		o.d(s.to_float());
+		o.b(s.is_numeric());
+		o.b(s.is_valid_int());
+		o.b(s.is_valid_hex_number(false));
+		o.b(s.is_valid_hex_number(true));
+		o.b(s.is_valid_float());
+		for (int d : PADS_D) {
+			put_str(o, s.pad_decimals(d));
+			put_str(o, s.pad_zeros(d));
+		}
+		for (const char *sp : { ",", ";", " ", "" }) {
+			for (int allow = 0; allow < 2; allow++) {
+				Vector<double> fl = s.split_floats(String(sp), allow);
+				o.i(fl.size());
+				for (int i = 0; i < fl.size(); i++) {
+					o.d(fl[i]);
+				}
+			}
+		}
+		Vector<String> keys;
+		keys.push_back(";");
+		keys.push_back(" ");
+		for (int allow = 0; allow < 2; allow++) {
+			Vector<float> fl = s.split_floats_mk(keys, allow);
+			o.i(fl.size());
+			for (int i = 0; i < fl.size(); i++) {
+				o.f(fl[i]);
+			}
+		}
+	}
+	const uint8_t bytes[16] = { 0x00, 0x01, 0x10, 0x7f, 0x80, 0xab, 0xcd, 0xef, 0xff, 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde };
+	for (int n : { 0, 1, 3, 16 }) {
+		put_str(o, String::hex_encode_buffer(bytes, n));
+	}
+	put_str(o, String::md5(bytes));
+	o.emit("parse");
+	calls.clear();
+}
+
+static Val number_errors() {
+	calls.clear();
+	error_count = 0;
+	std::vector<Val> r;
+	r.push_back(enc_int(String::num_int64(5, 1).size()));
+	r.push_back(enc_int(String::num_int64(5, 37).size()));
+	r.push_back(enc_int(String::num_uint64(5, 0).size()));
+	r.push_back(enc_int(String::to_int("9223372036854775808")));
+	r.push_back(enc_int(String::to_int("-9223372036854775809")));
+	r.push_back(enc_int(String::to_int("x123456789012345678901-")));
+	r.push_back(enc_float(String::to_float("1e600")));
+	r.push_back(take_calls());
+	return enc_list(r);
+}
+
 // --- random sequences on 4 String and 2 CharString handles ------------------------------
 
 static String rnd_string(Rng &r) {
@@ -1185,6 +1365,9 @@ int main() {
 	write(U, "edit_errors", edit_errors());
 	case_slices();
 	case_replace();
+	case_numbers();
+	case_parse();
+	write(U, "number_errors", number_errors());
 	random_case("random", 3000, 1203);
 	return 0;
 }
