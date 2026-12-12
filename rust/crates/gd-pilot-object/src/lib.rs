@@ -5,6 +5,8 @@
 //!
 //! - Step 2: [`object_db`], the `ObjectDB` of core/object/object.{h,cpp}, with the
 //!   [`spin_lock`] it uses.
+//! - Step 3: [`ref_counted`], `RefCounted` and `Ref<T>`.
 
 pub mod object_db;
+pub mod ref_counted;
 pub mod spin_lock;
