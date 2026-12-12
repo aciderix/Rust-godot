@@ -46,6 +46,14 @@ pub const OBJECTDB_REFERENCE_BIT: u64 =
 /// `Object::AncestralClass::REF_COUNTED`.
 pub const ANCESTRAL_CLASS_REF_COUNTED: u32 = 1 << 0;
 
+/// What `ObjectDB` reads of an object: `is_ref_counted()` (from `_ancestry`) and
+/// `get_instance_id()` (`_instance_id`). [`PilotObject`] (step 2) and the `Object` of step
+/// 3b implement it.
+pub trait DbEntry {
+    fn is_ref_counted(&self) -> bool;
+    fn get_instance_id(&self) -> ObjectID;
+}
+
 /// What `ObjectDB` reads of an `Object`: `_ancestry` (through `is_ref_counted()`) and
 /// `_instance_id` (through `get_instance_id()`).
 #[derive(Debug, Default)]
@@ -67,20 +75,28 @@ impl PilotObject {
     }
 }
 
+impl DbEntry for PilotObject {
+    fn is_ref_counted(&self) -> bool {
+        PilotObject::is_ref_counted(self)
+    }
+    fn get_instance_id(&self) -> ObjectID {
+        PilotObject::get_instance_id(self)
+    }
+}
+
 /// `struct ObjectSlot` (128 bits): `uint64_t validator : 39`, `next_free : 24`,
 /// `is_ref_counted : 1` share one `uint64_t`, allocated from its low bits (as GCC, Clang and
 /// MSVC do), then `Object *object`.
 #[repr(C)]
-#[derive(Clone, Copy)]
-struct ObjectSlot {
+struct ObjectSlot<O> {
     bits: u64,
-    object: *mut PilotObject,
+    object: *mut O,
 }
 
 const NEXT_FREE_SHIFT: u32 = OBJECTDB_VALIDATOR_BITS;
 const REF_COUNTED_SHIFT: u32 = OBJECTDB_VALIDATOR_BITS + OBJECTDB_SLOT_MAX_COUNT_BITS;
 
-impl ObjectSlot {
+impl<O> ObjectSlot<O> {
     #[inline(always)]
     fn validator(&self) -> u64 {
         self.bits & OBJECTDB_VALIDATOR_MASK
@@ -109,33 +125,34 @@ impl ObjectSlot {
 }
 
 /// The members of the C++ class that its lock guards.
-struct State {
+struct State<O> {
     slot_count: u32,
-    object_slots: *mut ObjectSlot,
+    object_slots: *mut ObjectSlot<O>,
     validator_counter: u64,
 }
 
-/// `class ObjectDB`.
-pub struct ObjectDb {
+/// `class ObjectDB`, over the objects `O` (`PilotObject` in step 2, `Object` in step 3b).
+pub struct ObjectDb<O: DbEntry = PilotObject> {
     spin_lock: SpinLock,
     /// Written under the lock, read without it by `get_instance` (as in C++).
     slot_max: AtomicU32,
-    state: UnsafeCell<State>,
+    state: UnsafeCell<State<O>>,
 }
 
 // SAFETY: `state` is only accessed while `spin_lock` is held (or through `&mut self`), and
-// `slot_max` is atomic; the object pointers are stored, never dereferenced here.
-unsafe impl Sync for ObjectDb {}
+// `slot_max` is atomic; `add_instance` / `remove_instance` read the objects they are given
+// (live for the call, their contract), the others only store or return the pointers.
+unsafe impl<O: DbEntry> Sync for ObjectDb<O> {}
 // SAFETY: the slot array is owned by the database and freed with it.
-unsafe impl Send for ObjectDb {}
+unsafe impl<O: DbEntry> Send for ObjectDb<O> {}
 
-impl Default for ObjectDb {
+impl<O: DbEntry> Default for ObjectDb<O> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl ObjectDb {
+impl<O: DbEntry> ObjectDb<O> {
     /// An empty database: no slot (`slot_max` 0), validator counter 0.
     pub const fn new() -> Self {
         ObjectDb {
@@ -154,7 +171,7 @@ impl ObjectDb {
     /// # Safety
     /// The lock is held (or `&mut self` is unique).
     #[allow(clippy::mut_from_ref)]
-    unsafe fn slot(&self, index: u32) -> &mut ObjectSlot {
+    unsafe fn slot(&self, index: u32) -> &mut ObjectSlot<O> {
         let slot_max = self.slot_max.load(Ordering::Relaxed);
         assert!(
             index < slot_max,
@@ -171,7 +188,7 @@ impl ObjectDb {
     /// # Safety
     /// `object` points to a live object for the call (its `is_ref_counted()` is read). How
     /// the engine guarantees this for every object is the question of step 3 of the pilot.
-    pub unsafe fn add_instance(&self, object: *mut PilotObject) -> ObjectID {
+    pub unsafe fn add_instance(&self, object: *mut O) -> ObjectID {
         self.spin_lock.lock();
         // SAFETY: the lock is held until every `unlock` below.
         let st = unsafe { &mut *self.state.get() };
@@ -184,10 +201,10 @@ impl ObjectDb {
             st.object_slots = unsafe {
                 Memory::realloc_static(
                     st.object_slots as *mut c_void,
-                    core::mem::size_of::<ObjectSlot>() * new_slot_max as usize,
+                    core::mem::size_of::<ObjectSlot<O>>() * new_slot_max as usize,
                     false,
                 )
-            } as *mut ObjectSlot;
+            } as *mut ObjectSlot<O>;
             for i in slot_max..new_slot_max {
                 // SAFETY: the block holds `new_slot_max` slots; each new one is written whole.
                 unsafe {
@@ -247,7 +264,7 @@ impl ObjectDb {
     ///
     /// # Safety
     /// `object` points to a live object for the call (its `get_instance_id()` is read).
-    pub unsafe fn remove_instance(&self, object: *mut PilotObject) {
+    pub unsafe fn remove_instance(&self, object: *mut O) {
         // SAFETY: the object is live (the function's contract).
         let t: u64 = unsafe { (*object).get_instance_id() }.into();
         let slot = (t & OBJECTDB_SLOT_MAX_COUNT_MASK) as u32; //slot is always valid on valid object
@@ -291,7 +308,7 @@ impl ObjectDb {
 
     /// `ObjectDB::get_instance(p_instance_id)`: the object of a live id, else null; an error
     /// (and null) when its slot is beyond the array.
-    pub fn get_instance(&self, instance_id: ObjectID) -> *mut PilotObject {
+    pub fn get_instance(&self, instance_id: ObjectID) -> *mut O {
         let id: u64 = instance_id.into();
         let slot = (id & OBJECTDB_SLOT_MAX_COUNT_MASK) as u32;
 
@@ -317,7 +334,7 @@ impl ObjectDb {
 
     /// `ObjectDB::debug_objects(p_func, p_user_data)`: calls `func` with each object whose
     /// slot has a validator, in slot order, under the lock.
-    pub fn debug_objects(&self, mut func: impl FnMut(*mut PilotObject)) {
+    pub fn debug_objects(&self, mut func: impl FnMut(*mut O)) {
         self.spin_lock.lock();
         // SAFETY: the lock is held.
         let (mut count, slot_max) = (
@@ -395,7 +412,7 @@ impl ObjectDb {
     }
 }
 
-impl Drop for ObjectDb {
+impl<O: DbEntry> Drop for ObjectDb<O> {
     /// `ObjectDB::cleanup()` frees the slots (`memfree`); its leak report needs `vformat` and
     /// ClassDB, designed in later steps of the pilot.
     fn drop(&mut self) {
