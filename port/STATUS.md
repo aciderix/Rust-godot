@@ -11,8 +11,8 @@
 
 | status | units | LOC |
 |---|---:|---:|
-| todo | 2626 | 1,449,739 |
-| claimed | 0 | 0 |
+| todo | 2620 | 1,446,400 |
+| claimed | 6 | 3,339 |
 | in_progress | 5 | 8,226 |
 | ported | 0 | 0 |
 | verified | 27 | 9,214 |
@@ -38,7 +38,13 @@
 | `core/math/math_funcs` | in_progress |  | 1 | 0 | waiting for core/math/random_pcg |
 | `core/math/random_pcg` | in_progress |  | 2 | 0 | waiting for core/os/os, core/string/ustring, core/templates/vector, core/variant/variant |
 | `core/os/memory` | in_progress |  | 0 | 0 | waiting for core/profiling/profiling |
+| `core/os/process_id` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/os/time_enums` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/string/alt_codes` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/string/ucaps` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 | `core/string/ustring` | in_progress |  | - | - |  |
+| `core/templates/iterable` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
+| `core/variant/variant_deep_duplicate` | claimed | session_016Nt9rhMq7r4bAfnRCR6Azb | - | - |  |
 
 ## Verified units (27)
 
@@ -50,23 +56,17 @@
 |---|---|---|---|
 | ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
 
-## Ready to start now (491 units; first 25 by wave)
+## Ready to start now (485 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
-| 0 | `core/os/process_id` | 32 | 0 |
 | 0 | `core/input/default_controller_mappings` | 34 | 0 |
-| 0 | `core/variant/variant_deep_duplicate` | 39 | 0 |
-| 0 | `core/templates/iterable` | 43 | 0 |
-| 0 | `core/os/time_enums` | 56 | 0 |
-| 0 | `core/string/alt_codes` | 67 | 0 |
 | 0 | `core/extension/libgodot` | 68 | 0 |
 | 0 | `core/version` | 97 | 0 |
 | 0 | `core/templates/pass_func` | 158 | 0 |
 | 0 | `core/object/editor_language` | 209 | 0 |
 | 0 | `core/extension/gdextension_interface_header_generator` | 329 | 0 |
 | 0 | `core/string/locales` | 1867 | 0 |
-| 0 | `core/string/ucaps` | 3102 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
 | 1 | `core/io/delta_encoding` | 130 | 0 |
@@ -79,6 +79,12 @@
 | 1 | `core/math/vector2` | 469 | 1 |
 | 1 | `core/math/vector4` | 470 | 1 |
 | 1 | `core/math/color` | 992 | 1 |
+| 2 | `core/templates/tuple` | 107 | 0 |
+| 0 | `servers/physics_2d/physics_server_2d_constants` | 35 | 0 |
+| 0 | `servers/physics_3d/physics_server_3d_constants` | 35 | 0 |
+| 0 | `servers/audio/audio_server_types` | 38 | 0 |
+| 0 | `servers/audio/audio_server_constants` | 40 | 0 |
+| 0 | `servers/rendering/rendering_device_enums` | 42 | 0 |
 
 ## Progress by layer and wave
 
