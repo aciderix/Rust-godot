@@ -5,6 +5,13 @@ appliquée. Format : `ADR-NNNN-titre.md`, statut `Proposé` → `Accepté` (→ 
 Une ADR acceptée ne se modifie plus : on en écrit une nouvelle qui la remplace.
 Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équivalent.
 
+Délégation (2026-12-12) : l'utilisateur confie les choix techniques à la session (« fais ce
+qui sera le mieux et plus pro dans les choix […] tant que le final soit identique ou mieux
+que Godot C++ »). Une ADR technique qui respecte RULES §2 (identique, ou « mieux » seulement
+pour ce qu'aucun projet ne peut observer) peut donc être acceptée par la session, qui le
+note dans son statut et dans le journal. Une décision qui changerait un comportement
+observable, la portée du portage ou la référence C++ reste soumise à l'utilisateur.
+
 | ADR | titre | statut |
 |---|---|---|
 | 0001 | Stratégie : réécriture complète, C++ figé comme oracle | Accepté |
@@ -31,4 +38,4 @@ Les annotations `@godot-na` doivent citer l'ADR qui justifie l'absence d'équiva
 | 0022 | `thirdparty/misc/pcg` (PCG32) : portage Rust, identité stricte | Accepté |
 | 0023 | Référence C++ : passer de 4.8-rc au tag officiel `4.8-stable` | Accepté |
 | 0024 | Accès hors bornes que le C++ ne vérifie pas (UB) : panique Rust | Accepté |
-| 0025 | Éléments que le C++ laisse non initialisés : initialisés en Rust | Proposé |
+| 0025 | Éléments que le C++ laisse non initialisés : initialisés en Rust | Accepté |

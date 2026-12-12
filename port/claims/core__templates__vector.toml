@@ -1,0 +1,4 @@
+unit = "core/templates/vector"
+by = "session_016Nt9rhMq7r4bAfnRCR6Azb"
+date = "2026-12-12T11:58:50+00:00"
+note = "Chemin vers core/string/ustring (décision de l'utilisateur) : vector, puis ustring."

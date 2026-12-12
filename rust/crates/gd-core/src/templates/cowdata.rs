@@ -17,7 +17,7 @@
 //!   `append(const CowData &)` is `append_cowdata`. The 2-argument
 //!   `_insert_uninitialized` is `_insert_uninitialized_next_capacity`; the 3-argument one
 //!   keeps the C++ name, which its `DEV_ASSERT` prints.
-//! - **Uninitialized elements** (`resize<false>`): initialized in Rust (ADR-0025, proposed).
+//! - **Uninitialized elements** (`resize<false>`): initialized in Rust (ADR-0025).
 //! - **Divergences on undefined behavior**: a capacity whose size in bytes overflows
 //!   `size_t` makes the C++ allocate a wrapped (too small) block and write past it; the Rust
 //!   panics instead (ADR-0024). `insert` / `push_back` take the element by value: when they
@@ -761,7 +761,7 @@ impl<T: is_trivially_copyable + is_zero_constructible + Clone + Default + memnew
 {
     /// Resizes to `p_size` elements. New elements are constructed with `T()` (`P_INITIALIZE`),
     /// or, where the C++ leaves them uninitialized (`resize<false>`), initialized the same way
-    /// (ADR-0025, proposed).
+    /// (ADR-0025).
     // @godot-symbol: CowData::resize(Size)
     pub fn resize<const P_INITIALIZE: bool>(&mut self, size: Size) -> Error {
         crate::err_fail_cond_v!(size < 0 => "p_size < 0", Error::ErrInvalidParameter => "ERR_INVALID_PARAMETER");

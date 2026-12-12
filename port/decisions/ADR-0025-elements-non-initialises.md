@@ -1,6 +1,7 @@
 # ADR-0025 — Éléments que le C++ laisse non initialisés : initialisés en Rust
 
-Statut : **Proposé** (2026-12-12) — en attente de la décision de l'utilisateur.
+Statut : Accepté (2026-12-12, choix délégué par l'utilisateur : « fais ce qui sera le mieux et
+plus pro dans les choix […] tant que le final soit identique ou mieux que Godot C++ »).
 
 ## Contexte
 Les conteneurs du core créent parfois des éléments **sans les initialiser** :
@@ -15,7 +16,7 @@ indéterminée est un comportement indéfini en C++, et c'en est un aussi en Rus
 conteneur Rust qui expose ses éléments par des accès sûrs (`get`, tranches) ne peut pas
 contenir de mémoire non initialisée.
 
-## Décision proposée
+## Décision
 1. Là où le C++ laisse des éléments non initialisés, le Rust les initialise comme le ferait
    la variante qui initialise : `memnew_arr_placement`, c'est-à-dire des octets à zéro pour
    un type `is_zero_constructible`, sinon `T::default()`. Le nombre d'éléments, la
