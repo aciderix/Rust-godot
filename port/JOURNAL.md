@@ -664,3 +664,58 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
   `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
   Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
+
+## 2026-12-12 — session de revue (suite 9) — petites unités du core ; attribution des tests par cas
+- Outil (`3f99024ae`) : `port/test_map.toml` accepte une section `[cases]`
+  (`"<fichier>::<TEST_CASE>" = [unités]`) pour un fichier de tests qui teste plusieurs
+  unités ; `cpp_test_cases_for` en tient compte. Premier usage : le cas
+  `[RID_Owner] Thread safety` de `tests/core/templates/test_rid.cpp` appartient à
+  `core/templates/rid_owner`, plus à `rid` (RULES §7 : correction de la cartographie).
+- Générateurs de code commités dans `port/tools/gen/` (README) : extraction des tables de
+  `ucaps.h`, `alt_codes.h`, `locales.h`, et génération conjointe de l'oracle et du test Rust
+  de `pass_func`. Leur sortie, commitée, se reproduit à l'identique (après `cargo fmt`).
+- Vérifiées (une réservation par lot, libérée dès la vérification) :
+  - `core/object/object_id`, `core/templates/rid` (`ab8c97055`) — identifiants `u64`,
+    opérateurs C++ (`PartialEq`, ordre total), conversions explicites (`From`,
+    `from_u64`/`from_i64`, `assign_u64`/`assign_i64`), `hash()` et implémentations pour les
+    conteneurs de hachage (ADR-0014 §4) ; les 5 `TEST_CASE` `[RID]` portés ; les attentes
+    d'`error_macros` ne citent plus `object_id`.
+  - `core/os/process_id`, `core/templates/iterable`, `core/os/time_enums`,
+    `core/variant/variant_deep_duplicate`, `core/string/alt_codes`, `core/string/ucaps`
+    (`42f9bcb52`) — énumérations C en types enveloppes sur le type sous-jacent **mesuré**
+    (`Month` : `unsigned int`, `Weekday` : `uint8_t`, `ResourceDeepDuplicateMode` :
+    `unsigned int`) ; tables comparées entrée par entrée, et `_find_upper`/`_find_lower`
+    pour chaque point de code changé sous 0x20000.
+  - `core/string/locales`, `core/templates/pass_func` (`c592a4226`) — tables de locales
+    (sentinelles `nullptr` gardées en `None`, chaînes `char32_t` en tranches de points de
+    code) ; les 32 macros `PASS*` (`PASSBASE` en premier argument, type de retour d'abord
+    comme en C++), testées toutes.
+  Le commit des générateurs a modifié la documentation de `ucaps`/`alt_codes` : leurs
+  preuves, périmées, ont été refaites (une preuve suit le code, même un commentaire).
+- fmt, clippy `--all-targets` (5 configurations) et tous les tests (358 ; 329 sans
+  threads) : OK. `check` OK. **35 unités vérifiées.**
+- Ce qui reste dans le core sans dépendance non vérifiée : `core/templates/tuple` (tuples
+  variadiques : décision à écrire, voir ci-dessous), `core/version` et
+  `core/input/default_controller_mappings` (contenu **généré** par SCons : un `build.rs`
+  selon l'ADR-0011), `core/extension/libgodot` (déclarations de l'API C). Tout le reste du
+  core attend `core/string/ustring` (5 677 lignes, encore un simple fichier de départ) ou
+  le noyau objet (ADR-0008).
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. `core/templates/tuple` : écrire d'abord la décision (ajout à l'ADR-0014 : `Tuple<...>`
+     → tuples natifs de Rust, `TupleGet`/`tuple_get` → trait `TupleGet<I>` implémenté par
+     macro jusqu'à une arité fixée, `is_zero_constructible` par élément), puis porter ;
+  2. `core/version` et `core/input/default_controller_mappings` : générateur `build.rs`
+     qui produit le même contenu que SCons (`version.py`, `build_name`, empreinte git ;
+     base de manettes SDL), comparé à la build oracle (ADR-0011) ;
+  3. fin de l'étape 4 avec `@godot-wait` : `core/os/thread`, `core/string/print_string`,
+     `core/io/delta_encoding`, `core/variant/variant_pools` ; puis les types mathématiques
+     (`core/math/{vector2i, vector2, vector3i, vector4i, vector4, color}`), dont seuls les
+     `operator String()` (et les tests qui les utilisent) attendent `core/string/ustring` ;
+  4. ensuite, décider avec l'utilisateur de l'attaque de `core/string/ustring`.
+  Note (ADR-0019) : `core/os/memory`, `core/math/math_funcs`, `core/math/random_pcg` et
+  `core/error/error_macros` sont en attente ; quand une unité attendue devient `ported`,
+  `next` et `check` signalent la reprise : porter alors le symbole et retirer le marqueur.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant le pilote ADR-0008.
