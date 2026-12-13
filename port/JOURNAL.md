@@ -1419,3 +1419,57 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
   les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
   moteur passent l'un après l'autre.
+
+## 2026-12-13 — session de revue (suite 23) — pilote ADR-0008, étape 4 : Variant réduit
+
+- **Oracle** `port/oracle/standalone/core__variant__variant.objects.cpp` : le vrai
+  `variant.cpp` (avec `object.cpp`, `ref_counted.cpp`, `ustring.cpp`, `memory.cpp`) exécute
+  6 000 opérations aléatoires sur 6 Variants (construction des 6 types et de l'objet nul,
+  affectation par déplacement et par copie, copie d'un temporaire, remise à NIL, libération
+  d'un objet simple). Nouveau golden `port/golden/core__variant__variant/variants.json` ; les
+  autres goldens de l'unité sont inchangés (régénération identique).
+- **Prototype** (`gd-pilot-object/src/variant.rs`) : structure `#[repr(C)]` à la disposition
+  mesurée (24 / 40 octets, fixés par des assertions à la compilation), union lue au champ du
+  type actif, copie / affectation / destruction pas à pas comme le C++, `ObjData::ref` et
+  `unref` comme `Ref<T>`, objet libéré détecté par ObjectDB. `RefCounted` est maintenant une
+  classe construite sur l'`Object` de l'étape 3b (compteurs partagés avec le
+  `PilotRefCounted` de l'étape 3).
+- Mêmes valeurs, mêmes compteurs, mêmes détections que le C++, dans les deux précisions et
+  sans THREADS_ENABLED. Hors oracle : mort par le dernier Variant, objet mourant, `clear()`,
+  ordre de `ObjData::ref` (vu par la notification PREDELETE de l'ancien objet).
+- **Constat pour l'étape 5** : en C++, `v = obj->membre` reste valide quand `v` tenait la
+  dernière référence de `obj` ; en Rust, libérer la mémoire d'un argument `&Variant` pendant
+  l'appel est un comportement indéfini (modèle d'aliasing que vérifie Miri). La couche sûre
+  devra l'exclure (copies plutôt que références dans l'objet, ou source prise par valeur).
+- Mutations : 9/10 (la survivante, le retour anticipé de `ObjData::ref` sur un même
+  identifiant, est équivalente même dans le moteur complet ; raison dans le plan du pilote).
+- Tests : 554 (défaut), 554 (double), 523 (sans fonctionnalités par défaut), 549 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 38 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008 (`port/pilot/ADR-0008.md`), étape 5 : réentrance et couche sûre.
+     Scénarios réels du C++ (un récepteur de signal rappelle l'objet émetteur, le modifie
+     ou le détruit ; `v = obj->membre` quand `v` tenait la dernière référence ; destruction
+     pendant une notification) ; options (a) pointeurs, `&self` et mutabilité intérieure,
+     (b) poignées à emprunt vérifié à l'exécution, (c) combinaison ; poignées typées
+     vérifiées par ObjectDB ; même comportement observable que le C++, aucun comportement
+     indéfini (Miri si disponible), coût mesuré (appel de méthode, `get_instance`). Puis
+     les étapes 6 et 7 (ClassDB / MethodBind / `ptrcall`, conclusions) et la mesure des
+     ordres du cycle de vie d'`Object` avec le moteur complet (module d'oracle C++) ; à la
+     fin, soumettre l'ADR-0008 complétée à l'utilisateur (il décide seul de l'accepter) ;
+  2. entre deux étapes du pilote, par la procédure `port-unit` : `core/os/thread` puis
+     `core/os/spin_lock` (le vrai ObjectDB en aura besoin), `core/math/color` (attendue par
+     `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
+  les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
+  moteur passent l'un après l'autre.
