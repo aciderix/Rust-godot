@@ -1762,3 +1762,48 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
   moteur passent l'un après l'autre ; Miri (`cargo +nightly miri test -p gd-pilot-object`)
   vérifie l'absence de comportement indéfini.
+
+## 2026-12-13 — session de revue (suite 29) — pilote ADR-0008, étape 7 : ADR complétée et soumise
+
+- `port/decisions/ADR-0008-modele-objet.md` est réécrite en ADR complète. Elle contient :
+  - la décision proposée (dispositions fixes, ObjectDB, objets et classes, poignées qui
+    gardent la mémoire d'un objet emprunté, `RefCounted` / `Ref<T>`, `MethodBind` /
+    `ClassDB` / `ptrcall`, signaux et `Callable`, propriétés) ;
+  - les 9 règles du portage du noyau objet ;
+  - le tableau de ce qui est indéfini en C++ et défini par le portage ;
+  - le choix des fils d'exécution (T1 / T2, recommandation T2), les coûts mesurés, les
+    options écartées, les preuves de chaque étape, ce qui reste au portage des unités et
+    les conséquences de l'acceptation.
+- **Décision de la session** : la mesure du cycle de vie avec le moteur complet n'est pas
+  nécessaire avant l'acceptation. L'ordre entre les classes est garanti par le C++, et ce
+  que voit un script a été mesuré. Elle viendra avec le portage de `core/object/object`.
+- Statut inchangé : **Proposé**. L'ADR est soumise à l'utilisateur, qui décide seul ; la
+  barrière d'ADR-0021 reste fermée jusque-là.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. attendre la décision de l'utilisateur sur l'ADR-0008 (acceptation, et choix entre T1
+     et T2). Une fois acceptée :
+     - passer son statut à « Accepté » (date, décision de l'utilisateur, option choisie) ;
+     - ouvrir la barrière dans `port/gates.toml` selon ADR-0021 ;
+     - porter `core/os/thread` puis `core/os/spin_lock`, puis les 12 unités du noyau objet,
+       dans l'ordre de leurs dépendances, par la procédure `port-unit`, en suivant les
+       règles du § 4 et les définitions du § 10 de l'ADR.
+     
+     Si l'utilisateur demande des changements, les faire dans l'ADR (et dans le pilote si
+     besoin), puis la soumettre de nouveau ;
+  2. en attendant, par la procédure `port-unit` : `core/os/thread` puis `core/os/spin_lock`,
+     `core/math/color` (attendue par `print_string`, `vector` et `ustring`),
+     `core/io/delta_encoding`, `core/variant/variant_pools`,
+     `core/math/{vector3i, vector4i, vector4}`, `core/version`,
+     `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote (`gd-pilot-object`) reste la référence jusqu'à ce que les
+  unités le remplacent ; Miri (`cargo +nightly miri test -p gd-pilot-object`) vérifie
+  l'absence de comportement indéfini.
