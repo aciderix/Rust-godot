@@ -1706,3 +1706,59 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
   moteur passent l'un après l'autre ; Miri (`cargo +nightly miri test -p gd-pilot-object`)
   vérifie l'absence de comportement indéfini.
+
+## 2026-12-13 — session de revue (suite 28) — pilote ADR-0008, fin de l'étape 6
+
+- **Prototype** :
+  - arguments objets (`ObjPtr<T>`) : contrôle de classe dans l'appel générique, pointeur
+    vers le pointeur dans le `ptrcall`. Un objet libéré est cherché dans ObjectDB : il est
+    traité comme un objet d'une autre classe (null et argument invalide), là où le C++ lit
+    la mémoire libérée ;
+  - méthodes variadiques (`call` et `emit_signal` d'`Object`, `ptrcall` et appel validé
+    refusés avec le message du C++) et méthodes statiques ;
+  - `validated_call` ;
+  - méthodes virtuelles (`add_virtual_method`, debug seulement, et `call_virtual` : le
+    script d'abord).
+- **Oracle** `core__object__method_bind.gd` complété par 5 appels variadiques (jeu de
+  référence régénéré, les 20 premiers cas inchangés).
+- **Résultats** :
+  - 16 `MethodInfo` identiques au moteur (11 sans debug) ;
+  - 25 appels `callv` identiques, dont la double erreur d'`emit_signal` sans argument ;
+  - sous Miri, aucun comportement indéfini ;
+  - mutations : 8/8.
+- **L'étape 6 est terminée.** Le plan du pilote liste ce qui reste pour le portage des
+  unités, avec des mécanismes identiques à ceux validés : `CallableCustom`,
+  `CONNECT_DEFERRED`, propriétés indexées, etc.
+- Tests : 579 (défaut), 579 (double), 543 (sans fonctionnalités par défaut), 574 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 38 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008, étape 7 (conclusions) :
+     - réécrire `port/decisions/ADR-0008-modele-objet.md` en ADR complète, avec la
+       décision proposée, les règles du portage du noyau objet, les définitions de ce qui
+       est indéfini en C++, les preuves de chaque étape et les points laissés au portage
+       des unités ;
+     - décider si la mesure des ordres du cycle de vie d'`Object` avec le moteur complet
+       (module d'oracle C++, recompilation) est nécessaire, ou si l'oracle GDScript
+       suffit ;
+     - puis soumettre l'ADR-0008 à l'utilisateur : il décide seul de l'accepter, et
+       choisit entre T1 et T2 pour les fils d'exécution (recommandation : T2). Une fois
+       acceptée, la barrière d'ADR-0021 s'ouvre et le portage des 12 unités retenues
+       commence, par la procédure `port-unit` ;
+  2. entre deux étapes, par la procédure `port-unit` : `core/os/thread` puis
+     `core/os/spin_lock` (le vrai ObjectDB en aura besoin), `core/math/color` (attendue par
+     `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
+  les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
+  moteur passent l'un après l'autre ; Miri (`cargo +nightly miri test -p gd-pilot-object`)
+  vérifie l'absence de comportement indéfini.
