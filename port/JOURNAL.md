@@ -1807,3 +1807,48 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   de l'ADR-0008 ; le pilote (`gd-pilot-object`) reste la référence jusqu'à ce que les
   unités le remplacent ; Miri (`cargo +nightly miri test -p gd-pilot-object`) vérifie
   l'absence de comportement indéfini.
+
+## 2026-12-13 — ADR-0008 acceptée (décision de l'utilisateur, option T2)
+
+- L'utilisateur accepte l'ADR-0008 et choisit l'option **T2** pour les fils d'exécution :
+  le compteur d'emprunts du portage est atomique (environ 15 ns par accès par poignée), la
+  mémoire d'un objet survit à tout emprunt quel que soit le fil.
+- Statut de l'ADR-0008 : « Accepté (2026-12-13, décision de l'utilisateur après le pilote ;
+  option T2) ». Index des décisions mis à jour.
+- La barrière d'ADR-0021 est ouverte : l'entrée ADR-0008 est retirée de `port/gates.toml`.
+  Les 12 unités du noyau objet sont désormais proposées par `next` (498 unités prêtes).
+- Le pilote est terminé. `gd-pilot-object` reste la référence jusqu'à ce que les unités le
+  remplacent.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. porter le noyau objet par la procédure `port-unit`, en suivant les règles du § 4 et
+     les définitions du § 10 de l'ADR-0008 (option T2 : compteur d'emprunts atomique) :
+     - d'abord `core/os/thread`, puis `core/os/spin_lock` (le vrai ObjectDB en a besoin) ;
+     - puis les unités retenues jusqu'ici, dans l'ordre de leurs dépendances (`port.py
+       next`) : `core/object/object` (avec `object_id` déjà vérifiée),
+       `core/object/ref_counted`, `core/object/class_db`, `core/object/method_bind`,
+       `core/object/method_bind_common`, `core/variant/type_info`,
+       `core/variant/method_ptrcall`, `core/variant/variant_caster`,
+       `core/variant/binder_common`, `core/variant/variant_internal`,
+       `core/variant/callable`, `core/variant/variant`.
+
+     Chaque unité garde ses propres preuves (oracle, goldens, tests), même là où le pilote
+     a déjà mesuré : le pilote a validé la conception, pas les unités. Ajouter au module
+     d'oracle C++ les cas de l'ordre des notifications classe par classe avec
+     `core/object/object` ;
+  2. entre deux unités du noyau objet, si une attente l'impose : `core/math/color`
+     (attendue par `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Beaucoup attendent `core/variant/variant` et `core/object/object` :
+  les reprendre (`port.py next` signale « à reprendre ») dès que ces unités sont portées.
+  Après une modification d'une unité non portée, `port.py verify --stale` revérifie ses
+  dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0008) : Miri (`cargo +nightly miri test`) vérifie l'absence de comportement
+  indéfini dans le noyau objet ; ses tests qui touchent l'état global du moteur passent
+  l'un après l'autre.
