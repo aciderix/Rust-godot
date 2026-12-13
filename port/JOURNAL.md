@@ -1473,3 +1473,60 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
   les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
   moteur passent l'un après l'autre.
+
+## 2026-12-13 — session de revue (suite 24) — pilote ADR-0008, étape 5 : réentrance
+
+- **Scénarios** (`gd-pilot-object/tests/reentrance.rs`, comportement attendu lu dans
+  `object.cpp`) : un récepteur de signal lit l'émetteur, le modifie et le fait réémettre,
+  le libère (refusé en debug par `OBJ_DEBUG_LOCK` ; sans debug, détruit là avec le message
+  de `~Object`), un crochet détruit l'objet pendant une de ses méthodes, un récepteur
+  relâche la dernière référence d'un émetteur RefCounted (gardé par `Variant source`
+  jusqu'à la fin de l'émission), et `v = holder->membre`.
+- **Option (b)** (emprunt vérifié sur tout l'objet) écartée : le premier scénario, permis
+  en C++, panique. **Option (c) retenue** : méthodes `&self`, membres dans des cellules, et
+  poignées `Gd<T>` vérifiées par ObjectDB dont l'emprunt garde le stockage de l'objet (la
+  destruction a lieu au moment du C++, seule la libération de la mémoire attend).
+- **Miri** installé (nightly) : il a trouvé un vrai défaut, qui est corrigé. Refaire un
+  pointeur vers une classe dérivée depuis une référence `&Object` est un comportement
+  indéfini pour Stacked Borrows. Chaque objet garde donc son adresse complète
+  (`Object::as_ptr`). Les scénarios passent ensuite sous Stacked Borrows et Tree Borrows,
+  en debug et sans debug. Mutations : 10/10, dont 4 détectées par Miri seul.
+- **Correction de l'étape 3b** : en 4.8, `get_class()` rend la classe mise en cache par
+  `_initialize()` (la plus dérivée), même pendant la destruction ; le prototype et son test
+  sont corrigés.
+- **Coût** (`port/pilot/bench`) : `get_instance` 8,1 ns en C++ et 8,3 ns en Rust ; un appel
+  par une poignée vérifiée coûte 8,2 ns ; un appel direct 0,3 ns.
+- Règles du portage du noyau objet ajoutées au plan du pilote. Points ouverts :
+  - les fils d'exécution (compteur d'emprunts atomique ou non, objets partagés) ;
+  - `Ref<T>` à raccorder à la classe `RefCounted` ;
+  - deux avertissements du compilateur nightly dans des unités vérifiées (`memory`,
+    `rw_lock`).
+- Tests : 562 (défaut), 562 (double), 531 (sans fonctionnalités par défaut), 557 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 38 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008 (`port/pilot/ADR-0008.md`), étape 6 : `ClassDB` / `MethodBind`
+     réduits (une classe, une méthode, une propriété, un signal ; appel générique et
+     `ptrcall` compatible GDExtension), mesurés par un oracle autonome quand c'est
+     possible ; y trancher les points ouverts de l'étape 5 (fils d'exécution : compteur
+     d'emprunts atomique ou non, avec une mesure ; `Ref<T>` raccordé à la classe
+     `RefCounted`). Puis l'étape 7 (conclusions) et la mesure des ordres du cycle de vie
+     d'`Object` avec le moteur complet (module d'oracle C++) ; à la fin, soumettre
+     l'ADR-0008 complétée à l'utilisateur (il décide seul de l'accepter) ;
+  2. entre deux étapes du pilote, par la procédure `port-unit` : `core/os/thread` puis
+     `core/os/spin_lock` (le vrai ObjectDB en aura besoin), `core/math/color` (attendue par
+     `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
+  les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
+  moteur passent l'un après l'autre ; Miri (`cargo +nightly miri test -p gd-pilot-object`)
+  vérifie l'absence de comportement indéfini.
