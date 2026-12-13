@@ -211,10 +211,13 @@ pub struct SignalData {
 /// The ids of the target's list elements (`List<Connection>::Element *` in C++).
 static NEXT_CE: AtomicU64 = AtomicU64::new(1);
 
-/// `Object::has_method(p_method)` (object.cpp:738): `free`, then the methods of its class (no
-/// script instance in this prototype).
+/// `Object::has_method(p_method)` (object.cpp:738): `free`, the script instance's methods,
+/// then the methods of its class.
 pub fn has_method(db: &ClassDb, o: &Object, method: &String) -> bool {
-    *method == String::from("free") || db.has_method(o.get_gdtype().name, method, false)
+    *method == String::from("free")
+        || o.script_methods()
+            .is_some_and(|(names, _)| names.iter().any(|n| String::from(*n) == *method))
+        || db.has_method(o.get_gdtype().name, method, false)
 }
 
 fn class_has_signal(db: &ClassDb, o: &Object, signal: &String) -> bool {

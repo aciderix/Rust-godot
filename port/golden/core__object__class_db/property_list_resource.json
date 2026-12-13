@@ -1,0 +1,7 @@
+{
+  "unit": "core/object/class_db",
+  "case": "property_list_resource",
+  "engine": "4.8-stable (custom_build)",
+  "precision": "single",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"Resource"},{"t":"int","v":"0"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":"resource_"},{"t":"int","v":"64"}]},{"t":"Array","v":[{"t":"String","v":"resource_local_to_scene"},{"t":"int","v":"1"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"6"}]},{"t":"Array","v":[{"t":"String","v":"resource_path"},{"t":"int","v":"4"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"4"}]},{"t":"Array","v":[{"t":"String","v":"resource_name"},{"t":"int","v":"4"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"6"}]},{"t":"Array","v":[{"t":"String","v":"resource_scene_unique_id"},{"t":"int","v":"4"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"0"}]}]}
+}

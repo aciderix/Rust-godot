@@ -2,13 +2,14 @@
 //! ADR-0008: classes registered with their parent, methods bound with their names and default
 //! arguments (`bind_methodfi`, with its debug checks), found through the class hierarchy
 //! (`get_method`), listed as `MethodInfo` (`get_method_list`), and called generically as
-//! `Object::callp` / `Object::callv` do. Properties and signals are the second part of the
-//! step.
+//! `Object::callp` / `Object::callv` do; signals (`add_signal`); properties (`add_property`,
+//! groups, `get_property_list`, `set_native` / `get_native`, `Object::set` / `get`).
 //!
 //! The database is a value: the engine keeps one (C++: the static members of `ClassDB`,
-//! behind a read/write lock); a test builds its own.
+//! behind a read/write lock); a test builds its own, and [`install`]s it when engine code
+//! must reach it without a parameter (a setter that emits a signal).
 
-use crate::method_bind::{METHOD_FLAGS_DEFAULT, MethodBind, MethodInfo};
+use crate::method_bind::{METHOD_FLAGS_DEFAULT, MethodBind, MethodInfo, PropertyInfo};
 use crate::object::{
     CallError, CallErrorKind, ClassInfo, OBJECT_CLASS, Object, ObjectDebugLock, callp_free,
 };
@@ -16,8 +17,46 @@ use crate::ref_counted::{REF_COUNTED_CLASS, RefCounted};
 use crate::variant::Variant;
 use std::collections::HashMap;
 
+use gd_core::error::error_list::Error;
 use gd_core::object::object_id::ObjectID;
 use gd_core::string::ustring::{String, itos};
+
+thread_local! {
+    /// The database engine code reaches without a parameter (C++: the static `ClassDB`).
+    static INSTALLED: core::cell::Cell<Option<&'static ClassDb>> =
+        const { core::cell::Cell::new(None) };
+}
+
+/// Installs the database of this thread (leaked: it lives as long as the thread's objects).
+pub fn install(db: ClassDb) -> &'static ClassDb {
+    let db: &'static ClassDb = Box::leak(Box::new(db));
+    INSTALLED.set(Some(db));
+    db
+}
+
+/// The installed database.
+pub fn installed() -> &'static ClassDb {
+    INSTALLED.get().expect("a ClassDb installed on this thread")
+}
+
+/// `PROPERTY_USAGE_GROUP`.
+pub const PROPERTY_USAGE_GROUP: u32 = 64;
+
+/// A property (`GDType::Member::Property`): its accessors by name, found through the class
+/// hierarchy as the inherited members are; its index (-1: none).
+struct PropertyData {
+    info: PropertyInfo,
+    setter: Option<String>,
+    getter: Option<String>,
+    index: i32,
+}
+
+/// What a name is in a class (`GDType::Member::Type`, the kinds this prototype has).
+enum Member<'a> {
+    Property(&'a PropertyData),
+    Method,
+    Signal,
+}
 
 /// `MethodDefinition` (`D_METHOD`): the method's name and its arguments' names.
 pub struct MethodDefinition {
@@ -33,10 +72,13 @@ pub fn d_method(name: &str, args: &[&str]) -> MethodDefinition {
     }
 }
 
-/// `ClassDB::ClassInfo`: the class, its methods and its signals.
+/// `ClassDB::ClassInfo`: the class, its methods, signals and properties.
 struct ClassData {
     info: &'static ClassInfo,
     signals: Vec<MethodInfo>,
+    properties: Vec<PropertyData>,
+    /// `ordered_self_properties`: the properties and groups, in the order they were added.
+    ordered: Vec<PropertyInfo>,
     /// The methods, in the order they were bound. Boxed on purpose: an extension keeps the
     /// address of a method bind (`classdb_get_method_bind`), which must not move when the list
     /// grows.
@@ -68,6 +110,8 @@ impl ClassDb {
             ClassData {
                 info,
                 signals: Vec::new(),
+                properties: Vec::new(),
+                ordered: Vec::new(),
                 methods: Vec::new(),
             },
         );
@@ -92,6 +136,119 @@ impl ClassDb {
             c = k.parent;
         }
         None
+    }
+
+    /// What `p_name` is in the class or its parents (`get_gdtype().members().getptr()`).
+    fn member(&self, class: &str, name: &String) -> Option<Member<'_>> {
+        let mut c = self.classes.get(class).map(|d| d.info);
+        while let Some(k) = c {
+            let d = &self.classes[k.name];
+            if let Some(p) = d.properties.iter().find(|p| p.info.name == *name) {
+                return Some(Member::Property(p));
+            }
+            if d.methods.iter().any(|m| m.get_name() == name) {
+                return Some(Member::Method);
+            }
+            if d.signals.iter().any(|s| s.name == *name) {
+                return Some(Member::Signal);
+            }
+            c = k.parent;
+        }
+        None
+    }
+
+    /// `add_property_group(p_class, p_name, p_prefix, p_indent_depth)` (class_db.cpp:1300):
+    /// a NIL entry with `PROPERTY_USAGE_GROUP`, the prefix as hint string.
+    pub fn add_property_group(&mut self, class: &str, name: &str, prefix: &str, indent_depth: i32) {
+        let mut hint_string = String::from(prefix);
+        if indent_depth > 0 {
+            hint_string = &(&hint_string + c",") + &itos(indent_depth as i64);
+        }
+        let group = PropertyInfo {
+            name: String::from(name),
+            hint_string,
+            usage: PROPERTY_USAGE_GROUP,
+            ..Default::default()
+        };
+        self.classes
+            .get_mut(class)
+            .expect("the class is registered first")
+            .ordered
+            .push(group);
+    }
+
+    /// `add_property(p_class, p_pinfo, p_setter, p_getter, p_index)` (class_db.cpp:1339,
+    /// gdtype.cpp:212): the name is new among the members; the setter takes one argument (two
+    /// with an index), the getter none (one with an index).
+    pub fn add_property(
+        &mut self,
+        class: &'static str,
+        pinfo: PropertyInfo,
+        setter: &str,
+        getter: &str,
+        index: i32,
+    ) {
+        if self.member(class, &pinfo.name).is_some() {
+            gd_core::err_fail_msg!(
+                (&(&(&(c"Object '" + &String::from(class)) + c"' already has member '")
+                    + &pinfo.name)
+                    + c"'.")
+            );
+        }
+        let accessor = |kind: &str, name: &str, args: i32| -> Result<Option<String>, String> {
+            if name.is_empty() {
+                return Ok(None);
+            }
+            let n = String::from(name);
+            let text = |what: &str| {
+                &(&(&(&(&(&(&String::from(what) + c" '") + &String::from(class)) + c"::") + &n)
+                    + c"' for property '")
+                    + &pinfo.name)
+                    + c"'."
+            };
+            match self.get_method(class, &n) {
+                None => Err(text(&format!("Invalid {kind}"))),
+                Some(mb) if mb.get_argument_count() != args => {
+                    Err(text(&format!("Invalid function for {kind}")))
+                }
+                Some(_) => Ok(Some(n)),
+            }
+        };
+        let with_index = (index >= 0) as i32;
+        let setter = match accessor("setter", setter, 1 + with_index) {
+            Ok(s) => s,
+            Err(msg) => gd_core::err_fail_msg!(msg),
+        };
+        let getter = match accessor("getter", getter, with_index) {
+            Ok(g) => g,
+            Err(msg) => gd_core::err_fail_msg!(msg),
+        };
+        let d = self
+            .classes
+            .get_mut(class)
+            .expect("the class is registered first");
+        d.ordered.push(pinfo.clone());
+        d.properties.push(PropertyData {
+            info: pinfo,
+            setter,
+            getter,
+            index,
+        });
+    }
+
+    /// `get_property_list(p_class, p_list, p_no_inheritance)` (class_db.cpp:1376): the ordered
+    /// properties and groups of the class, then of its parents.
+    pub fn get_property_list(&self, class: &str, no_inheritance: bool) -> Vec<PropertyInfo> {
+        let mut out = Vec::new();
+        let mut c = self.classes.get(class).map(|d| d.info);
+        while let Some(k) = c {
+            out.extend(self.classes[k.name].ordered.iter().cloned());
+            if no_inheritance {
+                break;
+            }
+            c = k.parent;
+        }
+        out
     }
 
     /// `class_exists(p_class)`.
@@ -247,6 +404,144 @@ impl ClassDb {
     }
 }
 
+/// `Object::set_native(p_name, p_value, r_valid)` (object.cpp:349): a property is set through
+/// its setter (with its index first, if it has one), valid when the call has no error; a
+/// method or a signal is not settable. `None` when the name is no member of the class.
+///
+/// # Safety
+/// As [`callp`].
+pub unsafe fn set_native(
+    db: &ClassDb,
+    object: *mut Object,
+    name: &String,
+    value: &Variant,
+) -> Option<bool> {
+    // SAFETY: a live object (the contract).
+    let o = unsafe { &*object };
+    match db.member(o.get_gdtype().name, name)? {
+        Member::Property(p) => {
+            let Some(setter) = p.setter.as_ref() else {
+                return Some(false);
+            };
+            let mb = db.get_method(o.get_gdtype().name, setter)?;
+            let mut ce = CallError::default();
+            // SAFETY: an object of the setter's class, borrowed (the contract).
+            unsafe {
+                if p.index >= 0 {
+                    let index = Variant::from_i64(p.index as i64);
+                    mb.call(object, &[&index, value], &mut ce);
+                } else {
+                    mb.call(object, &[value], &mut ce);
+                }
+            }
+            Some(ce.error == CallErrorKind::CallOk)
+        }
+        // All other members are unsettable.
+        Member::Method | Member::Signal => Some(false),
+    }
+}
+
+/// `Object::get_native(p_name, r_value, r_valid)` (object.cpp:395): a property through its
+/// getter (NIL and not valid when the call fails; NIL and valid without a getter). (A
+/// method's name gives a `Callable`, and a constant its value: not in this prototype.)
+///
+/// # Safety
+/// As [`callp`].
+pub unsafe fn get_native(
+    db: &ClassDb,
+    object: *mut Object,
+    name: &String,
+) -> Option<(Variant, bool)> {
+    // SAFETY: a live object (the contract).
+    let o = unsafe { &*object };
+    match db.member(o.get_gdtype().name, name)? {
+        Member::Property(p) => {
+            let Some(getter) = p.getter.as_ref() else {
+                return Some((Variant::new(), true)); // true for compat reasons
+            };
+            let mb = db.get_method(o.get_gdtype().name, getter)?;
+            let mut ce = CallError::default();
+            // SAFETY: an object of the getter's class, borrowed (the contract).
+            let value = unsafe {
+                if p.index >= 0 {
+                    let index = Variant::from_i64(p.index as i64);
+                    mb.call(object, &[&index], &mut ce)
+                } else {
+                    mb.call(object, &[], &mut ce)
+                }
+            };
+            if ce.error != CallErrorKind::CallOk {
+                Some((Variant::new(), false))
+            } else {
+                Some((value, true))
+            }
+        }
+        Member::Method | Member::Signal => member_value_not_in_prototype(),
+    }
+}
+
+/// A method's or a signal's name read as a property gives a `Callable` or a `Signal` value:
+/// the prototype's Variant has neither.
+fn member_value_not_in_prototype() -> Option<(Variant, bool)> {
+    panic!(
+        "reading a method or a signal as a property: no CALLABLE / SIGNAL Variant in this prototype"
+    )
+}
+
+/// `Object::set(p_name, p_value, r_valid)` (object.cpp): the script instance, then
+/// `set_native`, then `script`, `metadata/…` and `_set` (not in this prototype). Valid?
+///
+/// # Safety
+/// As [`callp`].
+pub unsafe fn object_set(
+    db: &ClassDb,
+    object: *mut Object,
+    name: &String,
+    value: &Variant,
+) -> bool {
+    // SAFETY: the contract.
+    unsafe { set_native(db, object, name, value) }.unwrap_or(false)
+}
+
+/// `Object::get(p_name, r_valid)` (object.cpp): as [`object_set`], NIL when nothing has the
+/// name.
+///
+/// # Safety
+/// As [`callp`].
+pub unsafe fn object_get(db: &ClassDb, object: *mut Object, name: &String) -> (Variant, bool) {
+    // SAFETY: the contract.
+    unsafe { get_native(db, object, name) }.unwrap_or((Variant::new(), false))
+}
+
+/// `ClassDB.class_set_property(p_object, p_property, p_value)` (core_bind.cpp): through
+/// `set_native` only; `ERR_UNAVAILABLE` when the name is no member, `ERR_INVALID_DATA` when
+/// the call is not valid.
+///
+/// # Safety
+/// As [`callp`].
+pub unsafe fn class_set_property(
+    db: &ClassDb,
+    object: *mut Object,
+    name: &String,
+    value: &Variant,
+) -> Error {
+    // SAFETY: the contract.
+    match unsafe { set_native(db, object, name, value) } {
+        None => Error::ErrUnavailable,
+        Some(false) => Error::ErrInvalidData,
+        Some(true) => Error::Ok,
+    }
+}
+
+/// `ClassDB.class_get_property(p_object, p_property)` (core_bind.cpp): NIL when nothing.
+///
+/// # Safety
+/// As [`callp`].
+pub unsafe fn class_get_property(db: &ClassDb, object: *mut Object, name: &String) -> Variant {
+    // SAFETY: the contract.
+    unsafe { get_native(db, object, name) }.map_or(Variant::new(), |(v, _)| v)
+}
+
 /// `info_from_bind(p_method)` (class_db.cpp:905).
 pub fn info_from_bind(method: &MethodBind) -> MethodInfo {
     let count = method.get_argument_count();
@@ -287,6 +582,19 @@ pub unsafe fn callp(
     // SAFETY: a live object (the contract).
     let o = unsafe { &*object };
     let _lock = ObjectDebugLock::new(o);
+
+    if let Some((_, script_callp)) = o.script_methods() {
+        let ret = script_callp(o, method, args, r_error);
+        // Force jump table.
+        match r_error.error {
+            CallErrorKind::CallOk => return ret,
+            CallErrorKind::InvalidMethod | CallErrorKind::InstanceIsNull => {}
+            CallErrorKind::InvalidArgument
+            | CallErrorKind::TooManyArguments
+            | CallErrorKind::TooFewArguments
+            | CallErrorKind::MethodNotConst => return ret,
+        }
+    }
 
     match db.get_method(o.get_gdtype().name, method) {
         // SAFETY: an object of the method's class (found through its class), borrowed.

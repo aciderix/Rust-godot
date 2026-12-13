@@ -1,0 +1,8 @@
+{
+  "unit": "core/object/class_db",
+  "case": "stderr_errors",
+  "engine": "4.8.stable.custom_build.9fbd3603c",
+  "precision": "single",
+  "source": "gdscript_stderr",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 0: get resource_name"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 1: set resource_name abc"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 2: class_set_property resource_name def"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 3: class_set_property resource_name 5"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 4: class_set_property resource_local_to_scene yes"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 5: class_set_property resource_local_to_scene 0"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 6: class_set_property resource_local_to_scene true"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 7: class_set_property no_such"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 8: class_set_property is_class (a method)"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 9: class_set_property changed (a signal)"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 10: class_get_property no_such"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 11: get no_such"}]},{"t":"Array","v":[{"t":"String","v":"ERROR"},{"t":"String","v":"case 12: set no_such"}]}]}
+}

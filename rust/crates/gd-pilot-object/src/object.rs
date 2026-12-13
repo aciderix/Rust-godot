@@ -121,6 +121,8 @@ pub struct Object {
     /// The `notification` of the script instance (`script_instance->notification(what,
     /// reversed)`): a stand-in until scripts come (a test observes what a script would).
     script_notification: Cell<Option<ScriptNotification>>,
+    /// The methods of the script instance (stand-in, as `script_notification`).
+    script_methods: Cell<Option<ScriptMethods>>,
     /// `signal_map`: the connected signals, in the order of their first connection.
     signal_map: RefCell<Vec<(String, SignalData)>>,
     /// `connections`: the connections that target this object (C++ `List<Connection>`, an
@@ -134,6 +136,12 @@ pub struct Object {
 
 /// `ScriptInstance::notification(p_notification, p_reversed)` of the stand-in script instance.
 pub type ScriptNotification = fn(&Object, i32, bool);
+
+/// The methods of the stand-in script instance (`ScriptInstance::has_method` and `callp`).
+pub type ScriptMethods = (
+    &'static [&'static str],
+    fn(&Object, &String, &[&Variant], &mut CallError) -> Variant,
+);
 
 /// The storages that wait for their last borrow (for the tests).
 static ZOMBIES: AtomicUsize = AtomicUsize::new(0);
@@ -191,6 +199,7 @@ impl Object {
                 is_queued_for_deletion: Cell::new(false),
                 lock_index: SafeRefCount::new(),
                 script_notification: Cell::new(None),
+                script_methods: Cell::new(None),
                 signal_map: RefCell::new(Vec::new()),
                 connections: RefCell::new(Vec::new()),
                 busy: Cell::new(0),
@@ -267,6 +276,15 @@ impl Object {
 
     pub(crate) fn connections(&self) -> &RefCell<Vec<(u64, Connection)>> {
         &self.connections
+    }
+
+    /// Attaches the stand-in of a script instance's methods (see the field).
+    pub fn set_script_methods(&self, methods: Option<ScriptMethods>) {
+        self.script_methods.set(methods);
+    }
+
+    pub fn script_methods(&self) -> Option<ScriptMethods> {
+        self.script_methods.get()
     }
 
     /// Attaches the stand-in of a script instance's `notification` (see the field).
