@@ -25,7 +25,7 @@
 //! - **Hash** (`get_hash`): the compatibility hash of the method's `MethodInfo`, the one
 //!   `extension_api.json` publishes and GDExtension looks methods up with.
 
-use crate::object::{CallError, CallErrorKind, GodotClass, Object};
+use crate::object::{CallError, CallErrorKind, GodotClass, Object, cast_to};
 use crate::variant::{Variant, VariantType};
 use core::ffi::c_void;
 use core::sync::atomic::{AtomicI32, Ordering};
@@ -53,6 +53,10 @@ pub const METHOD_FLAG_CONST: u32 = 4;
 pub const METHOD_FLAG_VARARG: u32 = 16;
 /// `METHOD_FLAG_STATIC`.
 pub const METHOD_FLAG_STATIC: u32 = 32;
+/// `METHOD_FLAG_VIRTUAL`.
+pub const METHOD_FLAG_VIRTUAL: u32 = 8;
+/// `METHOD_FLAG_OBJECT_CORE`.
+pub const METHOD_FLAG_OBJECT_CORE: u32 = 64;
 /// `METHOD_FLAGS_DEFAULT`.
 pub const METHOD_FLAGS_DEFAULT: u32 = METHOD_FLAG_NORMAL;
 
@@ -434,11 +438,108 @@ impl RetType for ObjectID {
     }
 }
 
+/// `PROPERTY_USAGE_CLASS_IS_ENUM`.
+pub const PROPERTY_USAGE_CLASS_IS_ENUM: u32 = 1 << 16;
+
+/// `Error`, a global enum: INT with its class name (`GetTypeInfo` of `VARIANT_ENUM_CAST`).
+impl ArgType for gd_core::error::error_list::Error {
+    const VARIANT_TYPE: VariantType = VariantType::Int;
+    const METADATA: u32 = METADATA_NONE;
+    fn class_info() -> PropertyInfo {
+        PropertyInfo {
+            class_name: String::from("Error"),
+            ..PropertyInfo::new(
+                VariantType::Int,
+                PROPERTY_HINT_NONE,
+                PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_CLASS_IS_ENUM,
+            )
+        }
+    }
+    /// (C++ casts any integer to the enum; a Rust enum holds only its values: the real port
+    /// passes enum arguments as integers. The pilot only returns `Error`.)
+    fn cast(v: &Variant) -> Self {
+        gd_core::error::error_list::Error::from_i32(v.to_i64() as i32).expect("an Error value")
+    }
+    unsafe fn ptr_convert(p: *const c_void) -> Self {
+        // SAFETY: an `int64_t` (the contract).
+        gd_core::error::error_list::Error::from_i32(unsafe { *(p as *const i64) } as i32)
+            .expect("an Error value")
+    }
+}
+
+impl RetType for gd_core::error::error_list::Error {
+    fn into_variant(self) -> Variant {
+        Variant::from_i64(self as i64)
+    }
+    unsafe fn ptr_encode(self, r: *mut c_void) {
+        // SAFETY: an `int64_t` (the contract).
+        unsafe { *(r as *mut i64) = self as i64 };
+    }
+}
+
+/// An object argument (C++ `T *`): null, or an object of class `T`.
+pub struct ObjPtr<T: GodotClass>(pub *mut T);
+
+/// `T *`: OBJECT with the class name (`PropertyInfo(StringName(T::get_class_static()))`);
+/// `VariantCaster<T *>`: `Object::cast_to<T>` (null for another class);
+/// `VariantObjectClassChecker<T *>`: an object of another class is an invalid argument (null
+/// is not); `PtrToArg<T *>`: a pointer to the pointer (none: null).
+///
+/// A freed object: C++ reads it through the dangling pointer (undefined behaviour); here it is
+/// found through ObjectDB, so it is an object of no class: null, and an invalid argument.
+impl<T: GodotClass> ArgType for ObjPtr<T> {
+    const VARIANT_TYPE: VariantType = VariantType::Object;
+    const METADATA: u32 = METADATA_NONE;
+    fn class_info() -> PropertyInfo {
+        PropertyInfo {
+            class_name: String::from(T::CLASS.name),
+            ..PropertyInfo::new(
+                VariantType::Object,
+                PROPERTY_HINT_NONE,
+                PROPERTY_USAGE_DEFAULT,
+            )
+        }
+    }
+    fn cast(v: &Variant) -> Self {
+        let o = v.get_validated_object();
+        // SAFETY: null, or a live object (ObjectDB knows it).
+        ObjPtr(unsafe { cast_to::<T>(o) })
+    }
+    fn check_class(v: &Variant) -> bool {
+        // `Object *obj = p_variant; return Object::cast_to<T>(p_variant) || !obj;`
+        let has_object = v.get_type() == VariantType::Object && !v.debug_obj().obj.is_null();
+        !Self::cast(v).0.is_null() || !has_object
+    }
+    unsafe fn ptr_convert(p: *const c_void) -> Self {
+        if p.is_null() {
+            ObjPtr(core::ptr::null_mut())
+        } else {
+            // SAFETY: a pointer to the object pointer (the contract).
+            ObjPtr(unsafe { *(p as *const *mut T) })
+        }
+    }
+}
+
+impl<T: GodotClass> RetType for ObjPtr<T> {
+    /// `VariantInternal::make(T *)`: `Variant(const Object *)`.
+    fn into_variant(self) -> Variant {
+        // SAFETY: null or a live object returned by the method.
+        unsafe { Variant::from_object(self.0 as *const Object) }
+    }
+    unsafe fn ptr_encode(self, r: *mut c_void) {
+        // SAFETY: room for an object pointer (the contract).
+        unsafe { *(r as *mut *mut T) = self.0 };
+    }
+}
+
 /// The generic call of a typed method: the object, the arguments given, the default
 /// arguments, the error.
 type CallFn = dyn Fn(*mut Object, &[&Variant], &[Variant], &mut CallError) -> Variant;
 /// The `ptrcall` of a typed method: the object, the argument pointers, the return pointer.
 type PtrcallFn = dyn Fn(*mut Object, *const *const c_void, *mut c_void);
+/// The `validated_call` of a typed method: the object, the arguments (already of the right
+/// types), the return value.
+type ValidatedFn = dyn Fn(*mut Object, &[&Variant], &mut Variant);
 
 /// `class MethodBind`, with what `MethodBindT<P...>` and its variants add.
 pub struct MethodBind {
@@ -452,6 +553,8 @@ pub struct MethodBind {
     is_static: bool,
     is_const: bool,
     returns: bool,
+    /// A variadic method (`MethodBindVarArgT` / `TR`).
+    is_vararg: bool,
     /// `argument_types`: the return type, then each argument's.
     argument_types: Vec<u32>,
     /// `_gen_argument_type_info(-1 .. n)`.
@@ -462,6 +565,7 @@ pub struct MethodBind {
     arg_names: Vec<String>,
     call_fn: Box<CallFn>,
     ptrcall_fn: Box<PtrcallFn>,
+    validated_fn: Box<ValidatedFn>,
 }
 
 /// `MethodBind::MethodBind()`: `static int last_id = 0; method_id = last_id++;`.
@@ -521,7 +625,7 @@ fn cast_and_validate<A: ArgType>(args: &[&Variant], idx: usize, r_error: &mut Ca
 }
 
 macro_rules! method_binds {
-    ($n:expr, $no_ret:ident, $ret:ident;
+    ($n:expr, $no_ret:ident, $ret:ident, $static_ret:ident;
      [$($v:ident: $A:ident = $i:expr),*];
      [$($rv:ident: $rA:ident = $ri:expr),*]) => {
         impl MethodBind {
@@ -562,6 +666,12 @@ macro_rules! method_binds {
                     $(let $v = unsafe { <$A>::ptr_convert(*args.add($i)) };)*
                     method(this, $($v),*);
                 };
+                let validated = move |object: *mut Object, args: &[&Variant], _ret: &mut Variant| {
+                    // SAFETY: the contract of `MethodBind::validated_call`.
+                    let this = unsafe { &*(object as *const T) };
+                    $(let $v = <$A>::cast(args[$i]);)*
+                    method(this, $($v),*);
+                };
                 MethodBind::new(
                     T::CLASS.name,
                     $n,
@@ -572,6 +682,7 @@ macro_rules! method_binds {
                     vec![METADATA_NONE, $($A::METADATA),*],
                     Box::new(call),
                     Box::new(ptrcall),
+                    Box::new(validated),
                 )
             }
 
@@ -611,6 +722,12 @@ macro_rules! method_binds {
                     // SAFETY: `ret` points to the encoded return type (the same contract).
                     unsafe { method(this, $($v),*).ptr_encode(ret) };
                 };
+                let validated = move |object: *mut Object, args: &[&Variant], ret: &mut Variant| {
+                    // SAFETY: the contract of `MethodBind::validated_call`.
+                    let this = unsafe { &*(object as *const T) };
+                    $(let $v = <$A>::cast(args[$i]);)*
+                    *ret = method(this, $($v),*).into_variant();
+                };
                 let mut mb = MethodBind::new(
                     T::CLASS.name,
                     $n,
@@ -621,20 +738,128 @@ macro_rules! method_binds {
                     vec![R::METADATA, $($A::METADATA),*],
                     Box::new(call),
                     Box::new(ptrcall),
+                    Box::new(validated),
                 );
                 mb.returns = true;
+                mb
+            }
+
+            /// `create_static_method_bind` of a function that returns a value
+            /// (`MethodBindTRS`): no object (the one given is ignored), the `STATIC` flag.
+            #[allow(unused_variables)]
+            pub fn $static_ret<T: GodotClass + 'static, R: RetType + 'static, $($A: ArgType + 'static),*>(
+                function: fn($($A),*) -> R,
+            ) -> MethodBind {
+                let call = move |_object: *mut Object,
+                                 args: &[&Variant],
+                                 defaults: &[Variant],
+                                 r_error: &mut CallError|
+                      -> Variant {
+                    let Some(a) = fill_arguments::<{ $n }>(args, defaults, r_error) else {
+                        return Variant::new();
+                    };
+                    r_error.error = CallErrorKind::CallOk;
+                    if DEBUG {
+                        $(let $rv = cast_and_validate::<$rA>(&a, $ri, r_error);)*
+                        function($($v),*).into_variant()
+                    } else {
+                        $(let $v = <$A>::cast(a[$i]);)*
+                        function($($v),*).into_variant()
+                    }
+                };
+                let ptrcall = move |_object: *mut Object,
+                                    args: *const *const c_void,
+                                    ret: *mut c_void| {
+                    // SAFETY: argument `i` points to its encoded value (the contract).
+                    $(let $v = unsafe { <$A>::ptr_convert(*args.add($i)) };)*
+                    // SAFETY: `ret` points to the encoded return type (the contract).
+                    unsafe { function($($v),*).ptr_encode(ret) };
+                };
+                let validated = move |_object: *mut Object, args: &[&Variant], ret: &mut Variant| {
+                    $(let $v = <$A>::cast(args[$i]);)*
+                    *ret = function($($v),*).into_variant();
+                };
+                let mut mb = MethodBind::new(
+                    T::CLASS.name,
+                    $n,
+                    true,
+                    false,
+                    vec![R::VARIANT_TYPE as u32, $($A::VARIANT_TYPE as u32),*],
+                    vec![R::class_info(), $($A::class_info()),*],
+                    vec![R::METADATA, $($A::METADATA),*],
+                    Box::new(call),
+                    Box::new(ptrcall),
+                    Box::new(validated),
+                );
+                mb.returns = true;
+                mb.is_static = true;
                 mb
             }
         }
     };
 }
 
-method_binds!(0, bind0, bind0_r; []; []);
-method_binds!(1, bind1, bind1_r; [a0: A0 = 0]; [a0: A0 = 0]);
-method_binds!(2, bind2, bind2_r; [a0: A0 = 0, a1: A1 = 1]; [a1: A1 = 1, a0: A0 = 0]);
-method_binds!(3, bind3, bind3_r;
+method_binds!(0, bind0, bind0_r, bind_static0_r; []; []);
+method_binds!(1, bind1, bind1_r, bind_static1_r; [a0: A0 = 0]; [a0: A0 = 0]);
+method_binds!(2, bind2, bind2_r, bind_static2_r;
+    [a0: A0 = 0, a1: A1 = 1];
+    [a1: A1 = 1, a0: A0 = 0]);
+method_binds!(3, bind3, bind3_r, bind_static3_r;
     [a0: A0 = 0, a1: A1 = 1, a2: A2 = 2];
     [a2: A2 = 2, a1: A1 = 1, a0: A0 = 0]);
+
+impl MethodBind {
+    /// `create_vararg_method_bind` (method_bind.h, `MethodBindVarArgT` / `TR`): the method
+    /// takes the arguments as they come (no count, no conversion); its arguments are those of
+    /// `info`; its return value is `ret` (None for a method that returns nothing; C++ takes it
+    /// from `GetTypeInfo<R>`). `ptrcall` and `validated_call` are refused.
+    pub fn vararg<T: GodotClass + 'static>(
+        method: fn(&T, &[&Variant], &mut CallError) -> Variant,
+        info: &MethodInfo,
+        ret: Option<PropertyInfo>,
+    ) -> MethodBind {
+        let call = move |object: *mut Object,
+                         args: &[&Variant],
+                         _defaults: &[Variant],
+                         r_error: &mut CallError|
+              -> Variant {
+            // SAFETY: the contract of `MethodBind::call` (an object of class `T`).
+            let this = unsafe { &*(object as *const T) };
+            method(this, args, r_error)
+        };
+        let returns = ret.is_some();
+        let return_info = ret.unwrap_or_default();
+        let mut argument_types = vec![return_info.type_];
+        argument_types.extend(info.arguments.iter().map(|a| a.type_));
+        let mut type_infos = vec![return_info];
+        type_infos.extend(info.arguments.iter().cloned());
+        let metas = vec![METADATA_NONE; info.arguments.len() + 1];
+        let mut mb = MethodBind::new(
+            T::CLASS.name,
+            info.arguments.len() as i32,
+            returns,
+            false,
+            argument_types,
+            type_infos,
+            metas,
+            Box::new(call),
+            Box::new(|_, _, _| {
+                gd_core::err_fail_msg!("ptrcall can't be used with vararg methods. This is a bug.");
+            }),
+            Box::new(|_, _, _| {
+                gd_core::err_fail_msg!(
+                    "Validated call can't be used with vararg methods. This is a bug."
+                );
+            }),
+        );
+        if DEBUG {
+            let names: Vec<String> = info.arguments.iter().map(|a| a.name.clone()).collect();
+            mb.set_argument_names(&names);
+        }
+        mb.is_vararg = true;
+        mb
+    }
+}
 
 impl MethodBind {
     #[allow(clippy::too_many_arguments)]
@@ -648,6 +873,7 @@ impl MethodBind {
         metas: Vec<u32>,
         call_fn: Box<CallFn>,
         ptrcall_fn: Box<PtrcallFn>,
+        validated_fn: Box<ValidatedFn>,
     ) -> Self {
         MethodBind {
             method_id: LAST_ID.fetch_add(1, Ordering::Relaxed),
@@ -660,12 +886,14 @@ impl MethodBind {
             is_static: false,
             is_const,
             returns,
+            is_vararg: false,
             argument_types,
             type_infos,
             metas,
             arg_names: Vec::new(),
             call_fn,
             ptrcall_fn,
+            validated_fn,
         }
     }
 
@@ -790,7 +1018,7 @@ impl MethodBind {
     }
 
     pub fn is_vararg(&self) -> bool {
-        false
+        self.is_vararg
     }
 
     /// `set_argument_names(p_names)` (DEBUG_ENABLED; set by ClassDB).
@@ -849,6 +1077,17 @@ impl MethodBind {
         ret: *mut c_void,
     ) {
         (self.ptrcall_fn)(object, args, ret)
+    }
+
+    /// `validated_call(p_object, p_args, r_ret)`: the caller (the script VM) checked the
+    /// count and the types. (C++ reads each argument's value in place; here each argument
+    /// is converted, which gives the same value for the right type and never reads a wrong
+    /// one.)
+    ///
+    /// # Safety
+    /// As [`MethodBind::call`]; one argument per parameter.
+    pub unsafe fn validated_call(&self, object: *mut Object, args: &[&Variant], ret: &mut Variant) {
+        (self.validated_fn)(object, args, ret)
     }
 }
 

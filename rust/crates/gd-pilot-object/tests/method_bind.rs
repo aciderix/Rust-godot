@@ -193,14 +193,18 @@ fn bound_methods_give_the_cpp_method_infos() {
             assert_eq!(mi.flags, as_int(&r[1]) as u32);
             let hash = as_int(&r[2]) as u32;
             assert_eq!(mi.get_compatibility_hash(), hash);
-            assert_eq!(db.get_method(class, &mi.name).unwrap().get_hash(), hash);
+            // A virtual method has only its MethodInfo; a bound one has its MethodBind too.
+            if let Some(mb) = db.get_method(class, &mi.name) {
+                assert_eq!(mb.get_hash(), hash);
+            }
             assert!(mi.return_val == prop(&r[3]));
             let args: Vec<PropertyInfo> = as_list(&r[4]).iter().map(prop).collect();
             assert_eq!(mi.arguments.len(), args.len());
             for (a, b) in mi.arguments.iter().zip(&args) {
                 let mut b = b.clone();
-                if !cfg!(feature = "debug-features") {
-                    // Without DEBUG_ENABLED, ClassDB keeps no argument names.
+                if !cfg!(feature = "debug-features") && mi.flags & 16 == 0 {
+                    // Without DEBUG_ENABLED, ClassDB keeps no argument names (a variadic
+                    // method keeps those of its MethodInfo).
                     b.name = GString::new();
                 }
                 assert!(*a == b);
@@ -214,7 +218,16 @@ fn bound_methods_give_the_cpp_method_infos() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 9);
+    // 9 methods, `emit_signal` and `call` (variadic), and with DEBUG_ENABLED the virtual
+    // methods `free`, `_init`, `_to_string`, `_notification`, `_set`.
+    assert_eq!(
+        checked,
+        if cfg!(feature = "debug-features") {
+            16
+        } else {
+            11
+        }
+    );
 }
 
 // --- generic calls ------------------------------------------------------------------------------
@@ -299,7 +312,8 @@ fn cpp_errors_by_case() -> Vec<Vec<(String, String)>> {
 fn callv_matches_cpp() {
     let _serial = serial();
     install();
-    let db = db_with_logger();
+    // Installed: the variadic `call` and `emit_signal` reach it without a parameter.
+    let db = gd_pilot_object::class_db::install(db_with_logger());
     // As in the oracle: an Object whose script records its notifications.
     // SAFETY: a live object of memnew_object.
     let gd = unsafe { Gd::from_ptr(memnew_object::<Object>()) };
@@ -322,7 +336,7 @@ fn callv_matches_cpp() {
         let ret = {
             let o = gd.get().unwrap();
             // SAFETY: a live object, borrowed, through its full pointer.
-            unsafe { callv(&db, o.as_ptr(), &method, &args) }
+            unsafe { callv(db, o.as_ptr(), &method, &args) }
         };
         assert_eq!(take_errors(), errors[k], "case {k}: errors");
         assert!(same_variant(&ret, &r[2]), "case {k}: returned");
@@ -659,4 +673,215 @@ fn ptrcall_encodings_match_cpp() {
     }
 
     o.check("encodings", 0);
+}
+
+// --- object arguments, static methods, validated_call, variadic methods, virtual methods -----
+
+/// An object argument (`T *`): an object of the class passes; another class, or a freed
+/// object, is an invalid argument and the method receives null; NIL passes as null. Through
+/// `ptrcall`, a pointer to the pointer (none: null).
+#[cfg(feature = "debug-features")]
+#[test]
+fn object_arguments() {
+    use gd_pilot_object::method_bind::ObjPtr;
+    let _serial = serial();
+    install();
+    let mut db = db_with_logger();
+    db.bind_method(
+        d_method("accept", &["logger"]),
+        MethodBind::bind1_r(|_: &Logger, l: ObjPtr<Logger>| !l.0.is_null(), true),
+        &[],
+    );
+    // SAFETY: live objects of memnew_object.
+    let (target, other_logger, plain) = unsafe {
+        (
+            Gd::from_ptr(memnew_object::<Logger>()),
+            Gd::from_ptr(memnew_object::<Logger>()),
+            Gd::from_ptr(memnew_object::<Object>()),
+        )
+    };
+    let mb = db.get_method("Logger", &GString::from("accept")).unwrap();
+    let info = mb.get_argument_info(0);
+    assert_eq!(info.class_name, GString::from("Logger"));
+    assert_eq!(info.type_, VariantType::Object as u32);
+    let call = |arg: &Variant| {
+        let mut ce = gd_pilot_object::object::CallError::default();
+        let t = target.get().unwrap();
+        // SAFETY: a live object of the method's class, borrowed.
+        let r = unsafe { mb.call(t.base.as_ptr(), &[arg], &mut ce) };
+        (r.booleanize(), ce.error, ce.argument, ce.expected)
+    };
+    use gd_pilot_object::object::CallErrorKind as E;
+    // SAFETY: live objects of memnew_object.
+    let logger_v = unsafe { Variant::from_object(other_logger.as_ptr() as *const Object) };
+    // SAFETY: the same.
+    let plain_v = unsafe { Variant::from_object(plain.as_ptr()) };
+    assert_eq!(call(&logger_v), (true, E::CallOk, 0, 0));
+    assert_eq!(call(&plain_v), (false, E::InvalidArgument, 0, 24));
+    assert_eq!(call(&Variant::new()), (false, E::CallOk, 0, 0));
+    free(other_logger);
+    assert_eq!(call(&logger_v), (false, E::InvalidArgument, 0, 24));
+
+    // ptrcall: a pointer to the object pointer; no pointer at all is null.
+    let t = target.get().unwrap();
+    let p: *mut Logger = target.as_ptr();
+    let mut ok: u8 = 0;
+    ptrcall(
+        mb,
+        t.base.as_ptr(),
+        &[&p as *const *mut Logger as *const c_void],
+        &mut ok as *mut u8 as *mut c_void,
+    );
+    assert_eq!(ok, 1);
+    ptrcall(
+        mb,
+        t.base.as_ptr(),
+        &[ptr::null()],
+        &mut ok as *mut u8 as *mut c_void,
+    );
+    assert_eq!(ok, 0);
+    drop(t);
+    free(target);
+    // SAFETY: a live object of memnew_object, borrowed by no one.
+    unsafe { gd_pilot_object::object::memdelete_object(plain.as_ptr()) };
+}
+
+/// A static method (`MethodBindTRS`): the `STATIC` flag, no object needed; the same hash as
+/// the same signature not static (only `const` and `vararg` are hashed).
+#[test]
+fn static_methods() {
+    let mut db = db_with_logger();
+    db.bind_method(
+        d_method("twice", &["x"]),
+        MethodBind::bind_static1_r::<Logger, i64, i64>(|x| x * 2),
+        &[],
+    );
+    let mb = db.get_method("Logger", &GString::from("twice")).unwrap();
+    assert!(mb.is_static());
+    assert_eq!(mb.get_hint_flags(), 1 | 32);
+    let mut ce = gd_pilot_object::object::CallError::default();
+    // SAFETY: a static method reads no object.
+    let r = unsafe { mb.call(ptr::null_mut(), &[&Variant::from_i64(21)], &mut ce) };
+    assert_eq!(r.to_i64(), 42);
+    let x: i64 = 4;
+    let mut out: i64 = 0;
+    // SAFETY: the same, through ptrcall.
+    unsafe {
+        mb.ptrcall(
+            ptr::null_mut(),
+            [&x as *const i64 as *const c_void].as_ptr(),
+            &mut out as *mut i64 as *mut c_void,
+        )
+    };
+    assert_eq!(out, 8);
+    let plain = MethodBind::bind1_r(|_: &Logger, x: i64| x * 2, false);
+    let mut plain = plain;
+    plain.set_argument_names(&[GString::from("x")]);
+    assert_eq!(mb.get_hash(), plain.get_hash());
+}
+
+/// `validated_call`: the arguments are already of the right types; the result is written in
+/// place. A variadic method refuses it, and `ptrcall`, with the C++ message.
+#[test]
+fn validated_call_and_variadic_refusals() {
+    let _serial = serial();
+    install();
+    let db = gd_pilot_object::class_db::install(db_with_logger());
+    // SAFETY: a live object of memnew_object.
+    let gd = unsafe { Gd::from_ptr(memnew_object::<Logger>()) };
+    let o = gd.get().unwrap();
+    o.base.set_script_notification(Some(logger_script));
+    RECEIVED.with_borrow_mut(Vec::clear);
+    let notification = db
+        .get_method("Object", &GString::from("notification"))
+        .unwrap();
+    let mut ret = Variant::new();
+    // SAFETY: a live object of the method's class, borrowed; one argument per parameter.
+    unsafe {
+        notification.validated_call(
+            o.base.as_ptr(),
+            &[&Variant::from_i64(77), &Variant::from_bool(false)],
+            &mut ret,
+        )
+    };
+    assert_eq!(RECEIVED.with_borrow(Vec::clone), [77]);
+    let id = db
+        .get_method("Object", &GString::from("get_instance_id"))
+        .unwrap();
+    // SAFETY: the same.
+    unsafe { id.validated_call(o.base.as_ptr(), &[], &mut ret) };
+    assert_eq!(ret.to_i64(), i64::from(o.base.get_instance_id()));
+
+    let call = db.get_method("Object", &GString::from("call")).unwrap();
+    assert!(call.is_vararg());
+    let _ = take_errors();
+    // SAFETY: refused before any argument is read.
+    unsafe {
+        call.ptrcall(o.base.as_ptr(), ptr::null(), ptr::null_mut());
+        call.validated_call(o.base.as_ptr(), &[], &mut ret);
+    }
+    assert_eq!(
+        take_errors(),
+        [
+            (
+                "ERROR".to_string(),
+                "ptrcall can't be used with vararg methods. This is a bug.".to_string()
+            ),
+            (
+                "ERROR".to_string(),
+                "Validated call can't be used with vararg methods. This is a bug.".to_string()
+            ),
+        ]
+    );
+    drop(o);
+    free(gd);
+}
+
+/// A virtual method (`GDVIRTUAL*_CALL`): called on the script when the script has it, else
+/// not called (false), here without extension.
+#[test]
+fn virtual_methods_go_to_the_script() {
+    let _serial = serial();
+    install();
+    fn script(
+        _o: &Object,
+        m: &GString,
+        args: &[&Variant],
+        ce: &mut gd_pilot_object::object::CallError,
+    ) -> Variant {
+        if *m == GString::from("_to_string") && args.is_empty() {
+            ce.error = gd_pilot_object::object::CallErrorKind::CallOk;
+            return Variant::from_string(&GString::from("<from the script>"));
+        }
+        ce.error = gd_pilot_object::object::CallErrorKind::InvalidMethod;
+        Variant::new()
+    }
+    // SAFETY: a live object of memnew_object.
+    let gd = unsafe { Gd::from_ptr(memnew_object::<Object>()) };
+    let o = gd.get().unwrap();
+    let mut ret = Variant::new();
+    let name = GString::from("_to_string");
+    assert!(!gd_pilot_object::class_db::call_virtual(
+        &o,
+        &name,
+        &[],
+        &mut ret
+    ));
+    o.set_script_methods(Some((&["_to_string"], script)));
+    assert!(gd_pilot_object::class_db::call_virtual(
+        &o,
+        &name,
+        &[],
+        &mut ret
+    ));
+    assert_eq!(ret.stringify(), GString::from("<from the script>"));
+    assert!(!gd_pilot_object::class_db::call_virtual(
+        &o,
+        &GString::from("_init"),
+        &[],
+        &mut ret
+    ));
+    drop(o);
+    // SAFETY: a live object of memnew_object, borrowed by no one.
+    unsafe { gd_pilot_object::object::memdelete_object(gd.as_ptr()) };
 }

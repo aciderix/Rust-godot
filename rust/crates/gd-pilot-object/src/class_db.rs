@@ -9,12 +9,13 @@
 //! behind a read/write lock); a test builds its own, and [`install`]s it when engine code
 //! must reach it without a parameter (a setter that emits a signal).
 
-use crate::method_bind::{METHOD_FLAGS_DEFAULT, MethodBind, MethodInfo, PropertyInfo};
+use crate::method_bind::{ArgType, METHOD_FLAGS_DEFAULT, MethodBind, MethodInfo, PropertyInfo};
 use crate::object::{
     CallError, CallErrorKind, ClassInfo, OBJECT_CLASS, Object, ObjectDebugLock, callp_free,
 };
 use crate::ref_counted::{REF_COUNTED_CLASS, RefCounted};
 use crate::variant::Variant;
+use crate::variant::VariantType;
 use std::collections::HashMap;
 
 use gd_core::error::error_list::Error;
@@ -76,6 +77,8 @@ pub fn d_method(name: &str, args: &[&str]) -> MethodDefinition {
 struct ClassData {
     info: &'static ClassInfo,
     signals: Vec<MethodInfo>,
+    /// `virtual_methods` (DEBUG_ENABLED).
+    virtual_methods: Vec<MethodInfo>,
     properties: Vec<PropertyData>,
     /// `ordered_self_properties`: the properties and groups, in the order they were added.
     ordered: Vec<PropertyInfo>,
@@ -110,6 +113,7 @@ impl ClassDb {
             ClassData {
                 info,
                 signals: Vec::new(),
+                virtual_methods: Vec::new(),
                 properties: Vec::new(),
                 ordered: Vec::new(),
                 methods: Vec::new(),
@@ -386,8 +390,9 @@ impl ClassDb {
         self.bind_methodfi(METHOD_FLAGS_DEFAULT, bind, method_name, defs)
     }
 
-    /// `get_method_list(p_class, p_methods, p_no_inheritance)`: `info_from_bind` of each method
-    /// (class_db.cpp:905), the class's first, then its parents'.
+    /// `get_method_list(p_class, p_methods, p_no_inheritance)` (class_db.cpp:926):
+    /// `info_from_bind` of each method, the class's first, then its parents'; then, with
+    /// DEBUG_ENABLED, the virtual methods (`get_virtual_methods`).
     pub fn get_method_list(&self, class: &str, no_inheritance: bool) -> Vec<MethodInfo> {
         let mut out = Vec::new();
         let mut c = self.classes.get(class).map(|d| d.info);
@@ -400,7 +405,87 @@ impl ClassDb {
             }
             c = k.parent;
         }
+        if cfg!(feature = "debug-features") {
+            let mut c = self.classes.get(class).map(|d| d.info);
+            while let Some(k) = c {
+                out.extend(self.classes[k.name].virtual_methods.iter().cloned());
+                if no_inheritance {
+                    break;
+                }
+                c = k.parent;
+            }
+        }
         out
+    }
+
+    /// `bind_vararg_method(p_flags, p_name, p_method, p_info, p_default_args)` and
+    /// `_bind_vararg_method` (class_db.cpp:1585): the name, the default arguments, the flags.
+    pub fn bind_vararg_method(
+        &mut self,
+        flags: u32,
+        name: &str,
+        mut bind: MethodBind,
+        default_args: &[Variant],
+    ) -> Option<&MethodBind> {
+        bind.set_name(&String::from(name));
+        bind.set_default_arguments(default_args);
+        bind.set_hint_flags(flags);
+        let data = self.classes.get_mut(bind.get_instance_class())?;
+        data.methods.push(Box::new(bind));
+        data.methods.last().map(|m| &**m)
+    }
+
+    /// `add_virtual_method(p_class, p_method, p_virtual, p_arg_names, p_object_core)`
+    /// (class_db.cpp:1666): with DEBUG_ENABLED only, the method info with the `VIRTUAL` and
+    /// `OBJECT_CORE` flags, the arguments named (but for the object's core methods).
+    pub fn add_virtual_method(
+        &mut self,
+        class: &str,
+        method: MethodInfo,
+        is_virtual: bool,
+        arg_names: &[&str],
+        object_core: bool,
+    ) {
+        if !self.classes.contains_key(class) {
+            gd_core::err_fail_msg!(
+                (&(c"Request for nonexistent class '" + &String::from(class))) + c"'."
+            );
+        }
+        if !cfg!(feature = "debug-features") {
+            return;
+        }
+        let mut mi = method;
+        if is_virtual {
+            mi.flags |= crate::method_bind::METHOD_FLAG_VIRTUAL;
+        }
+        if object_core {
+            mi.flags |= crate::method_bind::METHOD_FLAG_OBJECT_CORE;
+        }
+        if !object_core {
+            if arg_names.len() != mi.arguments.len() {
+                gd_core::warn_print!(
+                    (&(&(&(c"Mismatch argument name count for virtual method: '"
+                        + &String::from(class))
+                        + c"::")
+                        + &mi.name))
+                        + c"'."
+                );
+            } else {
+                for (a, n) in mi.arguments.iter_mut().zip(arg_names) {
+                    a.name = String::from(*n);
+                }
+            }
+        }
+        let d = self.classes.get_mut(class).expect("checked above");
+        if d.virtual_methods.iter().any(|m| m.name == mi.name) {
+            // overloading not supported
+            gd_core::err_fail_msg!(
+                (&(&(&(c"Virtual method already bound '" + &String::from(class)) + c"::")
+                    + &mi.name))
+                    + c"'."
+            );
+        }
+        d.virtual_methods.push(mi);
     }
 }
 
@@ -721,11 +806,160 @@ pub fn bind_object_methods(db: &mut ClassDb) {
         MethodBind::bind0_r(|o: &Object| o.is_blocking_signals(), true),
         &[],
     );
+    {
+        let mi = MethodInfo {
+            name: String::from("emit_signal"),
+            arguments: vec![named(VariantType::StringName, "signal", 6)],
+            ..Default::default()
+        };
+        db.bind_vararg_method(
+            METHOD_FLAGS_DEFAULT,
+            "emit_signal",
+            MethodBind::vararg(
+                object_emit_signal,
+                &mi,
+                Some(<Error as ArgType>::class_info()),
+            ),
+            &[],
+        );
+    }
+    {
+        let mi = MethodInfo {
+            name: String::from("call"),
+            arguments: vec![named(VariantType::StringName, "method", 6)],
+            ..Default::default()
+        };
+        db.bind_vararg_method(
+            METHOD_FLAGS_DEFAULT,
+            "call",
+            MethodBind::vararg(
+                object_call_bind,
+                &mi,
+                Some(<Variant as ArgType>::class_info()),
+            ),
+            &[],
+        );
+    }
+    db.add_virtual_method(
+        "Object",
+        method_info("free", VariantType::Nil),
+        false,
+        &[],
+        false,
+    );
     db.add_signal("Object", crate::signals::signal_info("script_changed"));
     db.add_signal(
         "Object",
         crate::signals::signal_info("property_list_changed"),
     );
+
+    // BIND_OBJ_CORE_METHOD (object.cpp:1995): virtual, object core.
+    db.add_virtual_method(
+        "Object",
+        method_info("_init", VariantType::Nil),
+        true,
+        &[],
+        true,
+    );
+    db.add_virtual_method(
+        "Object",
+        method_info("_to_string", VariantType::String),
+        true,
+        &[],
+        true,
+    );
+    let mut mi = method_info("_notification", VariantType::Nil);
+    mi.arguments.push(named(VariantType::Int, "what", 6));
+    db.add_virtual_method("Object", mi, true, &[], true);
+    let mut mi = method_info("_set", VariantType::Bool);
+    mi.arguments
+        .push(named(VariantType::StringName, "property", 6));
+    mi.arguments.push(named(
+        VariantType::Nil,
+        "value",
+        6 | crate::method_bind::PROPERTY_USAGE_NIL_IS_VARIANT,
+    ));
+    db.add_virtual_method("Object", mi, true, &[], true);
+}
+
+/// `MethodInfo(p_ret, p_name)`.
+fn method_info(name: &str, ret: VariantType) -> MethodInfo {
+    MethodInfo {
+        name: String::from(name),
+        return_val: PropertyInfo::new(ret, 0, 6),
+        flags: METHOD_FLAGS_DEFAULT,
+        ..Default::default()
+    }
+}
+
+/// `PropertyInfo(p_type, p_name, PROPERTY_HINT_NONE, "", p_usage)`.
+fn named(t: VariantType, name: &str, usage: u32) -> PropertyInfo {
+    PropertyInfo {
+        name: String::from(name),
+        ..PropertyInfo::new(t, 0, usage)
+    }
+}
+
+/// `Object::_emit_signal(p_args, p_argcount, r_error)` (object.cpp:1228): the signal's name
+/// first, then its arguments.
+fn object_emit_signal(o: &Object, args: &[&Variant], r_error: &mut CallError) -> Variant {
+    let fail = || Variant::from_i64(Error::ErrInvalidParameter as i64);
+    if args.is_empty() {
+        r_error.error = CallErrorKind::TooFewArguments;
+        r_error.expected = 1;
+        gd_core::err_fail_v!(fail() => "Error::ERR_INVALID_PARAMETER");
+    }
+    if !matches!(
+        args[0].get_type(),
+        VariantType::String | VariantType::StringName
+    ) {
+        r_error.error = CallErrorKind::InvalidArgument;
+        r_error.argument = 0;
+        r_error.expected = VariantType::StringName as i32;
+        gd_core::err_fail_v!(fail() => "Error::ERR_INVALID_PARAMETER");
+    }
+    r_error.error = CallErrorKind::CallOk;
+    let signal = args[0].to_string_name();
+    let err = crate::signals::emit_signalp(installed(), o, &signal, &args[1..]);
+    Variant::from_i64(err as i64)
+}
+
+/// `Object::_call_bind(p_args, p_argcount, r_error)` (object.cpp:696): the method's name
+/// first, then its arguments, through `callp`.
+fn object_call_bind(o: &Object, args: &[&Variant], r_error: &mut CallError) -> Variant {
+    if args.is_empty() {
+        r_error.error = CallErrorKind::TooFewArguments;
+        r_error.expected = 1;
+        return Variant::new();
+    }
+    if !matches!(
+        args[0].get_type(),
+        VariantType::String | VariantType::StringName
+    ) {
+        r_error.error = CallErrorKind::InvalidArgument;
+        r_error.argument = 0;
+        r_error.expected = VariantType::StringName as i32;
+        return Variant::new();
+    }
+    let method = args[0].to_string_name();
+    // SAFETY: `o` is borrowed by the caller of this method, through its full pointer.
+    unsafe { callp(installed(), o.as_ptr(), &method, &args[1..], r_error) }
+}
+
+/// `GDVIRTUAL*_CALL` (make_virtuals.py): the script instance's method, if the call succeeds
+/// (then true); else the extension's, found by the method's compatibility hash (no extension
+/// in this prototype); else false. (The `_REQUIRED` variants also print "Required virtual
+/// method %s::%s must be overridden before calling.")
+pub fn call_virtual(o: &Object, name: &String, args: &[&Variant], ret: &mut Variant) -> bool {
+    if let Some((_, script_callp)) = o.script_methods() {
+        let mut ce = CallError::default();
+        let r = script_callp(o, name, args, &mut ce);
+        if ce.error == CallErrorKind::CallOk {
+            *ret = r;
+            return true;
+        }
+    }
+    false
 }
 
 /// `RefCounted::_bind_methods()` (ref_counted.cpp).

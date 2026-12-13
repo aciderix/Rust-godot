@@ -3,7 +3,7 @@
 ##    GDExtension uses to find a method) of every method of Object and RefCounted, with the
 ##    Variant::hash of each default argument (`hash()`);
 ## 2. generic calls through Object.callv (MethodBind::call, call_with_variant_args_dv): too
-##    few, too many and invalid arguments. The engine errors are captured from stderr (each
+##    few, too many and invalid arguments; the variadic `call` and `emit_signal`. The engine errors are captured from stderr (each
 ##    case starts with a marker error); the value golden records what the method received and
 ##    returned. Mirrored by rust/crates/gd-pilot-object/tests/method_bind.rs.
 # oracle: capture-stderr
@@ -83,6 +83,12 @@ func _init() -> void:
 	call_case(rows, obj, "is_class", ["Object", 1])
 	# get_instance_id() -> int
 	call_case(rows, obj, "get_instance_id", [1])
+	# call(method, ...) and emit_signal(signal, ...): variadic (MethodBindVarArgTR)
+	call_case(rows, obj, "call", [])
+	call_case(rows, obj, "call", [5])
+	call_case(rows, obj, "call", ["notification", 1012])
+	call_case(rows, obj, "emit_signal", [])
+	call_case(rows, obj, "emit_signal", ["script_changed"])
 	Golden.write("callv", rows)
 
 	obj.free()
