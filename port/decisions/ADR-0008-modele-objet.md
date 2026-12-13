@@ -1,8 +1,7 @@
 # ADR-0008 — Modèle objet : Object, RefCounted, ObjectDB, Variant, ClassDB
 
-Statut : **Proposé — pilote terminé le 2026-12-13, soumis à l'utilisateur.** Il décide seul
-de l'accepter et choisit l'option des fils d'exécution (§ 11). Tant qu'elle n'est pas
-acceptée, les 12 unités du noyau objet restent retenues par `port/gates.toml` (ADR-0021).
+Statut : Accepté (2026-12-13, décision de l'utilisateur après le pilote ; fils d'exécution :
+option T2, § 11). La barrière d'ADR-0021 sur les 12 unités du noyau objet est ouverte.
 
 Détail des mesures, des tests et des résultats de chaque étape : `port/pilot/ADR-0008.md`.
 Prototype : `rust/crates/gd-pilot-object` (hors unités, compté nulle part).
@@ -150,9 +149,10 @@ Un accès vérifié par une poignée passerait ainsi de 8,5 ns à environ 23 ns.
 | **T1** | compteur simple ; les poignées restent sur un fil, un accès depuis un autre fil passe par un chemin `unsafe`, avec la même responsabilité qu'en C++ | aucun |
 | **T2** | compteur atomique ; la mémoire d'un objet survit à tout emprunt, quel que soit le fil (les membres restent sans verrou, comme en C++) | ~15 ns par accès par poignée |
 
-**Recommandation : T2.** Le surcoût ne touche que les accès par poignée : un appel de
-script coûte déjà bien davantage, et le code interne du moteur travaille par références
-empruntées.
+**Choix de l'utilisateur (2026-12-13) : T2**, comme recommandé. Le surcoût ne touche que
+les accès par poignée : un appel de script coûte déjà bien davantage, et le code interne du
+moteur travaille par références empruntées. Le compteur d'emprunts du portage est donc
+atomique (le prototype garde le compteur simple qu'il a mesuré).
 
 ### 12. Coûts mesurés (même machine, `-O2`)
 
@@ -215,7 +215,7 @@ Les mécanismes sont validés ; restent à porter, avec leurs propres preuves :
 - les instances de script et de GDExtension, les liaisons d'instance, les métadonnées ;
 - le vrai `StringName` (le prototype utilise un remplaçant fondé sur `String`).
 
-## Conséquences si elle est acceptée
+## Conséquences (ADR acceptée)
 1. La barrière d'ADR-0021 s'ouvre. Les 12 unités retenues se portent par la procédure
    `port-unit`, dans l'ordre de leurs dépendances (`object_id`, puis `object` et
    `ref_counted`, `class_db`, `method_bind`, puis `variant` et la suite), avec

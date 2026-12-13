@@ -21,7 +21,7 @@ observable, la portée du portage ou la référence C++ reste soumise à l'utili
 | 0005 | Nommage mécanique C++ → Rust | Accepté |
 | 0006 | Flottants, `real_t`, déterminisme | Accepté |
 | 0007 | Bibliothèques tierces, shaders, glue plateforme | Accepté |
-| 0008 | Modèle objet (Object, RefCounted, ObjectDB, Variant, ClassDB) | Proposé — pilote terminé (2026-12-13), soumis à l'utilisateur ; ses unités restent retenues (0021) jusqu'à l'acceptation |
+| 0008 | Modèle objet (Object, RefCounted, ObjectDB, Variant, ClassDB) | Accepté (2026-12-13, décision de l'utilisateur après le pilote ; option T2) |
 | 0009 | Écrire et exporter des jeux en Rust | Proposé |
 | 0010 | Compatibilité GDExtension (ABI C) et C# | Accepté |
 | 0011 | Build : Cargo remplace SCons | Accepté |

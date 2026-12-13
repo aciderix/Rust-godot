@@ -48,13 +48,7 @@
 
 `core/core_globals`, `core/error/error_list`, `core/input/input_enums`, `core/math/math_defs`, `core/math/math_funcs_binary`, `core/math/vector2`, `core/math/vector2i`, `core/object/object_id`, `core/os/condition_variable`, `core/os/mutex`, `core/os/process_id`, `core/os/rw_lock`, `core/os/safe_binary_mutex`, `core/os/semaphore`, `core/os/thread_safe`, `core/os/time_enums`, `core/string/alt_codes`, `core/string/char_range`, `core/string/char_utils`, `core/string/locales`, `core/string/ucaps`, `core/templates/bit_field`, `core/templates/hashfuncs`, `core/templates/iterable`, `core/templates/list`, `core/templates/pair`, `core/templates/pass_func`, `core/templates/rb_map`, `core/templates/rb_set`, `core/templates/rid`, `core/templates/safe_refcount`, `core/templates/self_list`, `core/templates/sort_array`, `core/templates/sort_list`, `core/templates/span`, `core/templates/tuple`, `core/typedefs`, `core/variant/variant_deep_duplicate`
 
-## Held back until a decision (`port/gates.toml`, ADR-0021)
-
-| ADR | gate | units | reason |
-|---|---|---|---|
-| ADR-0008 | closed | `core/object/object`, `core/object/class_db`, `core/object/method_bind`, `core/object/method_bind_common`, `core/variant/variant_internal`, `core/variant/variant_caster`, `core/variant/binder_common`, `core/variant/method_ptrcall`, `core/variant/type_info`, `core/variant/variant`, `core/object/ref_counted`, `core/variant/callable` | modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008 |
-
-## Ready to start now (496 units; first 25 by wave)
+## Ready to start now (498 units; first 25 by wave)
 
 | wave | unit | LOC | C++ test files |
 |---:|---|---:|---:|
@@ -63,6 +57,8 @@
 | 0 | `core/version` | 97 | 0 |
 | 0 | `core/object/editor_language` | 209 | 0 |
 | 0 | `core/extension/gdextension_interface_header_generator` | 329 | 0 |
+| 1 | `core/variant/variant_caster` | 179 | 0 |
+| 1 | `core/object/method_bind_common` | 463 | 0 |
 | 1 | `core/os/keyboard` | 797 | 0 |
 | 1 | `core/crypto/crypto_core` | 384 | 0 |
 | 1 | `core/variant/array` | 984 | 1 |
@@ -81,8 +77,6 @@
 | 1 | `core/math/triangulate` | 218 | 0 |
 | 1 | `core/io/compression` | 388 | 0 |
 | 1 | `core/io/ip_address` | 354 | 1 |
-| 1 | `core/math/vector3` | 639 | 1 |
-| 1 | `core/os/shared_object` | 43 | 0 |
 
 ## Progress by layer and wave
 

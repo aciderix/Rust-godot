@@ -8,25 +8,4 @@
 #
 # Champs : adr (« ADR-NNNN »), reason (une phrase), units (identifiants d'unités).
 
-[[gate]]
-adr = "ADR-0008"
-reason = "modèle objet : représentation du Variant (ABI GDExtension), ObjectDB, Ref<T>, ClassDB, MethodBind/ptrcall et objets polymorphes derrière un pointeur mince, à concevoir ensemble par le pilote ADR-0008"
-units = [
-    # Cycle d'interface de core (9 unités qui ne s'attendent pas entre elles dans `next`).
-    "core/object/object",
-    "core/object/class_db",
-    "core/object/method_bind",
-    "core/object/method_bind_common",
-    "core/variant/variant_internal",
-    "core/variant/variant_caster",
-    "core/variant/binder_common",
-    "core/variant/method_ptrcall",
-    "core/variant/type_info",
-    # Représentation du Variant : « à trancher par le pilote » (ADR-0008).
-    "core/variant/variant",
-    # RefCounted / Ref<T> : nommés par ADR-0008.
-    "core/object/ref_counted",
-    # Callable (16 octets d'ABI) contient un CallableCustom polymorphe derrière un
-    # pointeur mince : même question que pour Object.
-    "core/variant/callable",
-]
+# (ADR-0008 acceptée le 2026-12-13 : sa barrière est ouverte et son entrée retirée.)
