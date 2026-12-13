@@ -37,6 +37,24 @@ fn main() {
     bench("Rust call through &Object (no check)", N, || {
         black_box(black_box(o).get_instance_id());
     });
+    // The borrow count alone (step 5 left open whether it must be atomic, for threads): one
+    // increment and one decrement per borrow, as `GdRef` does.
+    let cell = std::cell::Cell::new(0u32);
+    bench("borrow count, Cell (not atomic)", N, || {
+        let c = black_box(&cell);
+        c.set(c.get() + 1);
+        c.set(c.get() - 1);
+    });
+    let atomic = std::sync::atomic::AtomicU32::new(0);
+    bench(
+        "borrow count, atomic (Relaxed + Release, as Arc)",
+        N,
+        || {
+            let a = black_box(&atomic);
+            a.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            a.fetch_sub(1, std::sync::atomic::Ordering::Release);
+        },
+    );
     // SAFETY: a live object of memnew_object, borrowed no more.
     unsafe { memdelete_object(p) };
 }

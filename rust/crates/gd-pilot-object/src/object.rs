@@ -117,11 +117,17 @@ pub struct Object {
     is_queued_for_deletion: Cell<bool>,
     /// `_lock_index` (DEBUG_ENABLED).
     lock_index: SafeRefCount,
+    /// The `notification` of the script instance (`script_instance->notification(what,
+    /// reversed)`): a stand-in until scripts come (a test observes what a script would).
+    script_notification: Cell<Option<ScriptNotification>>,
     /// The borrows by handles now alive ([`crate::handle::GdRef`]); not in C++.
     busy: Cell<u32>,
     /// Destroyed while borrowed: the last borrow releases the storage; not in C++.
     zombie: Cell<bool>,
 }
+
+/// `ScriptInstance::notification(p_notification, p_reversed)` of the stand-in script instance.
+pub type ScriptNotification = fn(&Object, i32, bool);
 
 /// The storages that wait for their last borrow (for the tests).
 static ZOMBIES: AtomicUsize = AtomicUsize::new(0);
@@ -178,6 +184,7 @@ impl Object {
                 predelete_ok: Cell::new(false),
                 is_queued_for_deletion: Cell::new(false),
                 lock_index: SafeRefCount::new(),
+                script_notification: Cell::new(None),
                 busy: Cell::new(0),
                 zombie: Cell::new(false),
             })
@@ -239,6 +246,34 @@ impl Object {
     /// `_emitting`: a signal of this object is calling a receiver.
     pub fn is_emitting(&self) -> bool {
         self.emitting.get()
+    }
+
+    /// Attaches the stand-in of a script instance's `notification` (see the field).
+    pub fn set_script_notification(&self, f: Option<ScriptNotification>) {
+        self.script_notification.set(f);
+    }
+
+    /// `set_block_signals(p_block)`.
+    pub fn set_block_signals(&self, block: bool) {
+        self.block_signals.set(block);
+    }
+
+    /// `is_blocking_signals()`.
+    pub fn is_blocking_signals(&self) -> bool {
+        self.block_signals.get()
+    }
+
+    /// `is_class(p_class)` (object.cpp:2187): `p_class` names the class of `get_gdtype()` or one
+    /// of its parents.
+    pub fn is_class(&self, class: &String) -> bool {
+        let mut c = Some(self.get_gdtype());
+        while let Some(k) = c {
+            if *class == String::from(k.name) {
+                return true;
+            }
+            c = k.parent;
+        }
+        false
     }
 
     /// `_lock_index.get()` (DEBUG_ENABLED): 1, plus the calls in progress that lock it.
@@ -334,9 +369,9 @@ impl Object {
         }
     }
 
-    /// `_notification_forward` (object.cpp): the classes from `Object` to the most derived
-    /// (each that defines `_notification`), then the GDExtension instance and the script
-    /// instance (none in this prototype).
+    /// `_notification_forward` (object.cpp:989): the classes from `Object` to the most derived
+    /// (each that defines `_notification`), then the GDExtension instance (none in this
+    /// prototype) and the script instance.
     fn _notification_forward(&self, what: i32) {
         let (chain, n) = self.chain();
         for k in &chain[..n] {
@@ -345,11 +380,17 @@ impl Object {
                 unsafe { f(self, what) };
             }
         }
+        if let Some(script) = self.script_notification.get() {
+            script(self, what, false);
+        }
     }
 
-    /// `_notification_backward` (object.cpp): the script instance and the GDExtension
+    /// `_notification_backward` (object.cpp:1009): the script instance and the GDExtension
     /// instance (none here), then the classes from the most derived to `Object`.
     fn _notification_backward(&self, what: i32) {
+        if let Some(script) = self.script_notification.get() {
+            script(self, what, true);
+        }
         let (chain, n) = self.chain();
         for k in chain[..n].iter().rev() {
             if let Some(f) = k.notification {
@@ -499,20 +540,38 @@ impl Drop for ObjectDebugLock {
     }
 }
 
-/// `Callable::CallError::Error` (the values this step uses).
+/// `Callable::CallError::Error` (callable.h:57).
+#[repr(i32)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CallErrorKind {
-    CallOk,
-    InvalidMethod,
-    TooManyArguments,
+    CallOk = 0,
+    InvalidMethod = 1,
+    /// `expected` is a variant type.
+    InvalidArgument = 2,
+    /// `expected` is a number of arguments.
+    TooManyArguments = 3,
+    /// `expected` is a number of arguments.
+    TooFewArguments = 4,
+    InstanceIsNull = 5,
+    MethodNotConst = 6,
 }
 
-/// `Callable::CallError` (the members this step uses).
+/// `Callable::CallError` (callable.h:56).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CallError {
     pub error: CallErrorKind,
     pub argument: i32,
     pub expected: i32,
+}
+
+impl Default for CallError {
+    fn default() -> Self {
+        CallError {
+            error: CallErrorKind::CallOk,
+            argument: 0,
+            expected: 0,
+        }
+    }
 }
 
 /// The `free` method of `Object::callp` (object.cpp:855): in debug, no argument, not a

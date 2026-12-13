@@ -212,7 +212,8 @@ fn put_variant(o: &mut Out, v: &Variant, pool: &Pool) {
         VariantType::Bool => o.put(v.debug_bool()),
         VariantType::Int => o.put(v.debug_int()),
         VariantType::Float => o.put(v.debug_float()),
-        VariantType::String => {
+        // (The step-4 oracle makes no StringName; the stand-in is put as a String.)
+        VariantType::String | VariantType::StringName => {
             let s = v.debug_string();
             o.put(s.size() as i64);
             for &c in s.get_data_slice().iter().take(s.size().max(0) as usize) {

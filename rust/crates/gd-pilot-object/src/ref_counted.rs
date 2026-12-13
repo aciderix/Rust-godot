@@ -13,15 +13,15 @@
 //! - What the C++ notifies in `reference()` / `unreference()` (the script instance, the
 //!   GDExtension instance, the instance bindings) belongs to later steps of the pilot; with
 //!   none of them, the C++ only counts, which is what this prototype does.
-//! - C++ deletes through `RefCounted *` (a virtual destructor). The prototype deletes the
-//!   static type `T`; deleting through a base pointer needs the object's own class table,
-//!   designed with `Object` (step 3b).
+//! - C++ deletes through `RefCounted *` (a virtual destructor). `Ref<T>` asks the class how
+//!   its last reference deletes it ([`RefCountedClass::memdelete`]): `memdelete_object`, through
+//!   the class table, for the `RefCounted` class built on `Object` (step 6), gd-core's
+//!   `memdelete` for the buffers of step 3.
 
-use crate::object::{ClassInfo, GodotClass, OBJECT_CLASS, Object};
+use crate::object::{ClassInfo, GodotClass, OBJECT_CLASS, Object, memdelete_object};
 use crate::object_db::{ANCESTRAL_CLASS_REF_COUNTED, PilotObject};
 use core::ptr;
 use gd_core::object::object_id::ObjectID;
-use gd_core::os::memory::{memdelete, memnew_result};
 use gd_core::templates::safe_refcount::{SafeNumeric, SafeRefCount};
 
 /// The counters of `RefCounted` (`refcount`, `refcount_init`, `dereference_count`) and the
@@ -271,10 +271,31 @@ impl RefCounted {
     }
 }
 
-/// A class derived from `RefCounted` (C++: `std::is_base_of_v<RefCounted, T>`): its
-/// `RefCounted` part, which `Ref<T>` reaches with `reinterpret_cast<RefCounted *>`.
-pub trait RefCountedClass: memnew_result {
-    fn ref_counted(&self) -> &PilotRefCounted;
+/// A class derived from `RefCounted` (C++: `std::is_base_of_v<RefCounted, T>`): the counters
+/// of its `RefCounted` part, which `Ref<T>` reaches with `reinterpret_cast<RefCounted *>`, and
+/// how its last reference deletes it.
+pub trait RefCountedClass: Sized {
+    fn counters(&self) -> &RefCountCounters;
+
+    /// `memdelete(p_object)` of an object whose last reference was released (its
+    /// `predelete_handler` may still keep it).
+    ///
+    /// # Safety
+    /// `this` is a live object of the allocator the class uses (`memnew_object`, or gd-core's
+    /// `memnew!` for the buffers of step 3), reached through its full pointer.
+    unsafe fn memdelete(this: *mut Self);
+}
+
+/// The `RefCounted` class built on `Object`: deleted through its class table.
+impl RefCountedClass for RefCounted {
+    fn counters(&self) -> &RefCountCounters {
+        &self.counters
+    }
+
+    unsafe fn memdelete(this: *mut Self) {
+        // SAFETY: the contract (an object of `memnew_object`, through its full pointer).
+        unsafe { memdelete_object(this as *mut Object) };
+    }
 }
 
 /// `template <typename T> class Ref`: a counted pointer to a `RefCounted` object.
@@ -316,7 +337,7 @@ impl<T: RefCountedClass> Ref<T> {
         if !self.reference.is_null() {
             // SAFETY: a live object (the contract of `from_ptr` / `assign_ptr`; a `Ref` keeps
             // its object alive).
-            let rc = unsafe { (*self.reference).ref_counted() };
+            let rc = unsafe { (*self.reference).counters() };
             if INIT {
                 if !rc.init_ref() {
                     self.reference = ptr::null_mut();
@@ -398,10 +419,9 @@ impl<T: RefCountedClass> Ref<T> {
     pub fn unref(&mut self) {
         if !self.reference.is_null() {
             // SAFETY: this `Ref` keeps its object alive.
-            if unsafe { (*self.reference).ref_counted() }.unreference() {
-                // SAFETY: an object of `memnew!` released by its last `Ref` (its
-                // `predelete_handler` may still keep it).
-                unsafe { memdelete(self.reference) };
+            if unsafe { (*self.reference).counters() }.unreference() {
+                // SAFETY: an object of the class's allocator, released by its last `Ref`.
+                unsafe { T::memdelete(self.reference) };
             }
             self.reference = ptr::null_mut();
         }

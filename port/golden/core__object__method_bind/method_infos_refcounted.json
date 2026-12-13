@@ -1,0 +1,7 @@
+{
+  "unit": "core/object/method_bind",
+  "case": "method_infos_refcounted",
+  "engine": "4.8-stable (custom_build)",
+  "precision": "single",
+  "value": {"t":"Array","v":[{"t":"Array","v":[{"t":"String","v":"get_reference_count"},{"t":"int","v":"5"},{"t":"int","v":"3905245786"},{"t":"Array","v":[{"t":"String","v":""},{"t":"int","v":"2"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"6"}]},{"t":"Array","v":[]},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"init_ref"},{"t":"int","v":"1"},{"t":"int","v":"2240911060"},{"t":"Array","v":[{"t":"String","v":""},{"t":"int","v":"1"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"6"}]},{"t":"Array","v":[]},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"reference"},{"t":"int","v":"1"},{"t":"int","v":"2240911060"},{"t":"Array","v":[{"t":"String","v":""},{"t":"int","v":"1"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"6"}]},{"t":"Array","v":[]},{"t":"Array","v":[]}]},{"t":"Array","v":[{"t":"String","v":"unreference"},{"t":"int","v":"1"},{"t":"int","v":"2240911060"},{"t":"Array","v":[{"t":"String","v":""},{"t":"int","v":"1"},{"t":"StringName","v":""},{"t":"int","v":"0"},{"t":"String","v":""},{"t":"int","v":"6"}]},{"t":"Array","v":[]},{"t":"Array","v":[]}]}]}
+}

@@ -15,8 +15,14 @@
 //!   another type go through `reference()` (which clears first, except object to object);
 //!   the assignment of the same type copies in place; Rust's move assignment (`a = b`) is the
 //!   C++ `operator=(Variant &&)`: the new value is built, the old one cleared, then moved.
-//! - The other 33 types, the conversions, the operators, hashing and stringification are the
-//!   port of the unit, once ADR-0008 is accepted.
+//! - Step 6 adds what `MethodBind` needs: `get_type_name`, `can_convert_strict`, `hash`, and
+//!   the conversions of `VariantCaster` (`_to_int`, `_to_float`, `booleanize`,
+//!   `operator StringName`, `stringify`), for these types. `STRING_NAME` is a stand-in: its
+//!   type is the real one (21), its value a `String` (the unit `core/string/string_name` is not
+//!   ported; the hash of a `StringName` is the hash of its text, so the stand-in hashes the
+//!   same).
+//! - The other types, the operators and the rest of the conversions are the port of the unit,
+//!   once ADR-0008 is accepted.
 
 use crate::object::{OBJECT_DB, Object, memdelete_object};
 use crate::ref_counted::RefCounted;
@@ -24,7 +30,8 @@ use core::mem::ManuallyDrop;
 use core::ptr;
 use gd_core::math::math_defs::real_t;
 use gd_core::object::object_id::ObjectID;
-use gd_core::string::ustring::String;
+use gd_core::string::ustring::{String, itos};
+use gd_core::templates::hashfuncs::{HASH_MURMUR3_SEED, hash_murmur3_one_double, hash_one_uint64};
 
 /// `enum Variant::Type` (the values the prototype holds, and `VARIANT_MAX`).
 #[repr(u32)]
@@ -35,7 +42,50 @@ pub enum VariantType {
     Int = 2,
     Float = 3,
     String = 4,
+    /// A stand-in (see the module doc): the real type, a `String` value.
+    StringName = 21,
     Object = 24,
+}
+
+impl VariantType {
+    /// `Variant::get_type_name(p_type)` (variant.cpp:68), for these types.
+    pub fn get_type_name(self) -> &'static str {
+        match self {
+            VariantType::Nil => "Nil",
+            VariantType::Bool => "bool",
+            VariantType::Int => "int",
+            VariantType::Float => "float",
+            VariantType::String => "String",
+            VariantType::StringName => "StringName",
+            VariantType::Object => "Object",
+        }
+    }
+
+    /// `Variant::can_convert_strict(p_type_from, p_type_to)` (variant.cpp:560), for these
+    /// types: the same type, to NIL (a Variant argument), NIL to OBJECT, and the strict lists
+    /// (BOOL, INT and FLOAT between them; STRING_NAME to STRING; STRING to STRING_NAME).
+    pub fn can_convert_strict(from: VariantType, to: VariantType) -> bool {
+        use VariantType as T;
+        if from == to {
+            return true;
+        }
+        if to == T::Nil {
+            return true;
+        }
+        if from == T::Nil {
+            return to == T::Object;
+        }
+        let valid: &[VariantType] = match to {
+            T::Bool => &[T::Int, T::Float],
+            T::Int => &[T::Bool, T::Float],
+            T::Float => &[T::Bool, T::Int],
+            // NODE_PATH too, not in this prototype.
+            T::String => &[T::StringName],
+            T::StringName => &[T::String],
+            T::Object | T::Nil => &[],
+        };
+        valid.contains(&from)
+    }
 }
 
 /// `Variant::VARIANT_MAX` (measured: 39).
@@ -171,6 +221,13 @@ impl Variant {
         r
     }
 
+    /// `Variant(const StringName &)`: the stand-in, a copy of the text.
+    pub fn from_string_name(v: &String) -> Self {
+        let mut r = Self::from_string(v);
+        r.type_ = VariantType::StringName;
+        r
+    }
+
     /// `Variant(const Object *)` (variant.cpp:2536): OBJECT, with the object (a RefCounted one
     /// is taken with `init_ref`) or, for null or a RefCounted object that is dying, no object.
     ///
@@ -205,14 +262,19 @@ impl Variant {
 
     /// `needs_deinit[type]`.
     fn needs_deinit(&self) -> bool {
-        matches!(self.type_, VariantType::String | VariantType::Object)
+        matches!(
+            self.type_,
+            VariantType::String | VariantType::StringName | VariantType::Object
+        )
     }
 
     /// `_clear_internal()` (variant.cpp:1395), for the types of the prototype.
     fn _clear_internal(&mut self) {
         match self.type_ {
             // SAFETY: the active field of the type.
-            VariantType::String => unsafe { ManuallyDrop::drop(&mut self._data._string) },
+            VariantType::String | VariantType::StringName => unsafe {
+                ManuallyDrop::drop(&mut self._data._string)
+            },
             // SAFETY: the active field of the type.
             VariantType::Object => unsafe { self._data._obj.unref() },
             _ => {}
@@ -247,7 +309,7 @@ impl Variant {
                 VariantType::Bool => self._data._bool = from._data._bool,
                 VariantType::Int => self._data._int = from._data._int,
                 VariantType::Float => self._data._float = from._data._float,
-                VariantType::String => {
+                VariantType::String | VariantType::StringName => {
                     self._data._string = ManuallyDrop::new((*from._data._string).clone())
                 }
                 VariantType::Object => {
@@ -277,7 +339,9 @@ impl Variant {
                 VariantType::Bool => self._data._bool = from._data._bool,
                 VariantType::Int => self._data._int = from._data._int,
                 VariantType::Float => self._data._float = from._data._float,
-                VariantType::String => (*self._data._string).clone_from(&from._data._string),
+                VariantType::String | VariantType::StringName => {
+                    (*self._data._string).clone_from(&from._data._string)
+                }
                 VariantType::Object => self._data._obj.r#ref(&from._data._obj),
             }
         }
@@ -309,6 +373,107 @@ impl Variant {
         }
     }
 
+    // --- step 6: hash and the conversions of VariantCaster ------------------------------
+
+    /// `hash()` = `recursive_hash(0)` (variant.cpp:2842), for these types.
+    pub fn hash(&self) -> u32 {
+        // SAFETY: each arm reads the active field of its type.
+        unsafe {
+            match self.type_ {
+                VariantType::Nil => 0,
+                VariantType::Bool => self._data._bool as u32,
+                VariantType::Int => hash_one_uint64(self._data._int as u64),
+                VariantType::Float => hash_murmur3_one_double(self._data._float, HASH_MURMUR3_SEED),
+                // `StringName::hash()` is the hash of its text (string_name.h:127).
+                VariantType::String | VariantType::StringName => self._data._string.hash(),
+                // `hash_one_uint64(hash_make_uint64_t(_get_obj().obj))`.
+                VariantType::Object => hash_one_uint64(self._data._obj.obj as usize as u64),
+            }
+        }
+    }
+
+    /// `_to_int<int64_t>()` (variant.h:342): NIL 0, BOOL 0 / 1, INT, FLOAT truncated, STRING
+    /// `to_int()`, otherwise 0.
+    pub fn to_i64(&self) -> i64 {
+        // SAFETY: each arm reads the active field of its type.
+        unsafe {
+            match self.type_ {
+                VariantType::Bool => self._data._bool as i64,
+                VariantType::Int => self._data._int,
+                VariantType::Float => self._data._float as i64,
+                VariantType::String => string_to_int(&self._data._string),
+                _ => 0,
+            }
+        }
+    }
+
+    /// `_to_float<double>()` (variant.h): NIL 0, BOOL 0 / 1, INT, FLOAT, otherwise 0 (STRING:
+    /// `to_float()`, not needed by the pilot's cases).
+    pub fn to_f64(&self) -> f64 {
+        // SAFETY: each arm reads the active field of its type.
+        unsafe {
+            match self.type_ {
+                VariantType::Bool => self._data._bool as i64 as f64,
+                VariantType::Int => self._data._int as f64,
+                VariantType::Float => self._data._float,
+                VariantType::String => String::to_float(&self._data._string),
+                _ => 0.0,
+            }
+        }
+    }
+
+    /// `booleanize()` = `!is_zero()` (variant_op.cpp:1122, variant.cpp:906).
+    pub fn booleanize(&self) -> bool {
+        // SAFETY: each arm reads the active field of its type.
+        unsafe {
+            match self.type_ {
+                VariantType::Nil => false,
+                VariantType::Bool => self._data._bool,
+                VariantType::Int => self._data._int != 0,
+                VariantType::Float => self._data._float != 0.0,
+                VariantType::String | VariantType::StringName => !self._data._string.is_empty(),
+                VariantType::Object => !self._data._obj.obj.is_null(),
+            }
+        }
+    }
+
+    /// `operator StringName()` (variant.cpp:1567): STRING_NAME or STRING, otherwise empty.
+    pub fn to_string_name(&self) -> String {
+        match self.type_ {
+            // SAFETY: the active field.
+            VariantType::String | VariantType::StringName => unsafe {
+                (*self._data._string).clone()
+            },
+            _ => String::new(),
+        }
+    }
+
+    /// `operator String()` = `stringify(0)` (variant.cpp:1625), for these types.
+    pub fn stringify(&self) -> String {
+        // SAFETY: each arm reads the active field of its type.
+        unsafe {
+            match self.type_ {
+                VariantType::Nil => String::from("<null>"),
+                VariantType::Bool => String::from(if self._data._bool { "true" } else { "false" }),
+                VariantType::Int => itos(self._data._int),
+                VariantType::Float => String::num_real(self._data._float, true),
+                VariantType::String | VariantType::StringName => (*self._data._string).clone(),
+                VariantType::Object => {
+                    let o = self._data._obj;
+                    if o.obj.is_null() {
+                        String::from("<Object#null>")
+                    } else if !o.id.is_ref_counted() && OBJECT_DB.get_instance(o.id).is_null() {
+                        String::from("<Freed Object>")
+                    } else {
+                        // Not freed: a ref-counted object this Variant keeps alive, or a plain
+                        // object ObjectDB still knows.
+                        (*o.obj).to_string()
+                    }
+                }
+            }
+        }
+    }
+
     // --- the raw data, for the parity tests (the oracle reads the C++ members) ----------
 
     #[doc(hidden)]
@@ -334,7 +499,10 @@ impl Variant {
 
     #[doc(hidden)]
     pub fn debug_string(&self) -> &String {
-        assert_eq!(self.type_, VariantType::String);
+        assert!(matches!(
+            self.type_,
+            VariantType::String | VariantType::StringName
+        ));
         // SAFETY: the active field.
         unsafe { &self._data._string }
     }
@@ -369,4 +537,25 @@ impl Drop for Variant {
             self._clear_internal();
         }
     }
+}
+
+/// `String::to_int()` (ustring.cpp): the characters up to the first `.`, through the same
+/// algorithm as `to_int(const char *, int)`. (`String::to_int()` itself waits in the unit
+/// `ustring`; the pilot's strings are ASCII, for which both give the same result.)
+fn string_to_int(s: &String) -> i64 {
+    if s.length() == 0 {
+        return 0;
+    }
+    let chars: Vec<core::ffi::c_char> = s
+        .get_data_slice()
+        .iter()
+        .take(s.length() as usize)
+        .map(|&c| {
+            assert!(c < 128, "the pilot converts ASCII strings only");
+            c as core::ffi::c_char
+        })
+        .collect();
+    let to = s.find_char('.' as u32, 0);
+    let to = if to >= 0 { to } else { s.length() };
+    String::to_int_cstr(&chars, to)
 }

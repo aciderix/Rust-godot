@@ -10,8 +10,12 @@
 //! - Step 4: [`variant`], a `Variant` of the types NIL, BOOL, INT, FLOAT, STRING, OBJECT.
 //! - Step 5: [`handle`], typed handles checked against ObjectDB, whose borrows keep an
 //!   object's storage (reentrance: a receiver may read, modify or free the object).
+//! - Step 6: [`method_bind`] (generic call, `ptrcall`, compatibility hash) and [`class_db`]
+//!   (classes, bound methods, `callp` / `callv`).
 
+pub mod class_db;
 pub mod handle;
+pub mod method_bind;
 pub mod object;
 pub mod object_db;
 pub mod ref_counted;

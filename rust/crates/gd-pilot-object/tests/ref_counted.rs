@@ -7,7 +7,7 @@
 use core::ptr;
 use gd_core::os::memory::memnew_result;
 use gd_parity::stream::{Out, Rng};
-use gd_pilot_object::ref_counted::{PilotRefCounted, Ref, RefCountedClass};
+use gd_pilot_object::ref_counted::{PilotRefCounted, Ref, RefCountCounters, RefCountedClass};
 use std::cell::{Cell, RefCell};
 
 const UNIT: &str = "core/object/ref_counted";
@@ -55,8 +55,12 @@ impl memnew_result for TestRc {
 }
 
 impl RefCountedClass for TestRc {
-    fn ref_counted(&self) -> &PilotRefCounted {
-        &self.base
+    fn counters(&self) -> &RefCountCounters {
+        self.base.counters()
+    }
+    unsafe fn memdelete(this: *mut Self) {
+        // SAFETY: the contract: a buffer of the pool, released through gd-core's memdelete.
+        unsafe { gd_core::os::memory::memdelete(this) };
     }
 }
 
@@ -347,8 +351,12 @@ fn memnew_ref_lifecycle() {
         }
     }
     impl RefCountedClass for Counted {
-        fn ref_counted(&self) -> &PilotRefCounted {
-            &self.base
+        fn counters(&self) -> &RefCountCounters {
+            self.base.counters()
+        }
+        unsafe fn memdelete(this: *mut Self) {
+            // SAFETY: the contract: an object of `memnew!`.
+            unsafe { gd_core::os::memory::memdelete(this) };
         }
     }
 
@@ -367,4 +375,28 @@ fn memnew_ref_lifecycle() {
     assert_eq!(DROPS.load(Ordering::Relaxed), 0);
     drop(b); // the last Ref: memdelete
     assert_eq!(DROPS.load(Ordering::Relaxed), 1);
+}
+
+/// Step 6: `Ref<T>` of the `RefCounted` class built on `Object`: the first `Ref` takes the
+/// object with `init_ref`, the last one deletes it through its class table (`memdelete_object`,
+/// PREDELETE, destructors) and it leaves ObjectDB.
+#[test]
+fn ref_of_the_ref_counted_class() {
+    use gd_pilot_object::object::{OBJECT_DB, Object, memnew_object};
+    use gd_pilot_object::ref_counted::RefCounted;
+    let p = memnew_object::<RefCounted>();
+    // SAFETY: a live object.
+    let id = unsafe { (*p).as_object().get_instance_id() };
+    // SAFETY: a live object of memnew_object, released only by Refs.
+    let a = unsafe { Ref::from_ptr(p) };
+    // SAFETY: `a` keeps it alive.
+    let count = || unsafe { (*p).counters().get_reference_count() };
+    assert_eq!(count(), 1);
+    let b = a.clone();
+    assert_eq!(count(), 2);
+    drop(a);
+    assert_eq!(count(), 1);
+    assert_eq!(OBJECT_DB.get_instance(id), p as *mut Object);
+    drop(b);
+    assert!(OBJECT_DB.get_instance(id).is_null());
 }
