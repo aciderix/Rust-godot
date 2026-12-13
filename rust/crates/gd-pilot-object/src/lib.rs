@@ -7,8 +7,10 @@
 //!   [`spin_lock`] it uses.
 //! - Step 3: [`ref_counted`], `RefCounted` and `Ref<T>`; [`object`], `Object` (construction
 //!   in place, class table, notifications, destruction through a base pointer, `cast_to`).
+//! - Step 4: [`variant`], a `Variant` of the types NIL, BOOL, INT, FLOAT, STRING, OBJECT.
 
 pub mod object;
 pub mod object_db;
 pub mod ref_counted;
 pub mod spin_lock;
+pub mod variant;

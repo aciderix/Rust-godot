@@ -17,54 +17,43 @@
 //!   static type `T`; deleting through a base pointer needs the object's own class table,
 //!   designed with `Object` (step 3b).
 
+use crate::object::{ClassInfo, GodotClass, OBJECT_CLASS, Object};
 use crate::object_db::{ANCESTRAL_CLASS_REF_COUNTED, PilotObject};
 use core::ptr;
 use gd_core::object::object_id::ObjectID;
 use gd_core::os::memory::{memdelete, memnew_result};
 use gd_core::templates::safe_refcount::{SafeNumeric, SafeRefCount};
 
-/// The members of `class RefCounted : public Object`.
-#[repr(C)]
-pub struct PilotRefCounted {
-    /// The `Object` part (here, the two fields ObjectDB reads; step 3b designs `Object`).
-    pub object: PilotObject,
+/// The counters of `RefCounted` (`refcount`, `refcount_init`, `dereference_count`) and the
+/// methods that only use them. [`PilotRefCounted`] (step 3) and [`RefCounted`] (the class
+/// built on `Object`, steps 3b and 4) hold them.
+pub struct RefCountCounters {
     refcount: SafeRefCount,
     refcount_init: SafeRefCount,
     dereference_count: SafeNumeric<u32>,
 }
 
-impl Default for PilotRefCounted {
+impl Default for RefCountCounters {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl PilotRefCounted {
-    /// `RefCounted::RefCounted()`: the `REF_COUNTED` ancestry (`Object(true)`), `refcount`
-    /// and `refcount_init` at 1, `dereference_count` at 0. (Registering in ObjectDB is the
-    /// work of `Object`'s constructor, step 3b.)
+impl RefCountCounters {
+    /// What `RefCounted::RefCounted()` sets: `refcount` and `refcount_init` at 1,
+    /// `dereference_count` at 0.
     pub fn new() -> Self {
-        let r = PilotRefCounted {
-            object: PilotObject {
-                ancestry: ANCESTRAL_CLASS_REF_COUNTED,
-                instance_id: ObjectID::new(),
-            },
-            refcount: SafeRefCount::new(),
-            refcount_init: SafeRefCount::new(),
-            dereference_count: SafeNumeric::new(0),
-        };
-        r.refcount.init(1);
-        r.refcount_init.init(1);
-        r.dereference_count.set(0);
-        r
+        let c = RefCountCounters::zeroed();
+        c.refcount.init(1);
+        c.refcount_init.init(1);
+        c.dereference_count.set(0);
+        c
     }
 
-    /// Zero-filled memory of the size of a `RefCounted` (counts 0, no ancestry): what the
-    /// oracle's buffers hold before they are built.
+    /// Zero-filled counters (what the oracle's buffers hold before they are built).
     #[doc(hidden)]
     pub fn zeroed() -> Self {
-        PilotRefCounted {
-            object: PilotObject::default(),
+        RefCountCounters {
             refcount: SafeRefCount::new(),
             refcount_init: SafeRefCount::new(),
             dereference_count: SafeNumeric::new(0),
@@ -152,6 +141,133 @@ impl PilotRefCounted {
         }
 
         die
+    }
+}
+
+/// The members of `class RefCounted : public Object`, over the `PilotObject` of step 2 (the
+/// oracle's buffers of step 3).
+#[repr(C)]
+pub struct PilotRefCounted {
+    /// The `Object` part (here, the two fields ObjectDB reads).
+    pub object: PilotObject,
+    counters: RefCountCounters,
+}
+
+impl Default for PilotRefCounted {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl PilotRefCounted {
+    /// `RefCounted::RefCounted()`: the `REF_COUNTED` ancestry (`Object(true)`) and the
+    /// counters. (Registering in ObjectDB is the work of `Object`'s constructor.)
+    pub fn new() -> Self {
+        PilotRefCounted {
+            object: PilotObject {
+                ancestry: ANCESTRAL_CLASS_REF_COUNTED,
+                instance_id: ObjectID::new(),
+            },
+            counters: RefCountCounters::new(),
+        }
+    }
+
+    /// Zero-filled memory of the size of a `RefCounted` (counts 0, no ancestry).
+    #[doc(hidden)]
+    pub fn zeroed() -> Self {
+        PilotRefCounted {
+            object: PilotObject::default(),
+            counters: RefCountCounters::zeroed(),
+        }
+    }
+
+    pub fn counters(&self) -> &RefCountCounters {
+        &self.counters
+    }
+
+    pub fn is_referenced(&self) -> bool {
+        self.counters.is_referenced()
+    }
+
+    #[doc(hidden)]
+    pub fn debug_refcount_init(&self) -> u32 {
+        self.counters.debug_refcount_init()
+    }
+
+    pub fn init_ref(&self) -> bool {
+        self.counters.init_ref()
+    }
+
+    pub fn deinit_ref(&self) {
+        self.counters.deinit_ref()
+    }
+
+    pub fn get_reference_count(&self) -> i32 {
+        self.counters.get_reference_count()
+    }
+
+    pub fn reference(&self) -> bool {
+        self.counters.reference()
+    }
+
+    pub fn unreference(&self) -> bool {
+        self.counters.unreference()
+    }
+}
+
+/// `class RefCounted : public Object` on the `Object` of step 3b: built in place
+/// (`Object(true)`, then `_define_ancestry(REF_COUNTED)` and the counters).
+#[repr(C)]
+pub struct RefCounted {
+    base: Object,
+    counters: RefCountCounters,
+}
+
+/// The table of `RefCounted` (its own ancestral class, no `_notification`).
+pub static REF_COUNTED_CLASS: ClassInfo = ClassInfo {
+    name: "RefCounted",
+    parent: Some(&OBJECT_CLASS),
+    ancestral_class: ANCESTRAL_CLASS_REF_COUNTED,
+    notification: None,
+    destruct: RefCounted::destruct,
+};
+
+// SAFETY: `#[repr(C)]` with `Object` first; `construct` builds `Object` first, sets the
+// table, then the counters; `destruct` sets the table and calls `Object`'s destructor.
+unsafe impl GodotClass for RefCounted {
+    const CLASS: &'static ClassInfo = &REF_COUNTED_CLASS;
+
+    unsafe fn construct(this: *mut Self) {
+        // SAFETY: storage for a `RefCounted` (the contract).
+        unsafe {
+            Object::construct_object(this.cast(), true);
+            let o = &*(this as *const Object);
+            o.set_class(&REF_COUNTED_CLASS);
+            o._define_ancestry(ANCESTRAL_CLASS_REF_COUNTED);
+            core::ptr::addr_of_mut!((*this).counters).write(RefCountCounters::new());
+        }
+    }
+}
+
+impl RefCounted {
+    pub fn counters(&self) -> &RefCountCounters {
+        &self.counters
+    }
+
+    pub fn as_object(&self) -> &Object {
+        &self.base
+    }
+
+    /// `RefCounted::~RefCounted()` (nothing of its own), then `Object`'s destructor.
+    ///
+    /// # Safety
+    /// `this` is a built `RefCounted` whose derived parts are destroyed.
+    pub unsafe fn destruct(this: *mut Object) {
+        // SAFETY: the same contract.
+        unsafe {
+            (*this).set_class(&REF_COUNTED_CLASS);
+            Object::destruct(this);
+        }
     }
 }
 
