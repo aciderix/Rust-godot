@@ -18,15 +18,24 @@
 //!   destructor of the most derived class through the table (C++'s virtual destructor): its
 //!   body, its members, then its parent's destructor, down to `Object`'s, which leaves
 //!   ObjectDB.
+//! - **Reentrance** (step 5): methods take `&self` and the members are in cells, so a call
+//!   that reenters the object (a signal receiver that reads, modifies or frees it) is allowed,
+//!   as in C++. An object borrowed through a handle ([`crate::handle::GdRef`]) keeps its
+//!   storage until the last borrow ends, even if it is destroyed meanwhile: the destruction
+//!   happens when C++ does it (notifications, destructors, ObjectDB), only the release of the
+//!   memory waits, so the `&self` of the methods still running stays valid.
 //! - Not yet here (later steps of the pilot): `_initialize_classv` (ClassDB), the signal
 //!   mutex, signals and connections, script instances, GDExtension instances and instance
 //!   bindings, metadata, the editor fields.
 
 use crate::object_db::{ANCESTRAL_CLASS_REF_COUNTED, DbEntry, ObjectDb};
+use crate::variant::Variant;
 use core::cell::Cell;
 use core::ffi::c_void;
+use core::sync::atomic::{AtomicUsize, Ordering};
 use gd_core::object::object_id::ObjectID;
 use gd_core::os::memory::Memory;
+use gd_core::string::ustring::{String, itos};
 use gd_core::templates::safe_refcount::SafeRefCount;
 
 /// `NOTIFICATION_POSTINITIALIZE`: sent once the object is fully constructed.
@@ -51,7 +60,8 @@ pub struct ClassInfo {
     /// `static_ancestral_class`: the class's own `AncestralClass` flag, else its parent's.
     pub ancestral_class: u32,
     /// `_notification` when the class defines its own (C++ compares its member pointer with
-    /// the parent's: a class that does not define one is skipped).
+    /// the parent's: a class that does not define one is skipped). It reaches its own class
+    /// through `this.as_ptr()`, never by casting the reference.
     pub notification: Option<unsafe fn(&Object, i32)>,
     /// The destructor of this class: its body and members, then its parent's destructor.
     pub destruct: unsafe fn(*mut Object),
@@ -72,7 +82,10 @@ pub static OBJECT_CLASS: ClassInfo = ClassInfo {
 /// `Self` is `#[repr(C)]` with its parent class as first field (so a `*mut Self` is a
 /// `*mut Object`); `CLASS.parent` is the parent's table; `construct` builds the parent first,
 /// then sets `CLASS` as the class table, then builds its own members; `CLASS.destruct` sets
-/// `CLASS`, destroys the own members, then calls the parent's destructor.
+/// `CLASS`, runs the body of the C++ destructor, releases the own members in the C++ order
+/// (the reverse of their declaration), then calls the parent's destructor. A destroyed
+/// object may stay borrowed (step 5): `destruct` leaves every member readable, taking the
+/// value out of its cell and leaving a default that owns nothing (no heap, no reference).
 pub unsafe trait GodotClass: Sized {
     const CLASS: &'static ClassInfo;
 
@@ -86,8 +99,15 @@ pub unsafe trait GodotClass: Sized {
 /// `class Object`: the part of the members that this step needs.
 #[repr(C)]
 pub struct Object {
+    /// The object's own address, with the right to reach the whole object (C++ `this` in any
+    /// of its classes): a reference to `Object` covers only the `Object` part, so a pointer to
+    /// a derived class is never made from it (Stacked Borrows); see [`Object::as_ptr`].
+    this: *mut Object,
     /// The C++ vptr: the class whose constructor or destructor runs, else the most derived.
     class: Cell<&'static ClassInfo>,
+    /// `_gdtype_ptr`: the class cached by `_initialize()` (the most derived), kept during the
+    /// destruction; none before.
+    gdtype: Cell<Option<&'static ClassInfo>>,
     ancestry: Cell<u32>,
     instance_id: Cell<ObjectID>,
     block_signals: Cell<bool>,
@@ -97,6 +117,19 @@ pub struct Object {
     is_queued_for_deletion: Cell<bool>,
     /// `_lock_index` (DEBUG_ENABLED).
     lock_index: SafeRefCount,
+    /// The borrows by handles now alive ([`crate::handle::GdRef`]); not in C++.
+    busy: Cell<u32>,
+    /// Destroyed while borrowed: the last borrow releases the storage; not in C++.
+    zombie: Cell<bool>,
+}
+
+/// The storages that wait for their last borrow (for the tests).
+static ZOMBIES: AtomicUsize = AtomicUsize::new(0);
+
+/// The number of destroyed objects whose storage waits for the end of a borrow.
+#[doc(hidden)]
+pub fn debug_zombie_count() -> usize {
+    ZOMBIES.load(Ordering::Relaxed)
 }
 
 // SAFETY: `Object` is `#[repr(C)]`, `OBJECT_CLASS` has no parent, and `construct` /
@@ -130,7 +163,9 @@ impl Object {
         // SAFETY: valid for writes (the contract).
         unsafe {
             this.write(Object {
+                this,
                 class: Cell::new(&OBJECT_CLASS),
+                gdtype: Cell::new(None),
                 ancestry: Cell::new(if reference {
                     ANCESTRAL_CLASS_REF_COUNTED
                 } else {
@@ -143,6 +178,8 @@ impl Object {
                 predelete_ok: Cell::new(false),
                 is_queued_for_deletion: Cell::new(false),
                 lock_index: SafeRefCount::new(),
+                busy: Cell::new(0),
+                zombie: Cell::new(false),
             })
         };
         // SAFETY: just built at its final address, which ObjectDB keeps.
@@ -155,9 +192,9 @@ impl Object {
         }
     }
 
-    /// `Object::~Object()` (object.cpp:2396): leaves ObjectDB. (Its other work, the error of
-    /// an object freed while emitting a signal, the disconnections and the signal mutex,
-    /// belongs to later steps of the pilot.)
+    /// `Object::~Object()` (object.cpp:2396): the error of an object freed while it emits a
+    /// signal, then it leaves ObjectDB. (Its other work, the disconnections and the signal
+    /// mutex, belongs to later steps of the pilot.)
     ///
     /// # Safety
     /// `this` is a built `Object` whose derived parts are destroyed.
@@ -165,6 +202,11 @@ impl Object {
         // SAFETY: built (the contract).
         let o = unsafe { &*this };
         o.set_class(&OBJECT_CLASS);
+        if o.emitting.get() {
+            gd_core::err_print!(
+                (&(c"Object '" + &o.to_string()) + c"' was freed or unreferenced while a signal is being emitted from it. Try connecting to the signal using 'CONNECT_DEFERRED' flag, or use queue_free() to free the object (if this object is a Node) to avoid this error and potential crashes.")
+            );
+        }
         if o.instance_id.get() != ObjectID::new() {
             // SAFETY: a live object.
             unsafe { OBJECT_DB.remove_instance(this) };
@@ -176,6 +218,38 @@ impl Object {
     #[inline(always)]
     pub fn get_instance_id(&self) -> ObjectID {
         self.instance_id.get()
+    }
+
+    /// The whole object (C++ `this`): the pointer to cast to a derived class, or to give to
+    /// what keeps the object (`Variant`, handles). Never `self as *const Object`, which only
+    /// reaches the `Object` part.
+    #[inline(always)]
+    pub fn as_ptr(&self) -> *mut Object {
+        self.this
+    }
+
+    /// `to_string()` (object.cpp:1029), without script or GDExtension instance: `_to_string()`
+    /// (object.cpp:1902), `"<" + get_class() + "#" + itos(get_instance_id()) + ">"`.
+    pub fn to_string(&self) -> String {
+        &(&(&(c"<" + &String::from(self.get_class())) + c"#")
+            + &itos(i64::from(self.get_instance_id())))
+            + c">"
+    }
+
+    /// `_emitting`: a signal of this object is calling a receiver.
+    pub fn is_emitting(&self) -> bool {
+        self.emitting.get()
+    }
+
+    /// `_lock_index.get()` (DEBUG_ENABLED): 1, plus the calls in progress that lock it.
+    #[doc(hidden)]
+    pub fn debug_lock_index(&self) -> u32 {
+        self.lock_index.get()
+    }
+
+    /// A borrow by a handle starts (`crate::handle`).
+    pub(crate) fn acquire_borrow(&self) {
+        self.busy.set(self.busy.get() + 1);
     }
 
     /// `_has_ancestry(AncestralClass::REF_COUNTED)`.
@@ -208,9 +282,19 @@ impl Object {
         self.class.set(class);
     }
 
-    /// `get_class()` (virtual): the name of the current class table.
+    /// `get_gdtype()` (object.cpp): the class cached by `_initialize()`; before it (during
+    /// the construction), `_get_typev()`, the class whose constructor runs.
+    pub fn get_gdtype(&self) -> &'static ClassInfo {
+        match self.gdtype.get() {
+            Some(class) => class,
+            None => self.class.get(),
+        }
+    }
+
+    /// `get_class()` (object.h:677, not virtual): `get_gdtype().get_name()`, so the most
+    /// derived class from `_initialize()` on, during the destruction too.
     pub fn get_class(&self) -> &'static str {
-        self.class.get().name
+        self.get_gdtype().name
     }
 
     /// `is_class_ptr(p_ptr)` (virtual): `p_ptr` is the table of the current class or of one of
@@ -280,9 +364,12 @@ impl Object {
         self.predelete_ok.set(false);
     }
 
-    /// `_initialize()` (object.cpp:185): caches the class (`_gdtype_ptr`) and registers it
-    /// in ClassDB (`_initialize_classv`), later steps of the pilot.
-    pub fn _initialize(&self) {}
+    /// `_initialize()` (object.cpp:185): caches the class (`_gdtype_ptr = &_get_typev()`,
+    /// the most derived now), then registers it in ClassDB (`_initialize_classv`, a later
+    /// step of the pilot).
+    pub fn _initialize(&self) {
+        self.gdtype.set(Some(self.class.get()));
+    }
 
     /// `_postinitialize()` (object.cpp:191): (the signal mutex, later) then
     /// `NOTIFICATION_POSTINITIALIZE`.
@@ -338,7 +425,8 @@ pub fn memnew_object<T: GodotClass>() -> *mut T {
 
 /// `memdelete(p_object)` of an object, through any of its classes: `predelete_handler` (which
 /// may keep it), then the destructor of its most derived class through the class table (the
-/// C++ virtual destructor), then the storage.
+/// C++ virtual destructor), then the storage, at once unless a handle still borrows the
+/// object: then the last borrow releases it (step 5).
 ///
 /// # Safety
 /// `object` is null or a live object of [`memnew_object`].
@@ -352,10 +440,140 @@ pub unsafe fn memdelete_object(object: *mut Object) {
     }
     // SAFETY: a live object; its table names its most derived class.
     let destruct = unsafe { &*object }.class().destruct;
-    // SAFETY: the destructor of the object's class, then its storage of `memnew_object`.
-    unsafe {
-        destruct(object);
-        Memory::free_static(object as *mut c_void, false);
+    // SAFETY: the destructor of the object's class.
+    unsafe { destruct(object) };
+    // SAFETY: the storage is still there; `Object`'s members are cells, never dropped.
+    let o = unsafe { &*object };
+    if o.busy.get() > 0 {
+        o.zombie.set(true);
+        ZOMBIES.fetch_add(1, Ordering::Relaxed);
+        return;
+    }
+    // SAFETY: the storage of `memnew_object`, borrowed by no handle.
+    unsafe { Memory::free_static(object as *mut c_void, false) };
+}
+
+/// A borrow by a handle ends (`crate::handle`): the last one of a destroyed object releases
+/// its storage.
+///
+/// # Safety
+/// `this` is borrowed by the handle whose borrow ends (so its storage is still there).
+pub(crate) unsafe fn release_borrow(this: *mut Object) {
+    // SAFETY: the storage stays while borrowed (the contract).
+    let o = unsafe { &*this };
+    let busy = o.busy.get() - 1;
+    o.busy.set(busy);
+    if busy == 0 && o.zombie.get() {
+        ZOMBIES.fetch_sub(1, Ordering::Relaxed);
+        // SAFETY: the storage of `memnew_object`, destroyed, borrowed no more.
+        unsafe { Memory::free_static(this as *mut c_void, false) };
+    }
+}
+
+/// `_ObjectDebugLock` (object.cpp:47, `OBJ_DEBUG_LOCK`, DEBUG_ENABLED only): while it lives,
+/// the object counts one more call in progress, and `free` refuses it. Its end finds the
+/// object again through ObjectDB: nothing when it was freed meanwhile.
+pub struct ObjectDebugLock {
+    obj_id: ObjectID,
+}
+
+impl ObjectDebugLock {
+    pub fn new(object: &Object) -> Self {
+        let obj_id = object.get_instance_id();
+        if cfg!(feature = "debug-features") {
+            object.lock_index.r#ref();
+        }
+        ObjectDebugLock { obj_id }
+    }
+}
+
+impl Drop for ObjectDebugLock {
+    fn drop(&mut self) {
+        if cfg!(feature = "debug-features") {
+            let obj_ptr = OBJECT_DB.get_instance(self.obj_id);
+            if !obj_ptr.is_null() {
+                // SAFETY: an object ObjectDB knows is built and not destroyed.
+                unsafe { &*obj_ptr }.lock_index.unref();
+            }
+        }
+    }
+}
+
+/// `Callable::CallError::Error` (the values this step uses).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CallErrorKind {
+    CallOk,
+    InvalidMethod,
+    TooManyArguments,
+}
+
+/// `Callable::CallError` (the members this step uses).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CallError {
+    pub error: CallErrorKind,
+    pub argument: i32,
+    pub expected: i32,
+}
+
+/// The `free` method of `Object::callp` (object.cpp:855): in debug, no argument, not a
+/// RefCounted object, and no call in progress that locks it (`OBJ_DEBUG_LOCK`); then
+/// `memdelete(this)`. It takes a pointer, not `&self`: the object may not outlive the call.
+///
+/// # Safety
+/// `object` is a live object of [`memnew_object`].
+pub unsafe fn callp_free(object: *mut Object, argcount: i32) -> CallError {
+    let mut r_error = CallError {
+        error: CallErrorKind::CallOk,
+        argument: 0,
+        expected: 0,
+    };
+    if cfg!(feature = "debug-features") {
+        // SAFETY: a live object (the contract).
+        let o = unsafe { &*object };
+        if argcount != 0 {
+            r_error.error = CallErrorKind::TooManyArguments;
+            r_error.expected = 0;
+            return r_error;
+        }
+        if o.is_ref_counted() {
+            r_error.error = CallErrorKind::InvalidMethod;
+            gd_core::err_fail_v_msg!(r_error => "Variant()", "Can't free a RefCounted object.");
+        }
+
+        if o.lock_index.get() > 1 {
+            r_error.argument = 0;
+            r_error.error = CallErrorKind::InvalidMethod;
+            gd_core::err_fail_v_msg!(r_error => "Variant()", "Object is locked and can't be freed.");
+        }
+    }
+    // SAFETY: a live object of memnew_object (the contract).
+    unsafe { memdelete_object(object) };
+    r_error.error = CallErrorKind::CallOk;
+    r_error
+}
+
+/// A slot of the reduced signals of this step: a receiver to call.
+pub type Slot = std::rc::Rc<dyn Fn()>;
+
+impl Object {
+    /// What `emit_signalp` (object.cpp) does around the calls, which is what reentrance
+    /// meets: the slots were copied before (`slots`: disconnecting, or deleting the object,
+    /// does not change this emission), the object is locked (`OBJ_DEBUG_LOCK`), a RefCounted
+    /// object is kept alive by `source` (`Variant source = this`), and `_emitting` frames
+    /// each call. Then, in the C++ order: the slots, `source` (which may destroy the object),
+    /// the lock. (The signal map, the connection flags and the errors are later steps.)
+    pub fn emit_signal_slots(&self, slots: Vec<Slot>) {
+        let lock = ObjectDebugLock::new(self);
+        // SAFETY: `self` is a live object of `memnew_object`.
+        let source = unsafe { Variant::from_object(self.as_ptr()) };
+        for slot in &slots {
+            self.emitting.set(true);
+            slot();
+            self.emitting.set(false);
+        }
+        drop(slots);
+        drop(source);
+        drop(lock);
     }
 }
 

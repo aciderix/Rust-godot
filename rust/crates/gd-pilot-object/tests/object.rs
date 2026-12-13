@@ -50,7 +50,9 @@ impl Drop for Member {
 #[repr(C)]
 struct Base {
     base: Object,
-    member: Member,
+    /// Members are in cells; the destructor takes them out (step 5: a destroyed object that is
+    /// still borrowed stays readable).
+    member: RefCell<Option<Member>>,
 }
 
 static BASE_CLASS: ClassInfo = ClassInfo {
@@ -72,8 +74,12 @@ unsafe fn base_destruct(this: *mut Object) {
     // SAFETY: a `Base` whose derived parts are destroyed.
     unsafe {
         (*this).set_class(&BASE_CLASS);
-        log(format!("~Base [{}]", (*this).get_class()));
-        ptr::drop_in_place(addr_of_mut!((*(this as *mut Base)).member));
+        log(format!(
+            "~Base [{}] vptr={}",
+            (*this).get_class(),
+            (*this).class().name
+        ));
+        drop((*(this as *const Base)).member.take());
         Object::destruct(this);
     }
 }
@@ -87,7 +93,7 @@ unsafe impl GodotClass for Base {
         unsafe {
             Object::construct(this.cast());
             (*this).base.set_class(&BASE_CLASS);
-            addr_of_mut!((*this).member).write(Member("Base.member"));
+            addr_of_mut!((*this).member).write(RefCell::new(Some(Member("Base.member"))));
             // object.cpp:2370: Object's constructor registered the object, at this address.
             let id = (*this).base.get_instance_id();
             let found = OBJECT_DB.get_instance(id) == this.cast();
@@ -119,7 +125,11 @@ unsafe fn mid_destruct(this: *mut Object) {
     // SAFETY: a `Mid` whose derived parts are destroyed.
     unsafe {
         (*this).set_class(&MID_CLASS);
-        log(format!("~Mid [{}]", (*this).get_class()));
+        log(format!(
+            "~Mid [{}] vptr={}",
+            (*this).get_class(),
+            (*this).class().name
+        ));
         base_destruct(this);
     }
 }
@@ -143,7 +153,7 @@ unsafe impl GodotClass for Mid {
 #[repr(C)]
 struct Derived {
     base: Mid,
-    member: Member,
+    member: RefCell<Option<Member>>,
 }
 
 static DERIVED_CLASS: ClassInfo = ClassInfo {
@@ -166,7 +176,7 @@ unsafe fn derived_destruct(this: *mut Object) {
     unsafe {
         (*this).set_class(&DERIVED_CLASS);
         log(format!("~Derived [{}]", (*this).get_class()));
-        ptr::drop_in_place(addr_of_mut!((*(this as *mut Derived)).member));
+        drop((*(this as *const Derived)).member.take());
         mid_destruct(this);
     }
 }
@@ -180,7 +190,7 @@ unsafe impl GodotClass for Derived {
         unsafe {
             Mid::construct(this.cast());
             (*(this as *mut Object)).set_class(&DERIVED_CLASS);
-            addr_of_mut!((*this).member).write(Member("Derived.member"));
+            addr_of_mut!((*this).member).write(RefCell::new(Some(Member("Derived.member"))));
             log(format!(
                 "Derived() [{}]",
                 (*(this as *mut Object)).get_class()
@@ -286,7 +296,8 @@ fn construction_postinitialize_destruction_order() {
         take_log(),
         [
             // Constructors from Object to the most derived; Object's registered the object
-            // (object.cpp:2370); a virtual call reaches the class being constructed.
+            // (object.cpp:2370); before _initialize, get_class() is the class being
+            // constructed (get_gdtype -> _get_typev, virtual).
             "Base() valid_id=true found=true [Base]",
             "Mid() [Mid]",
             "Derived() [Derived]",
@@ -315,12 +326,13 @@ fn construction_postinitialize_destruction_order() {
             "Base::_notification(1) [Derived]",
             "Derived::_notification(3) [Derived]",
             "Base::_notification(3) [Derived]",
-            // The destructors from the most derived: body, members, then the parent's; the
-            // vptr is the class of the destructor that runs.
+            // The destructors from the most derived: body, members, then the parent's. The
+            // vptr is the class of the destructor that runs (a virtual call reaches it), but
+            // get_class() keeps the class cached by _initialize (object.cpp:185, 2191).
             "~Derived [Derived]",
             "drop Derived.member",
-            "~Mid [Mid]",
-            "~Base [Base]",
+            "~Mid [Derived] vptr=Mid",
+            "~Base [Derived] vptr=Base",
             "drop Base.member",
         ]
     );

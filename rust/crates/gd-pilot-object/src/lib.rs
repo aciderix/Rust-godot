@@ -8,7 +8,10 @@
 //! - Step 3: [`ref_counted`], `RefCounted` and `Ref<T>`; [`object`], `Object` (construction
 //!   in place, class table, notifications, destruction through a base pointer, `cast_to`).
 //! - Step 4: [`variant`], a `Variant` of the types NIL, BOOL, INT, FLOAT, STRING, OBJECT.
+//! - Step 5: [`handle`], typed handles checked against ObjectDB, whose borrows keep an
+//!   object's storage (reentrance: a receiver may read, modify or free the object).
 
+pub mod handle;
 pub mod object;
 pub mod object_db;
 pub mod ref_counted;
