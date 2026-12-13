@@ -1649,3 +1649,60 @@ Ce journal est ce qu'une nouvelle session lit pour reprendre le fil : être pré
   les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
   moteur passent l'un après l'autre ; Miri (`cargo +nightly miri test -p gd-pilot-object`)
   vérifie l'absence de comportement indéfini.
+
+## 2026-12-13 — session de revue (suite 27) — pilote ADR-0008, étape 6 (seconde partie, b) : propriétés
+
+- **Oracle** `port/oracle/project/units/core__object__class_db.gd`, sur la classe native
+  `Resource` du moteur de référence : la liste des propriétés que garde `ClassDB`, puis 13
+  étapes de `set` / `get` et de `ClassDB.class_set_property` / `class_get_property` :
+  - valeurs du bon type, valeurs d'un autre type ;
+  - nom inconnu, nom d'une méthode, nom d'un signal ;
+  - émissions de `changed` notées par un script journal.
+- **Prototype** :
+  - `ClassDB` réduit : groupes et propriétés (avec les contrôles de
+    `GDType::add_property`), `get_property_list`, `set_native` / `get_native`,
+    `Object::set` / `get`, `class_set_property` / `class_get_property` ;
+  - base installée par fil pour le code du moteur qui l'atteint sans paramètre ;
+  - le script remplaçant d'`Object` gagne des méthodes (le `callp` du script passe avant
+    celui de la classe, comme en C++).
+- **Fait mesuré** : une écriture d'un autre type appelle quand même l'accesseur avec la
+  valeur convertie (`resource_name = 5` donne « 5 » et émet `changed`). Seul le résultat
+  le signale (`ERR_INVALID_DATA`), sans message d'erreur.
+- **Résultats** :
+  - même liste de propriétés ; 13 étapes identiques, sans erreur ;
+  - sous Miri, aucun comportement indéfini ;
+  - mutations : 5/5.
+- Tests : 575 (défaut), 575 (double), 540 (sans fonctionnalités par défaut), 570 (`dev`),
+  0 échec. Clippy propre dans 5 configurations, `check` OK. 38 unités vérifiées.
+- **Prochaine étape (dans cet ordre)** — toujours la recopier en entier dans la dernière
+  entrée du journal, c'est elle que le briefing injecte :
+  1. pilote de l'ADR-0008 (`port/pilot/ADR-0008.md`), fin de l'étape 6 :
+     - arguments objets (`T *` : contrôle de classe dans l'appel générique, pointeur vers
+       le pointeur dans le `ptrcall` ; un objet libéré passé en argument est un
+       comportement indéfini en C++, à définir par ObjectDB et à noter dans l'ADR) ;
+     - méthodes variadiques (`MethodBindVarArgT`, appel générique seul) et statiques ;
+     - `validated_call` ; une esquisse des méthodes virtuelles (`GDVIRTUAL` : script, puis
+       extension).
+
+     Puis l'étape 7 : conclusions (ADR-0008 complétée, avec les choix et les preuves de
+     chaque étape) ; décider si la mesure des ordres du cycle de vie d'`Object` avec le
+     moteur complet (module d'oracle C++, recompilation) est nécessaire ou si l'oracle
+     GDScript suffit. À la fin, soumettre l'ADR-0008 complétée à l'utilisateur (il décide
+     seul de l'accepter, et choisit entre T1 et T2 pour les fils d'exécution) ;
+  2. entre deux étapes du pilote, par la procédure `port-unit` : `core/os/thread` puis
+     `core/os/spin_lock` (le vrai ObjectDB en aura besoin), `core/math/color` (attendue par
+     `print_string`, `vector` et `ustring`), `core/io/delta_encoding`,
+     `core/variant/variant_pools`, `core/math/{vector3i, vector4i, vector4}`,
+     `core/version`, `core/input/default_controller_mappings`, `core/crypto/crypto_core`.
+  Note (ADR-0019, ADR-0029) : en attente : `core/os/memory`, `core/math/math_funcs`,
+  `core/math/random_pcg`, `core/error/error_macros`, `core/string/print_string`,
+  `core/templates/cowdata`, `core/templates/vector`, `core/templates/local_vector`,
+  `core/string/ustring`. Nommer les symboles attendus quand on les connaît ; après une
+  modification d'une unité non portée, `port.py verify --stale` revérifie ses dépendants.
+  Note (ADR-0020) : les conteneurs portés allouent par le port de `Memory` (`memalloc`,
+  `memnew!`, `memnew_arr!`…) partout où le C++ passe par `Memory`.
+  Note (ADR-0021) : ne jamais réserver une unité retenue (noyau objet) avant l'acceptation
+  de l'ADR-0008 ; le pilote travaille hors des unités, dans `gd-pilot-object`, qui transmet
+  les options de `gd-core` sans les imposer ; ses tests qui touchent l'état global du
+  moteur passent l'un après l'autre ; Miri (`cargo +nightly miri test -p gd-pilot-object`)
+  vérifie l'absence de comportement indéfini.
