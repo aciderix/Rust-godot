@@ -33,9 +33,10 @@ pub fn d_method(name: &str, args: &[&str]) -> MethodDefinition {
     }
 }
 
-/// `ClassDB::ClassInfo`: the class and its methods.
+/// `ClassDB::ClassInfo`: the class, its methods and its signals.
 struct ClassData {
     info: &'static ClassInfo,
+    signals: Vec<MethodInfo>,
     /// The methods, in the order they were bound. Boxed on purpose: an extension keeps the
     /// address of a method bind (`classdb_get_method_bind`), which must not move when the list
     /// grows.
@@ -66,6 +67,7 @@ impl ClassDb {
             info.name,
             ClassData {
                 info,
+                signals: Vec::new(),
                 methods: Vec::new(),
             },
         );
@@ -90,6 +92,58 @@ impl ClassDb {
             c = k.parent;
         }
         None
+    }
+
+    /// `class_exists(p_class)`.
+    pub fn class_exists(&self, class: &str) -> bool {
+        self.classes.contains_key(class)
+    }
+
+    /// `add_signal(p_class, p_signal)` (class_db.cpp:1254): in debug, a class (or a parent)
+    /// that already has the signal is an error.
+    pub fn add_signal(&mut self, class: &str, signal: MethodInfo) {
+        let Some(info) = self.classes.get(class).map(|d| d.info) else {
+            panic!("the class is registered first");
+        };
+        if cfg!(feature = "debug-features") {
+            let mut c = Some(info);
+            while let Some(k) = c {
+                if self.classes[k.name]
+                    .signals
+                    .iter()
+                    .any(|s| s.name == signal.name)
+                {
+                    gd_core::err_fail_msg!(
+                        (&(&(&(c"Class '" + &String::from(class)) + c"' already has signal '")
+                            + &signal.name)
+                            + c"'.")
+                    );
+                }
+                c = k.parent;
+            }
+        }
+        if let Some(d) = self.classes.get_mut(class) {
+            d.signals.push(signal);
+        }
+    }
+
+    /// `has_signal(p_class, p_signal, p_no_inheritance)`.
+    pub fn has_signal(&self, class: &str, signal: &String, no_inheritance: bool) -> bool {
+        let mut c = self.classes.get(class).map(|d| d.info);
+        while let Some(k) = c {
+            if self.classes[k.name]
+                .signals
+                .iter()
+                .any(|s| s.name == *signal)
+            {
+                return true;
+            }
+            if no_inheritance {
+                break;
+            }
+            c = k.parent;
+        }
+        false
     }
 
     /// `has_method(p_class, p_method, p_no_inheritance)`.
@@ -358,6 +412,11 @@ pub fn bind_object_methods(db: &mut ClassDb) {
         d_method("is_blocking_signals", &[]),
         MethodBind::bind0_r(|o: &Object| o.is_blocking_signals(), true),
         &[],
+    );
+    db.add_signal("Object", crate::signals::signal_info("script_changed"));
+    db.add_signal(
+        "Object",
+        crate::signals::signal_info("property_list_changed"),
     );
 }
 

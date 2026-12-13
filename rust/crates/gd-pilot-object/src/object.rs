@@ -29,8 +29,9 @@
 //!   bindings, metadata, the editor fields.
 
 use crate::object_db::{ANCESTRAL_CLASS_REF_COUNTED, DbEntry, ObjectDb};
+use crate::signals::{Connection, SignalData};
 use crate::variant::Variant;
-use core::cell::Cell;
+use core::cell::{Cell, RefCell};
 use core::ffi::c_void;
 use core::sync::atomic::{AtomicUsize, Ordering};
 use gd_core::object::object_id::ObjectID;
@@ -120,6 +121,11 @@ pub struct Object {
     /// The `notification` of the script instance (`script_instance->notification(what,
     /// reversed)`): a stand-in until scripts come (a test observes what a script would).
     script_notification: Cell<Option<ScriptNotification>>,
+    /// `signal_map`: the connected signals, in the order of their first connection.
+    signal_map: RefCell<Vec<(String, SignalData)>>,
+    /// `connections`: the connections that target this object (C++ `List<Connection>`, an
+    /// element identified by the id its source's slot keeps).
+    connections: RefCell<Vec<(u64, Connection)>>,
     /// The borrows by handles now alive ([`crate::handle::GdRef`]); not in C++.
     busy: Cell<u32>,
     /// Destroyed while borrowed: the last borrow releases the storage; not in C++.
@@ -185,6 +191,8 @@ impl Object {
                 is_queued_for_deletion: Cell::new(false),
                 lock_index: SafeRefCount::new(),
                 script_notification: Cell::new(None),
+                signal_map: RefCell::new(Vec::new()),
+                connections: RefCell::new(Vec::new()),
                 busy: Cell::new(0),
                 zombie: Cell::new(false),
             })
@@ -200,8 +208,8 @@ impl Object {
     }
 
     /// `Object::~Object()` (object.cpp:2396): the error of an object freed while it emits a
-    /// signal, then it leaves ObjectDB. (Its other work, the disconnections and the signal
-    /// mutex, belongs to later steps of the pilot.)
+    /// signal, the connections of its signals and those that target it, then it leaves
+    /// ObjectDB. (The signal mutex: threads, later.)
     ///
     /// # Safety
     /// `this` is a built `Object` whose derived parts are destroyed.
@@ -214,6 +222,7 @@ impl Object {
                 (&(c"Object '" + &o.to_string()) + c"' was freed or unreferenced while a signal is being emitted from it. Try connecting to the signal using 'CONNECT_DEFERRED' flag, or use queue_free() to free the object (if this object is a Node) to avoid this error and potential crashes.")
             );
         }
+        crate::signals::destroy_connections(o);
         if o.instance_id.get() != ObjectID::new() {
             // SAFETY: a live object.
             unsafe { OBJECT_DB.remove_instance(this) };
@@ -246,6 +255,18 @@ impl Object {
     /// `_emitting`: a signal of this object is calling a receiver.
     pub fn is_emitting(&self) -> bool {
         self.emitting.get()
+    }
+
+    pub(crate) fn set_emitting(&self, emitting: bool) {
+        self.emitting.set(emitting);
+    }
+
+    pub(crate) fn signal_map(&self) -> &RefCell<Vec<(String, SignalData)>> {
+        &self.signal_map
+    }
+
+    pub(crate) fn connections(&self) -> &RefCell<Vec<(u64, Connection)>> {
+        &self.connections
     }
 
     /// Attaches the stand-in of a script instance's `notification` (see the field).
